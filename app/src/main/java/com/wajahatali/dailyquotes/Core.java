@@ -15,7 +15,8 @@ import org.json.JSONObject;
 final class Core {
     static final int MORNING = 0;
     static final int NIGHT = 1;
-    static final int[] HOURS = {7, 21};
+    /** 7:00 AM and 9:00 PM, in minutes after midnight. */
+    static final int[] DEFAULT_TIMES = {7 * 60, 21 * 60};
     static final int SCHEMA = 1;
     /** A quote is still shown late (phone was off, for example) for this long. */
     static final long LATE_LIMIT_MS = 3L * 60 * 60 * 1000;
@@ -31,9 +32,11 @@ final class Core {
         return (int) Math.floorMod(key, 2L);
     }
 
-    static long slotTime(long key, ZoneId zone) {
+    /** The moment a slot happens, in the phone's own time zone. times = minutes after midnight. */
+    static long slotTime(long key, ZoneId zone, int[] times) {
         LocalDate day = LocalDate.ofEpochDay(Math.floorDiv(key, 2L));
-        return day.atTime(HOURS[slotOf(key)], 0).atZone(zone).toInstant().toEpochMilli();
+        int m = times[slotOf(key)];
+        return day.atTime(m / 60, m % 60).atZone(zone).toInstant().toEpochMilli();
     }
 
     static LocalDate dayOf(long now, ZoneId zone) {
@@ -41,22 +44,33 @@ final class Core {
     }
 
     /** First enabled slot strictly after now, or -1 if both are off. */
-    static long nextSlot(long now, ZoneId zone, boolean[] enabled) {
+    static long nextSlot(long now, ZoneId zone, int[] times, boolean[] enabled) {
         long first = slotKey(dayOf(now, zone), MORNING);
+        long best = -1;
+        long bestTime = Long.MAX_VALUE;
         for (long key = first; key < first + 6; key++) {
-            if (enabled[slotOf(key)] && slotTime(key, zone) > now) return key;
+            long t = slotTime(key, zone, times);
+            if (enabled[slotOf(key)] && t > now && t < bestTime) {
+                best = key;
+                bestTime = t;
+            }
         }
-        return -1;
+        return best;
     }
 
     /** Most recent enabled slot at or before now that is not too old, or -1. */
-    static long dueSlot(long now, ZoneId zone, boolean[] enabled) {
+    static long dueSlot(long now, ZoneId zone, int[] times, boolean[] enabled) {
         long last = slotKey(dayOf(now, zone), NIGHT);
-        for (long key = last; key > last - 4; key--) {
-            long t = slotTime(key, zone);
-            if (enabled[slotOf(key)] && t <= now) return now - t <= LATE_LIMIT_MS ? key : -1;
+        long best = -1;
+        long bestTime = now - LATE_LIMIT_MS - 1;
+        for (long key = last; key > last - 6; key--) {
+            long t = slotTime(key, zone, times);
+            if (enabled[slotOf(key)] && t <= now && t > bestTime) {
+                best = key;
+                bestTime = t;
+            }
         }
-        return -1;
+        return best;
     }
 
     /** Next quote not shown in this cycle. Clears the cycle once everything was shown. */

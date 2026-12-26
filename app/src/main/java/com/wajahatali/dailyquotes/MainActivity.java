@@ -2,14 +2,20 @@ package com.wajahatali.dailyquotes;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.TimePickerDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.text.format.DateFormat;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -20,14 +26,15 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.LinearLayout;
+import android.widget.FrameLayout;
+import android.widget.TimePicker;
+import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.ZoneId;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -41,6 +48,8 @@ public final class MainActivity extends Activity {
 
     private WebView web;
     private volatile long openSlot = -1;
+    private volatile int insetTop;
+    private volatile int insetBottom;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -60,17 +69,11 @@ public final class MainActivity extends Activity {
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private void buildScreen() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(getColor(R.color.surface));
-        final View top = new View(this);
-        top.setBackgroundColor(getColor(R.color.header));
-        root.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
-
+        final FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.page));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
+        applyTheme();
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setAllowContentAccess(false);
@@ -108,21 +111,36 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
-                ViewGroup.LayoutParams lp = top.getLayoutParams();
-                if (lp.height != in.getSystemWindowInsetTop()) {
-                    lp.height = in.getSystemWindowInsetTop();
-                    top.setLayoutParams(lp);
-                }
-                v.setPadding(in.getSystemWindowInsetLeft(), 0, in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+                int bottom = in.getSystemWindowInsetBottom();
+                boolean keyboard = bottom > in.getStableInsetBottom();
+                v.setPadding(in.getSystemWindowInsetLeft(), 0, in.getSystemWindowInsetRight(), keyboard ? bottom : 0);
+                float d = getResources().getDisplayMetrics().density;
+                insetTop = Math.round(in.getSystemWindowInsetTop() / d);
+                insetBottom = keyboard ? 0 : Math.round(bottom / d);
+                js("window.setInsets && setInsets(" + insetTop + "," + insetBottom + ")");
                 return in.consumeSystemWindowInsets();
             }
         });
         setContentView(root);
         web.loadUrl(PAGE);
+    }
+
+    private boolean dark() {
+        int t = Store.get(this).theme();
+        if (t != 0) return t == 2;
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** The page is drawn behind the status and navigation bars, so their icons must match it. */
+    private void applyTheme() {
+        int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+        if (!dark()) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10 /* light navigation bar */;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+        if (web != null) web.setBackgroundColor(dark() ? 0xFF062422 : 0xFFDCEEE9);
     }
 
     private void registerBack() {
@@ -230,14 +248,40 @@ public final class MainActivity extends Activity {
         return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
     }
 
-    /** The only functions the page can call. */
+    private void pickTime(final int slot) {
+        final Store s = Store.get(this);
+        int now = s.times()[slot];
+        int style = dark() ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert;
+        new TimePickerDialog(this, style, new TimePickerDialog.OnTimeSetListener() {
+            @Override
+            public void onTimeSet(TimePicker p, int hour, int minute) {
+                int t = hour * 60 + minute;
+                if (t == s.times()[1 - slot]) {
+                    Toast.makeText(MainActivity.this, "Choose two different times", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (t == s.times()[slot]) return;
+                s.prefs.edit().putInt("time" + slot, t).putBoolean(Store.SLOT_PREF[slot], true).commit();
+                Reminders.settingsChanged(MainActivity.this);
+                refresh();
+            }
+        }, now / 60, now % 60, DateFormat.is24HourFormat(this)).show();
+    }
+
+    /** The only functions the page can call. They run on a background thread. */
     private final class Bridge {
+        private final MainActivity me = MainActivity.this;
+
+        @JavascriptInterface
+        public String quotes() {
+            return Store.get(me).quotes().toString();
+        }
+
         @JavascriptInterface
         public String state() throws JSONException {
-            Store s = Store.get(MainActivity.this);
-            LocalDate today = LocalDate.now(ZoneId.systemDefault());
+            Store s = Store.get(me);
+            LocalDate today = LocalDate.now(Reminders.zone());
             JSONObject o = new JSONObject();
-            o.put("quotes", s.quotes());
             o.put("names", new JSONArray(java.util.Arrays.asList(Store.NAMES)));
             o.put("today", new JSONArray()
                     .put(s.forSlot(Core.slotKey(today, Core.MORNING)).getString("id"))
@@ -247,9 +291,18 @@ public final class MainActivity extends Activity {
                 openSlot = -1;
             }
             o.put("saved", new JSONArray(s.saved()));
-            for (String k : new String[] {"morning", "night", "arabic", "big"}) o.put(k, s.on(k));
-            o.put("allowed", Reminders.allowed(MainActivity.this));
-            o.put("exact", Reminders.canBeExact(MainActivity.this));
+            for (String k : new String[] {"morning", "night", "arabic"}) o.put(k, s.on(k));
+            o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]));
+            o.put("h24", DateFormat.is24HourFormat(me));
+            o.put("zone", Reminders.zone().getId());
+            o.put("next", Reminders.nextTime(me));
+            o.put("theme", s.theme());
+            o.put("size", s.textSize());
+            o.put("dark", dark());
+            o.put("top", insetTop);
+            o.put("bottom", insetBottom);
+            o.put("allowed", Reminders.allowed(me));
+            o.put("exact", Reminders.canBeExact(me));
             o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
             o.put("checked", s.prefs.getLong("checked", 0));
             o.put("contentVersion", s.version());
@@ -261,29 +314,84 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void set(String key, boolean on) {
-            if (!key.equals("morning") && !key.equals("night") && !key.equals("arabic") && !key.equals("big")) return;
-            Store.get(MainActivity.this).prefs.edit().putBoolean(key, on).commit();
-            Reminders.schedule(MainActivity.this);
+            boolean slot = key.equals("morning") || key.equals("night");
+            if (!slot && !key.equals("arabic")) return;
+            Store.get(me).prefs.edit().putBoolean(key, on).commit();
+            if (slot) Reminders.settingsChanged(me);
+        }
+
+        @JavascriptInterface
+        public void choose(String key, int value) {
+            if (value < 0 || value > 2 || !(key.equals("theme") || key.equals("size"))) return;
+            Store.get(me).prefs.edit().putInt(key, value).commit();
+            if (key.equals("theme")) runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    applyTheme();
+                    refresh();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void time(final int slot) {
+            if (slot == 0 || slot == 1) runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (!isFinishing()) pickTime(slot);
+                }
+            });
         }
 
         @JavascriptInterface
         public void save(String id) {
-            Store.get(MainActivity.this).toggleSaved(id);
+            Store.get(me).toggleSaved(id);
+        }
+
+        private String text(String id) {
+            JSONObject q = Store.get(me).byId(id);
+            if (q == null) return null;
+            String ar = q.optString("ar");
+            return Store.name(q) + "\n\n" + (ar.isEmpty() ? "" : ar + "\n\n") + q.optString("ur") + "\n\n" + q.optString("src");
         }
 
         @JavascriptInterface
         public void share(String id) {
-            JSONObject q = Store.get(MainActivity.this).byId(id);
-            if (q == null) return;
-            String ar = q.optString("ar");
-            String text = Store.name(q) + "\n\n" + (ar.isEmpty() ? "" : ar + "\n\n") + q.optString("ur") + "\n\n" + q.optString("src");
-            open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null));
+            String t = text(id);
+            if (t != null) open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null));
+        }
+
+        @JavascriptInterface
+        public void copy(final String id) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    String t = text(id);
+                    if (t != null) getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Quote", t));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean image(String base64) {
+            try {
+                Uri uri = ImageProvider.save(me, Base64.decode(base64, Base64.DEFAULT));
+                Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri(null, uri));
+                open(Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                return true;
+            } catch (IOException | IllegalArgumentException e) {
+                return false;
+            }
         }
 
         @JavascriptInterface
         public void test() {
-            LocalDate today = LocalDate.now(ZoneId.systemDefault());
-            Reminders.show(MainActivity.this, Core.slotKey(today, Core.MORNING), true);
+            Reminders.showTest(me);
+        }
+
+        /** Returns the time the test will arrive. */
+        @JavascriptInterface
+        public String testSoon() {
+            return String.valueOf(Reminders.testSoon(me));
         }
 
         @JavascriptInterface
@@ -292,16 +400,22 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void fix(String what) {
+        public void go(String what) {
             String pkg = getPackageName();
+            Intent notifications = new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", pkg);
             if (what.equals("allowed")) {
-                open(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", pkg), appDetails());
+                open(notifications, appDetails());
+            } else if (what.equals("sound")) {
+                open(new Intent("android.settings.CHANNEL_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", pkg)
+                        .putExtra("android.provider.extra.CHANNEL_ID", Reminders.CHANNEL), notifications, appDetails());
             } else if (what.equals("exact")) {
                 open(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", Uri.parse("package:" + pkg)), appDetails());
             } else if (what.equals("battery")) {
                 open(appDetails());
-            } else if (what.equals("dial")) {
-                open(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + getString(R.string.developer_phone))));
+            } else if (what.equals("portfolio")) {
+                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.portfolio_url))));
+            } else if (what.equals("privacy")) {
+                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url))));
             }
         }
     }

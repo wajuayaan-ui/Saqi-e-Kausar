@@ -9,7 +9,8 @@ public final class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         try {
-            Reminders.deliverDue(c);
+            if (Reminders.ACTION_TEST.equals(i.getAction())) Reminders.showTest(c);
+            else Reminders.deliverDue(c);
         } finally {
             Reminders.schedule(c);
             Updater.schedule(c);

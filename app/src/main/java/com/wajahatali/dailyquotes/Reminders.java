@@ -9,7 +9,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.TimeZone;
 
 import org.json.JSONObject;
 
@@ -17,9 +20,20 @@ import org.json.JSONObject;
 final class Reminders {
     static final String CHANNEL = "daily_quotes";
     static final String ACTION_FIRE = "com.wajahatali.dailyquotes.FIRE";
+    static final String ACTION_TEST = "com.wajahatali.dailyquotes.TEST";
+    static final long TEST_DELAY_MS = 60 * 1000;
     static final String EXTRA_SLOT = "slot";
 
     private Reminders() {}
+
+    /** The phone's current time zone, so 7 AM is always 7 AM where the user is. */
+    static ZoneId zone() {
+        try {
+            return ZoneId.systemDefault();
+        } catch (RuntimeException e) {
+            return ZoneOffset.ofTotalSeconds(TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000);
+        }
+    }
 
     static void createChannel(Context c) {
         NotificationChannel ch = new NotificationChannel(CHANNEL, c.getString(R.string.channel_name),
@@ -41,17 +55,45 @@ final class Reminders {
 
     /** Safe to call any number of times: there is only ever one pending alarm. */
     static void schedule(Context c) {
-        AlarmManager am = c.getSystemService(AlarmManager.class);
-        PendingIntent pi = PendingIntent.getBroadcast(c, 1,
-                new Intent(c, AlarmReceiver.class).setAction(ACTION_FIRE),
+        long at = nextTime(c);
+        if (at < 0) c.getSystemService(AlarmManager.class).cancel(alarm(c, 1, ACTION_FIRE));
+        else set(c, at, alarm(c, 1, ACTION_FIRE));
+    }
+
+    /** When the next quote comes, or -1 if both are off. */
+    static long nextTime(Context c) {
+        Store s = Store.get(c);
+        ZoneId zone = zone();
+        long key = Core.nextSlot(System.currentTimeMillis(), zone, s.times(), s.enabled());
+        return key < 0 ? -1 : Core.slotTime(key, zone, s.times());
+    }
+
+    /** A real alarm one minute from now, using the same path as the daily quotes. */
+    static long testSoon(Context c) {
+        long at = System.currentTimeMillis() + TEST_DELAY_MS;
+        set(c, at, alarm(c, 2, ACTION_TEST));
+        return at;
+    }
+
+    static void showTest(Context c) {
+        show(c, Core.slotKey(LocalDate.now(zone()), Core.MORNING), true);
+    }
+
+    /** After a change of time or an on/off switch: never send a quote for a moment that already passed. */
+    static void settingsChanged(Context c) {
+        Store s = Store.get(c);
+        long due = Core.dueSlot(System.currentTimeMillis(), zone(), s.times(), s.enabled());
+        s.prefs.edit().putLong("delivered", due).commit();
+        schedule(c);
+    }
+
+    private static PendingIntent alarm(Context c, int code, String action) {
+        return PendingIntent.getBroadcast(c, code, new Intent(c, AlarmReceiver.class).setAction(action),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        ZoneId zone = ZoneId.systemDefault();
-        long key = Core.nextSlot(System.currentTimeMillis(), zone, Store.get(c).enabled());
-        if (key < 0) {
-            am.cancel(pi);
-            return;
-        }
-        long at = Core.slotTime(key, zone);
+    }
+
+    private static void set(Context c, long at, PendingIntent pi) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
         if (canBeExact(c)) {
             try {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
@@ -67,11 +109,11 @@ final class Reminders {
     static void deliverDue(Context c) {
         Store s = Store.get(c);
         long now = System.currentTimeMillis();
-        ZoneId zone = ZoneId.systemDefault();
-        long key = Core.dueSlot(now, zone, s.enabled());
+        ZoneId zone = zone();
+        long key = Core.dueSlot(now, zone, s.times(), s.enabled());
         if (key < 0 || s.prefs.getLong("delivered", -1) == key) return;
         // Do not send an old quote right after the first install.
-        if (Core.slotTime(key, zone) < s.prefs.getLong("installed", now)) return;
+        if (Core.slotTime(key, zone, s.times()) < s.prefs.getLong("installed", now)) return;
         if (!allowed(c)) return;
         s.prefs.edit().putLong("delivered", key).commit();
         show(c, key, false);
@@ -96,6 +138,7 @@ final class Reminders {
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
+                .setShowWhen(true)
                 .setContentIntent(pi)
                 .build();
         try {

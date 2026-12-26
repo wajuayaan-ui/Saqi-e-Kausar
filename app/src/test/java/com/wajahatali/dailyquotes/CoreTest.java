@@ -13,6 +13,7 @@ import org.junit.Test;
 
 public class CoreTest {
     private static final ZoneId RIYADH = ZoneId.of("Asia/Riyadh");
+    private static final int[] T = Core.DEFAULT_TIMES;
     private static final boolean[] BOTH = {true, true};
 
     private static long at(ZoneId z, int d, int h, int m) {
@@ -26,35 +27,68 @@ public class CoreTest {
     }
 
     @Test public void nextIsSevenThenNine() {
-        assertEquals(at(RIYADH, 26, 7, 0), Core.slotTime(Core.nextSlot(at(RIYADH, 26, 6, 59), RIYADH, BOTH), RIYADH));
-        assertEquals(at(RIYADH, 26, 21, 0), Core.slotTime(Core.nextSlot(at(RIYADH, 26, 7, 0), RIYADH, BOTH), RIYADH));
-        assertEquals(at(RIYADH, 27, 7, 0), Core.slotTime(Core.nextSlot(at(RIYADH, 26, 21, 0), RIYADH, BOTH), RIYADH));
+        assertEquals(at(RIYADH, 26, 7, 0), Core.slotTime(Core.nextSlot(at(RIYADH, 26, 6, 59), RIYADH, T, BOTH), RIYADH, T));
+        assertEquals(at(RIYADH, 26, 21, 0), Core.slotTime(Core.nextSlot(at(RIYADH, 26, 7, 0), RIYADH, T, BOTH), RIYADH, T));
+        assertEquals(at(RIYADH, 27, 7, 0), Core.slotTime(Core.nextSlot(at(RIYADH, 26, 21, 0), RIYADH, T, BOTH), RIYADH, T));
     }
 
     @Test public void switchedOffSlotsAreSkipped() {
         long now = at(RIYADH, 26, 8, 0);
-        assertEquals(at(RIYADH, 27, 7, 0), Core.slotTime(Core.nextSlot(now, RIYADH, new boolean[] {true, false}), RIYADH));
-        assertEquals(-1, Core.nextSlot(now, RIYADH, new boolean[] {false, false}));
-        assertEquals(-1, Core.dueSlot(now, RIYADH, new boolean[] {false, true}));
+        assertEquals(at(RIYADH, 27, 7, 0), Core.slotTime(Core.nextSlot(now, RIYADH, T, new boolean[] {true, false}), RIYADH, T));
+        assertEquals(-1, Core.nextSlot(now, RIYADH, T, new boolean[] {false, false}));
+        assertEquals(-1, Core.dueSlot(now, RIYADH, T, new boolean[] {false, true}));
     }
 
     @Test public void lateQuotesStopAfterThreeHours() {
-        assertEquals(at(RIYADH, 26, 7, 0), Core.slotTime(Core.dueSlot(at(RIYADH, 26, 9, 59), RIYADH, BOTH), RIYADH));
-        assertEquals(-1, Core.dueSlot(at(RIYADH, 26, 10, 1), RIYADH, BOTH));
+        assertEquals(at(RIYADH, 26, 7, 0), Core.slotTime(Core.dueSlot(at(RIYADH, 26, 9, 59), RIYADH, T, BOTH), RIYADH, T));
+        assertEquals(-1, Core.dueSlot(at(RIYADH, 26, 10, 1), RIYADH, T, BOTH));
         // 11:30 PM still belongs to 9 PM. 12:00 midnight too, on the next date.
-        assertEquals(at(RIYADH, 26, 21, 0), Core.slotTime(Core.dueSlot(at(RIYADH, 27, 0, 0), RIYADH, BOTH), RIYADH));
+        assertEquals(at(RIYADH, 26, 21, 0), Core.slotTime(Core.dueSlot(at(RIYADH, 27, 0, 0), RIYADH, T, BOTH), RIYADH, T));
     }
 
-    @Test public void twoPerDayForAYearInManyTimeZones() {
-        for (String id : new String[] {"Asia/Riyadh", "Asia/Karachi", "America/New_York", "Europe/London", "Australia/Lord_Howe", "Pacific/Apia"}) {
+    /** Every time zone Java knows, for 14 months, so all clock changes are covered. */
+    @Test public void sevenAndNineInEveryCountry() {
+        int zones = 0;
+        for (String id : ZoneId.getAvailableZoneIds()) {
             ZoneId z = ZoneId.of(id);
             long now = at(z, 1, 0, 0);
-            for (int i = 0; i < 730; i++) {
-                long key = Core.nextSlot(now, z, BOTH);
-                now = Core.slotTime(key, z);
-                assertEquals(id, i % 2 == 0 ? 7 : 21, new Date(now).toInstant().atZone(z).getHour());
-                assertEquals(key, Core.dueSlot(now, z, BOTH));
+            for (int i = 0; i < 850; i++) {
+                long key = Core.nextSlot(now, z, T, BOTH);
+                long t = Core.slotTime(key, z, T);
+                assertTrue(id, t > now);
+                now = t;
+                java.time.LocalTime l = new Date(now).toInstant().atZone(z).toLocalTime();
+                assertEquals(id, i % 2 == 0 ? "07:00" : "21:00", l.toString());
+                assertEquals(id, key, Core.dueSlot(now, z, T, BOTH));
             }
+            zones++;
+        }
+        assertTrue(zones > 400);
+    }
+
+    @Test public void travellingGivesTheNewLocalTime() {
+        long now = at(RIYADH, 26, 12, 0);
+        ZoneId london = ZoneId.of("Europe/London");
+        assertEquals(at(london, 26, 21, 0), Core.slotTime(Core.nextSlot(now, london, T, BOTH), london, T));
+    }
+
+    @Test public void anyChosenTimesWork() {
+        Random r = new Random(14);
+        for (int n = 0; n < 3000; n++) {
+            int[] times = {r.nextInt(1440), r.nextInt(1440)};
+            if (times[0] == times[1]) continue;
+            long now = at(RIYADH, 1 + r.nextInt(28), r.nextInt(24), r.nextInt(60));
+            Set<Long> keys = new HashSet<>();
+            long start = now;
+            for (int i = 0; i < 10; i++) {
+                long key = Core.nextSlot(now, RIYADH, times, BOTH);
+                long t = Core.slotTime(key, RIYADH, times);
+                assertTrue(t > now);
+                assertTrue(keys.add(key));
+                assertEquals(key, Core.dueSlot(t, RIYADH, times, BOTH));
+                now = t;
+            }
+            assertTrue("ten quotes take under five days", now - start <= 5L * 24 * 3600 * 1000);
         }
     }
 

@@ -121,7 +121,21 @@ final class Store {
     }
 
     boolean on(String key) {
-        return prefs.getBoolean(key, !"big".equals(key));
+        return prefs.getBoolean(key, true);
+    }
+
+    int[] times() {
+        return new int[] {prefs.getInt("time0", Core.DEFAULT_TIMES[0]), prefs.getInt("time1", Core.DEFAULT_TIMES[1])};
+    }
+
+    /** 0 = follow the phone, 1 = light, 2 = dark. */
+    int theme() {
+        return prefs.getInt("theme", 0);
+    }
+
+    /** 0 = small, 1 = normal, 2 = large. "big" is the setting from version 1.0. */
+    int textSize() {
+        return prefs.getInt("size", prefs.getBoolean("big", false) ? 2 : 1);
     }
 
     boolean[] enabled() {

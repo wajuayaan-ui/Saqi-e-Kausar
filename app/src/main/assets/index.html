@@ -6,87 +6,145 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'">
 <title>Saqi-e-Kausar</title>
 <style>
-@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-400.woff2);font-weight:400;font-display:block}
-@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-600.woff2);font-weight:600 700;font-display:block}
+@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-600.woff2);font-weight:100 900;font-display:block}
 @font-face{font-family:Amiri;src:url(fonts/amiri-400.woff2);font-display:block}
 @font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:block}
-:root{color-scheme:light;--head:#0D4F4A;--page:#EFF4F3;--card:#fff;--ink:#12302D;--dim:#48625F;--line:#D5E2E0;--brand:#0D4F4A;--on:#fff;--soft:#D9E9E6;--ar:#7A5510;--off:#7C918E;--warn:#FFF1D6;--warnInk:#5C3D00;--gold:#C28A2B}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--head:#0B3431;--page:#0A1F1E;--card:#102B29;--ink:#EAF3F1;--dim:#A3BBB7;--line:#23443F;--brand:#8FD0C6;--on:#06211F;--soft:#1C423E;--ar:#EBC677;--off:#58726E;--warn:#3A2D10;--warnInk:#F6DDA8}}
+:root{--top:0px;--bot:0px;--q:20px;--a:22px;
+--bg:#DCEEE9;--b1:#8FD3C5;--b2:#F3DDA4;--b3:#A9DDE0;
+--card:rgba(255,255,255,.56);--edge:rgba(255,255,255,.95);--rim:rgba(13,79,74,.10);--shade:0 10px 28px rgba(9,64,59,.13);
+--bar:rgba(236,247,244,.62);--solid:#E9F5F2;--field:rgba(255,255,255,.6);
+--ink:#0E2B28;--dim:#3B5653;--line:rgba(13,79,74,.13);--brand:#0B5650;--ar:#6A470A;--gold:#B67C1E;--word:#7A5310;
+--fill:linear-gradient(135deg,#17796E,#0A4A44);--on:#fff;--soft:rgba(13,99,90,.11);--off:rgba(14,43,40,.32);--warn:rgba(255,233,184,.85);--warnInk:#573900}
+.dark{--bg:#062422;--b1:#12695F;--b2:#6B4E16;--b3:#0C4A5C;
+--card:rgba(255,255,255,.085);--edge:rgba(255,255,255,.24);--rim:rgba(255,255,255,.09);--shade:0 12px 30px rgba(0,0,0,.28);
+--bar:rgba(9,46,43,.62);--solid:#0B302D;--field:rgba(255,255,255,.09);
+--ink:#F0F8F6;--dim:#B4CCC8;--line:rgba(255,255,255,.13);--brand:#A5E3D9;--ar:#F4D28A;--gold:#EBC06A;--word:#F6D792;
+--fill:linear-gradient(135deg,#F3D48E,#CE9535);--on:#2A1C02;--soft:rgba(255,255,255,.10);--off:rgba(255,255,255,.24);--warn:rgba(120,86,20,.55);--warnInk:#FFE9BE}
+.s0{--q:17px;--a:19px}.s2{--q:26px;--a:28px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:400 15px/1.5 Inter,Nastaliq,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 [hidden]{display:none!important}
-button:active{opacity:.75}
-button:focus-visible{outline:2px solid #B98A2E;outline-offset:2px}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,Nastaliq,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+#bg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:
+radial-gradient(75% 42% at 100% 4%,var(--b1),transparent),
+radial-gradient(70% 38% at 0 38%,var(--b2),transparent),
+radial-gradient(90% 45% at 90% 100%,var(--b3),transparent),var(--bg)}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}
+button{cursor:pointer}
+button:active{opacity:.7}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 h1,h2,p{margin:0}
+svg{display:block;flex:none}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{width:100%;max-width:640px;margin:0 auto}
-header{flex:none;background:var(--head);color:#fff}
-header svg{flex:none;width:38px;height:44px}
+/* Only the two bars blur what is behind them, so scrolling stays smooth. */
+header,nav{position:fixed;left:0;right:0;z-index:2;background:var(--bar);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav{background:var(--solid)}}
+header{top:0;padding-top:var(--top);border-bottom:1px solid var(--rim)}
+header .wrap{display:flex;align-items:center;gap:12px;padding:6px 16px;height:66px}
+header .em{width:38px;height:48px}
 .brand{flex:1;min-width:0}
-.brand h1{margin:0;line-height:1.25;font-size:19px}
-.brand p{font-size:12.5px;color:#B9DAD4}
-.word{flex:none;font-family:Nastaliq,serif;font-weight:600;font-size:23px;line-height:2.1;color:#F3D48E;direction:rtl}
-.orn{display:flex;align-items:center;gap:12px;padding:4px 0 0}
+h1{font-size:19px;font-weight:700;line-height:1.3}
+h1.ur{font-size:17px;line-height:2.1}
+#sub{font-size:12.5px;color:var(--dim)}
+.word{flex:none;font-family:Nastaliq,serif;font-size:23px;line-height:2.1;color:var(--word);direction:rtl}
+.back{min-height:44px;padding:0 16px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
+main{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--top) + 66px) 0 calc(var(--bot) + 92px)}
+main .wrap{padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
+nav{left:12px;right:12px;bottom:calc(var(--bot) + 10px);max-width:616px;margin:0 auto;border-radius:26px;border:1px solid var(--edge);box-shadow:var(--shade);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+nav button{min-height:54px;border-radius:20px;font-size:11.5px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{background:var(--fill);color:var(--on)}
+.glass{background:var(--card);border:1px solid var(--edge);border-right-color:var(--rim);border-bottom-color:var(--rim);border-radius:24px;box-shadow:var(--shade)}
+.card{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.ur{font-family:Nastaliq,serif;direction:rtl;text-align:right;line-height:2.2;font-weight:600}
+.who{font-size:15px;color:var(--brand);margin-bottom:8px}
+.ar{font-family:Amiri,Nastaliq,serif;direction:rtl;text-align:right;font-size:var(--a);line-height:1.85;color:var(--ar)}
+.q{font-size:var(--q);-webkit-user-select:text;user-select:text}
+.orn{display:flex;align-items:center;gap:12px;padding-top:4px}
 .orn:before,.orn:after{content:"";flex:1;height:1px;background:var(--line)}
 .orn svg{width:16px;height:16px;fill:var(--gold)}
-.about{align-items:center;text-align:center;gap:4px;padding:18px 20px}
-.about svg{width:52px;height:60px;padding:0}
-.about .word{color:var(--ar);font-size:27px}
-.about p{font-size:13px;color:var(--dim)}
-header .wrap{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:64px}
-h1{font-size:20px;font-weight:700;line-height:2;min-width:0}
-h1.ur{font-size:17px}
-.back{min-height:44px;padding:0 14px;border:1px solid #6FA39E;border-radius:12px;font-size:14px}
-main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-main .wrap{padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{min-height:50px;border-radius:14px;border:1px solid var(--brand);color:var(--brand);background:var(--card);font-weight:600;font-size:15px}
-.btn.on{background:var(--brand);color:var(--on)}
-.card{background:var(--card);border-radius:20px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
-.ur{font-family:Nastaliq,serif;direction:rtl;text-align:right;line-height:2.2;font-weight:600}
-.who{font-size:15px;margin-bottom:8px;color:var(--brand)}
-.ar{font-family:Amiri,Nastaliq,serif;direction:rtl;text-align:right;font-size:22px;line-height:1.85;color:var(--ar)}
-.q{font-size:20px;-webkit-user-select:text;user-select:text}
-.big .q{font-size:26px}.big .ar{font-size:27px}
 .src{padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
-.small{display:flex;gap:8px;justify-content:flex-end}
-.small button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
-.person{min-height:84px;border-radius:16px;background:var(--card);padding:4px 14px 8px;text-align:right}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:4px}
+.acts button{min-height:54px;border-radius:16px;background:var(--soft);color:var(--brand);font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.acts .on{background:var(--fill);color:var(--on)}
+.acts .on .ic{fill:currentColor}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:20px}
+.seg button{min-height:46px;border-radius:15px;font-weight:600;font-size:14px;color:var(--dim)}
+.seg .on{background:var(--fill);color:var(--on)}
+.next{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);padding:2px}
+.next .ic{width:17px;height:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.person{min-height:84px;padding:4px 14px 8px;text-align:right;border-radius:20px}
 .person .ur{display:block;font-size:14px;line-height:2.1}
 .person small{font-size:12px;color:var(--dim)}
-.row{width:100%;min-height:60px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}
-.row+.row{border-top:1px solid var(--line)}
+.find{display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:18px;color:var(--dim)}
+.find input{flex:1;min-width:0;height:50px;color:var(--ink);font-size:16px;outline:0}
+.find input::placeholder{color:var(--dim)}
+#found{display:flex;flex-direction:column;gap:12px}
+.cap{padding:8px 8px 0;font-size:13px;font-weight:700;color:var(--brand)}
+.row{width:100%;min-height:62px;padding:9px 16px;display:flex;align-items:center;gap:14px;text-align:left}
+.group>*+*{border-top:1px solid var(--line)}
+.row>.ic{color:var(--brand)}
+.row .t{flex:1;min-width:0}
 .row b{display:block;font-weight:600}
-.row small{display:block;font-size:13px;color:var(--dim)}
-.row em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--brand)}
-.group{background:var(--card);border-radius:18px;overflow:hidden}
-.sw{flex:none;width:50px;height:30px;border-radius:15px;background:var(--off);padding:3px;transition:background .15s}
-.sw:after{content:"";display:block;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}
-[aria-checked=true] .sw{background:#1B8177}[aria-checked=true] .sw:after{transform:translateX(20px)}
-.warn{background:var(--warn);color:var(--warnInk);border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;font-size:14px}
+.row small{display:block;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.row em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--brand)}
+.pair{display:flex;align-items:center}
+.pair .row{flex:1;min-width:0}
+.sw{flex:none;padding:16px;margin-left:-8px}
+.sw i{display:block;width:50px;height:30px;border-radius:15px;background:var(--off);padding:3px;transition:background .15s}
+.sw i:after{content:"";display:block;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
+.sw[aria-checked=true] i{background:#1B8A7E}.sw[aria-checked=true] i:after{transform:translateX(20px)}
+.opt{padding:10px 16px 14px}.opt b{display:block;font-weight:600;margin-bottom:8px}
+.opt .seg{background:var(--soft);border-radius:18px;padding:4px}.opt .seg button{min-height:44px}
+.warn{background:var(--warn);color:var(--warnInk);border-radius:20px;padding:10px 16px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:58px;font-size:14px}
 .warn span{flex:1}.warn b{font-weight:700}
-.empty{padding:60px 24px;text-align:center;color:var(--dim)}
-.note{padding:0 6px;font-size:13px;color:var(--dim)}
-nav{flex:none;background:var(--card);border-top:1px solid var(--line)}
-nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px}
-nav button{min-height:48px;border-radius:14px;font-size:13px;font-weight:600;color:var(--dim)}
-nav button.on{background:var(--soft);color:var(--brand)}
-#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:608px;margin:0 auto;padding:12px 16px;border-radius:14px;background:#12302D;color:#fff;border:1px solid #2F5550;font-size:14px;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s}
+.empty{padding:56px 24px;text-align:center;color:var(--dim)}
+.about{align-items:center;text-align:center;gap:4px;padding:20px}
+.about .em{width:52px;height:70px}
+.about .word{font-size:27px}
+.about p{font-size:13px;color:var(--dim)}
+#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(var(--bot) + 92px);max-width:608px;margin:0 auto;padding:13px 18px;border-radius:18px;background:#0B302D;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.3);font-size:14px;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s}
 #toast.show{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="back" id="back" hidden>Back</button></div></header>
+<div id="bg"></div>
 <main id="main"><div class="wrap" id="view"></div></main>
-<nav><div class="wrap" id="nav"></div></nav>
+<header><div class="wrap"><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="back" id="back" hidden>Back</button></div></header>
+<nav id="nav"></nav>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
-var S = null, tab = 'today', slot = new Date().getHours() < 21 ? 0 : 1, person = 0, opened = null, timer = 0, byId = {};
-var TABS = [['today', 'Today'], ['list', 'Masoomeen'], ['saved', 'Saved'], ['settings', 'Settings']];
+var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true;
+var SLOTS = ['morning', 'night'];
+var TABS = [['today', 'Today', 'drop'], ['list', 'Masoomeen', 'book'], ['saved', 'Saved', 'mark'], ['settings', 'Settings', 'gear']];
 var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
+/* English spellings, for search only. */
+var ALIAS = ['prophet muhammad mohammad rasool', 'fatima fatema zahra bibi', 'ali maula', 'hasan mujtaba', 'husayn hussain hussein', 'zain zayn abidin sajjad', 'baqir muhammad', 'jafar jaffar sadiq', 'musa kazim', 'ali raza reza rida', 'taqi jawad muhammad', 'naqi hadi ali', 'hasan askari', 'mahdi mehdi'];
+var ICONS = {
+  drop: 'M12 3C9.5 7 6 10.5 6 14.500a6 6 0 0 0 12 0C18 10.5 14.5 7 12 3z',
+  book: 'M12 6.500C10 5 7 4.5 3.5 4.800v13.700c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.700V4.800C17 4.5 14 5 12 6.500zm0 0V20',
+  mark: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4.300L6 20V5a1 1 0 0 1 1-1z',
+  gear: 'M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.800a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.400zM8.5 14.800a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.400z',
+  copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM16 6V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1',
+  share: 'M12 15V4m0 0L8 8m4-4l4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',
+  image: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15 9.200h.01',
+  find: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
+  sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v1.500M12 19.500V21M3 12h1.500M19.5 12H21M5.6 5.600l1.1 1.100M17.3 17.300l1.1 1.100M5.6 18.400l1.1-1.100M17.3 6.700l1.1-1.1',
+  moon: 'M20 14.500A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.500z',
+  bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.5 1.500h-15L6 16.500zM10 21h4',
+  sound: 'M4 9.500v5h3.500L12 18.500v-13L7.5 9.500H4zM15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
+  clock: 'M12 3.500a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 8v4.500l3 1.5',
+  globe: 'M12 3.500a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17',
+  power: 'M8 4h8a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM10 2.500h4M12.5 8.500L10.5 12.500h3L11.5 16.5',
+  sync: 'M19.5 11A7.7 7.7 0 0 0 6 7L4 9m0-4.500V9h4.500M4.5 13A7.7 7.7 0 0 0 18 17l2-2m0 4.500V15h-4.5',
+  user: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.500c.8-4 3.8-5.5 7.5-5.500s6.7 1.5 7.5 5.5',
+  lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3',
+  text: 'M4 7V5h16v2M12 5v14M9 19h6'
+};
+var DROP = 'M54,23C48.5,32 38,42.5 38,52.5C38,61.6 45.2,68.5 54,68.5C62.8,68.5 70,61.6 70,52.5C70,42.5 59.5,32 54,23Z', STAR = 'M54.00,42.00L55.47,46.07L58.56,43.04L58.12,47.34L62.21,45.95L59.95,49.64L64.24,50.16L60.60,52.50L64.24,54.84L59.95,55.36L62.21,59.05L58.12,57.66L58.56,61.96L55.47,58.93L54.00,63.00L52.53,58.93L49.44,61.96L49.88,57.66L45.79,59.05L48.05,55.36L43.76,54.84L47.40,52.50L43.76,50.16L48.05,49.64L45.79,45.95L49.88,47.34L49.44,43.04L52.53,46.07Z', RIPPLE = 'M34,72.5C39,79 69,79 74,72.5';
 var $ = function (id) { return document.getElementById(id); };
 
 /* Every word is added as plain text, never as HTML. */
@@ -100,10 +158,9 @@ function el(tag, cls, kids, click) {
   if (click) e.addEventListener('click', click);
   return e;
 }
-var DROP = 'M54,23C48.5,32 38,42.5 38,52.5C38,61.6 45.2,68.5 54,68.5C62.8,68.5 70,61.6 70,52.5C70,42.5 59.5,32 54,23Z', STAR = 'M54.00,42.00L55.47,46.07L58.56,43.04L58.12,47.34L62.21,45.95L59.95,49.64L64.24,50.16L60.60,52.50L64.24,54.84L59.95,55.36L62.21,59.05L58.12,57.66L58.56,61.96L55.47,58.93L54.00,63.00L52.53,58.93L49.44,61.96L49.88,57.66L45.79,59.05L48.05,55.36L43.76,54.84L47.40,52.50L43.76,50.16L48.05,49.64L45.79,45.95L49.88,47.34L49.44,43.04L52.53,46.07Z', RIPPLE = 'M34,72.5C39,79 69,79 74,72.5';
-function svg(box, parts) {
+function svg(cls, box, parts) {
   var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
-  s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('class', cls); s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true');
   parts.forEach(function (a) {
     var p = document.createElementNS(ns, 'path');
     Object.keys(a).forEach(function (k) { p.setAttribute(k, a[k]); });
@@ -111,118 +168,252 @@ function svg(box, parts) {
   });
   return s;
 }
-function emblem(ripple) {
-  return svg('32 21 44 60', [{d: DROP, fill: '#E9BE68'}, {d: STAR, fill: '#0D4F4A'},
-    {d: RIPPLE, fill: 'none', stroke: ripple, 'stroke-width': '3', 'stroke-linecap': 'round'}]);
+function icon(n) { return svg('ic', '0 0 24 24', [{d: ICONS[n]}]); }
+function emblem() {
+  return svg('em', '32 21 44 60', [{d: DROP, fill: '#DDA544'}, {d: STAR, fill: '#0D4F4A'},
+    {d: RIPPLE, fill: 'none', stroke: 'var(--brand)', 'stroke-width': '3', 'stroke-linecap': 'round'}]);
 }
-function ornament() { return el('div', 'orn', svg('43 41.5 22 22', [{d: STAR}])); }
 function ur(tag, cls, text) { var e = el(tag, 'ur ' + cls, text); e.lang = 'ur'; return e; }
+
 function load() {
   S = JSON.parse(App.state());
-  byId = {};
-  S.quotes.forEach(function (q) { byId[q.id] = q; });
+  if (S.contentVersion !== have) {
+    Q = JSON.parse(App.quotes()); have = S.contentVersion; byId = {};
+    Q.forEach(function (q) { byId[q.id] = q; q.key = null; });
+  }
   S.saved = S.saved.filter(function (id) { return byId[id]; });
-  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; }
+  if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
+  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; query = ''; }
 }
 function refresh() { load(); draw(true); }
-function toast(t) {
-  $('toast').textContent = t; $('toast').className = 'show';
-  clearTimeout(timer); timer = setTimeout(function () { $('toast').className = ''; }, 2600);
+function setInsets(t, b) {
+  document.documentElement.style.setProperty('--top', t + 'px');
+  document.documentElement.style.setProperty('--bot', b + 'px');
 }
+function nowMinutes() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function clock(m) {
+  var h = Math.floor(m / 60), n = ('0' + m % 60).slice(-2);
+  return S.h24 ? ('0' + h).slice(-2) + ':' + n : (h % 12 || 12) + ':' + n + (h < 12 ? '\u00A0AM' : '\u00A0PM');
+}
+function clockAt(t) { var d = new Date(+t); return clock(d.getHours() * 60 + d.getMinutes()); }
+function nextText() {
+  if (S.next < 0) return 'Both daily quotes are off';
+  var d = new Date(S.next), day = new Date(), same = d.toDateString() === day.toDateString();
+  return 'Next quote ' + (same ? 'today' : 'tomorrow') + ' at ' + clockAt(S.next);
+}
+function toast(t, long) {
+  $('toast').textContent = t; $('toast').className = 'show';
+  clearTimeout(timer); timer = setTimeout(function () { $('toast').className = ''; }, long ? 6000 : 2600);
+}
+
+/* ---- quotes ---- */
 function isSaved(id) { return S.saved.indexOf(id) >= 0; }
-function toggle(id) {
+function toggle(id, e) {
   App.save(id);
   if (isSaved(id)) S.saved.splice(S.saved.indexOf(id), 1); else S.saved.push(id);
-  draw(true);
+  if (tab === 'saved') { draw(true); return; }
+  var b = e.currentTarget, on = isSaved(id);
+  b.className = on ? 'on' : ''; b.lastChild.textContent = on ? 'Saved' : 'Save'; b.setAttribute('aria-pressed', String(on));
 }
-function card(q, small) {
-  var ar = null;
-  if (S.arabic && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
-  return el('article', 'card', [
-    ur('h2', 'who', S.names[q.m - 1]), ar, ar && ornament(), ur('p', 'q', q.ur), el('p', 'src', 'Source: ' + q.src),
-    small && el('div', 'small', [
-      el('button', '', isSaved(q.id) ? 'Saved' : 'Save', function () { toggle(q.id); }),
-      el('button', '', 'Share', function () { App.share(q.id); })])]);
-}
-function warning(title, text, what) {
-  return el('button', 'warn', [el('span', '', [el('b', '', title), el('br'), text]), el('b', '', 'Fix')], function () { App.fix(what); });
-}
-function row(title, info, action, click) {
-  return el('button', 'row', [el('span', '', [el('b', '', title), info && el('small', '', info)]), action && el('em', '', action)], click);
-}
-function sw(key, title) {
-  var b = el('button', 'row', [el('b', '', title), el('span', 'sw')], function () {
-    S[key] = !S[key]; App.set(key, S[key]); draw(true);
-  });
-  b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(S[key]));
+function act(name, label, click, on) {
+  var b = el('button', on ? 'on' : '', [icon(name), el('span', '', label)], click);
+  if (on !== undefined) b.setAttribute('aria-pressed', String(on));
   return b;
 }
+function card(q) {
+  var ar = null;
+  if (S.arabic && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
+  return el('article', 'glass card', [
+    ur('h2', 'who', S.names[q.m - 1]), ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
+    ur('p', 'q', q.ur), el('p', 'src', 'Source: ' + q.src),
+    el('div', 'acts', [
+      act('mark', isSaved(q.id) ? 'Saved' : 'Save', function (e) { toggle(q.id, e); }, isSaved(q.id)),
+      act('copy', 'Copy', function () { App.copy(q.id); toast('Copied'); }),
+      act('share', 'Share', function () { App.share(q.id); }),
+      act('image', 'Picture', function () { picture(q); })])]);
+}
+function wrapText(c, text, width) {
+  var lines = [], line = '';
+  text.split(/\s+/).forEach(function (w) {
+    var t = line ? line + ' ' + w : w;
+    if (line && c.measureText(t).width > width) { lines.push(line); line = w; } else line = t;
+  });
+  lines.push(line);
+  return lines;
+}
+/* Draws a quote as a 1080 x 1350 picture, ready for WhatsApp or Instagram. */
+function paint(q) {
+  var W = 1080, H = 1350, v = document.createElement('canvas'), c = v.getContext('2d'), k, i;
+  v.width = W; v.height = H;
+  function glow(x, y, r, col) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0F5D55'); g.addColorStop(1, '#041F1D');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  glow(W, 60, 700, 'rgba(38,150,136,.55)'); glow(0, 620, 620, 'rgba(214,155,53,.28)');
+  c.fillStyle = 'rgba(255,255,255,.08)'; c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2;
+  var x = 60, y = 200, w = 960, h = 960, r = 56;
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill(); c.stroke();
+  function shape(d, col, s, tx, ty) { c.save(); c.translate(tx, ty); c.scale(s, s); c.fillStyle = col; c.fill(new Path2D(d)); c.restore(); }
+  shape(DROP, '#E9BE68', 2.7, 540 - 54 * 2.7, 0); shape(STAR, '#0D4F4A', 2.7, 540 - 54 * 2.7, 0);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  var ar = S.arabic && q.ar ? q.ar : '', a, u, aw, uw, total;
+  for (k = 1; k > .3; k -= .04) {
+    aw = 58 * k; uw = 54 * k;
+    c.font = aw + 'px Amiri, Nastaliq'; a = ar ? wrapText(c, ar, 840) : [];
+    c.font = '600 ' + uw + 'px Nastaliq'; u = wrapText(c, q.ur, 840);
+    total = a.length * aw * 1.75 + (ar ? 70 : 0) + u.length * uw * 2.2;
+    if (total <= 640) break;
+  }
+  c.direction = 'rtl';
+  c.fillStyle = '#A5E3D9'; c.font = '600 40px Nastaliq'; c.fillText(S.names[q.m - 1], 540, 310);
+  var t = 385 + (640 - total) / 2;
+  c.fillStyle = '#F4D28A'; c.font = aw + 'px Amiri, Nastaliq';
+  for (i = 0; i < a.length; i++) c.fillText(a[i], 540, (t += aw * 1.75) - aw * .55);
+  if (ar) {
+    t += 35; c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(200, t, 300, 2); c.fillRect(580, t, 300, 2);
+    shape(STAR, '#E9BE68', 1.5, 540 - 54 * 1.5, t - 52.5 * 1.5); t += 35;
+  }
+  c.fillStyle = '#fff'; c.font = '600 ' + uw + 'px Nastaliq';
+  for (i = 0; i < u.length; i++) c.fillText(u[i], 540, (t += uw * 2.2) - uw * .8);
+  c.direction = 'ltr';
+  c.fillStyle = '#C5DCD8'; c.font = '500 28px Inter'; c.fillText(q.src, 540, 1110);
+  c.fillStyle = '#F6D792'; c.font = '700 38px Inter'; c.fillText('Saqi-e-Kausar', 540, 1262);
+  return v;
+}
+function picture(q) {
+  toast('Making the picture…');
+  setTimeout(function () {
+    var ok = App.image(paint(q).toDataURL('image/png').split(',')[1]);
+    if (ok === false) toast('Could not make the picture. Please try again.'); else $('toast').className = '';
+  }, 30);
+}
+
+/* ---- search ---- */
+function plain(t) {
+  return t.toLowerCase().replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[يىئ]/g, 'ی').replace(/ك/g, 'ک').replace(/[ةۃھ]/g, 'ہ').replace(/ه/g, 'ہ').replace(/ؤ/g, 'و');
+}
+function find(text) {
+  var words = plain(text).split(/\s+/).filter(Boolean);
+  return Q.filter(function (q) {
+    if (!q.key) q.key = plain([q.ur, q.ar || '', q.src, S.names[q.m - 1], ALIAS[q.m - 1]].join(' '));
+    return words.every(function (w) { return q.key.indexOf(w) >= 0; });
+  });
+}
+
+/* ---- screens ---- */
+function row(ic, title, info, action, click) {
+  return el('button', 'row', [icon(ic), el('span', 't', [el('b', '', title), info && el('small', '', info)]), action && el('em', '', action)], click);
+}
+function sw(key, label) {
+  var b = el('button', 'sw', el('i', ''), function () { S[key] = !S[key]; App.set(key, S[key]); refresh(); });
+  b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(S[key])); b.setAttribute('aria-label', label);
+  return b;
+}
+function seg(cls, names, at, pick) {
+  return el('div', cls, names.map(function (n, i) {
+    var b = el('button', i === at ? 'on' : '', n, function () { pick(i); });
+    b.setAttribute('aria-pressed', String(i === at)); return b;
+  }));
+}
+function warning(title, text, what) {
+  return el('button', 'warn', [el('span', '', [el('b', '', title), el('br'), text]), el('b', '', 'Fix')], function () { App.go(what); });
+}
+function people() {
+  var n = {};
+  Q.forEach(function (q) { n[q.m] = (n[q.m] || 0) + 1; });
+  return el('div', 'grid', S.names.map(function (name, i) {
+    var c = n[i + 1] || 0;
+    return el('button', 'glass person', [ur('span', '', name), el('small', '', c + (c === 1 ? ' quote' : ' quotes'))], function () { person = i + 1; draw(); });
+  }));
+}
+function results() {
+  var box = $('found'); box.textContent = '';
+  if (query.trim().length < 2) { box.appendChild(people()); return; }
+  var r = find(query);
+  if (!r.length) box.appendChild(el('p', 'empty', 'Nothing found. Try another word, a name or a book.'));
+  r.forEach(function (q) { box.appendChild(card(q)); });
+}
 function when(t) {
-  if (!t) return 'Not checked yet';
-  return 'Last checked ' + new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true});
+  if (!t) return 'not checked yet';
+  return 'checked ' + new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + ', ' + clockAt(t);
+}
+function testSoon() {
+  if (!S.allowed) { App.go('allowed'); return; }
+  if (!S.exact) { toast('First allow on-time delivery, then test again.', true); App.go('exact'); return; }
+  toast('Lock your phone now. A quote will come at about ' + clockAt(App.testSoon()) + '.', true);
 }
 var VIEWS = {
   today: function () {
     var q = opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
-    var pick = function (i, t) {
-      var b = el('button', 'btn' + (slot === i ? ' on' : ''), t, function () { slot = i; opened = null; draw(); });
-      b.setAttribute('aria-pressed', String(slot === i)); return b;
-    };
     return [
       !S.allowed ? warning('Notifications are off', 'You will not get the daily quotes.', 'allowed')
-        : !S.exact && warning('Quotes may come late', 'Allow alarms so they come at 7 AM and 9 PM.', 'exact'),
-      el('div', 'two', [pick(0, 'Morning 7 AM'), pick(1, 'Night 9 PM')]),
+        : !S.exact && warning('Quotes may come late', 'Allow alarms so they come on time.', 'exact'),
+      seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])], slot, function (i) { slot = i; opened = null; draw(); }),
       card(q),
-      el('div', 'two', [
-        el('button', 'btn on', isSaved(q.id) ? 'Saved' : 'Save', function () { toggle(q.id); }),
-        el('button', 'btn', 'Share', function () { App.share(q.id); })])];
+      el('p', 'next', [icon('clock'), nextText()])];
   },
   list: function () {
-    if (person) return S.quotes.filter(function (q) { return q.m === person; }).map(function (q) { return card(q, true); });
-    var n = {};
-    S.quotes.forEach(function (q) { n[q.m] = (n[q.m] || 0) + 1; });
-    return [el('div', 'two', S.names.map(function (name, i) {
-      var c = n[i + 1] || 0;
-      return el('button', 'person', [ur('span', '', name), el('small', '', c + (c === 1 ? ' quote' : ' quotes'))], function () { person = i + 1; draw(); });
-    }))];
+    if (person) return Q.filter(function (q) { return q.m === person; }).map(card);
+    var i = el('input', '');
+    i.type = 'text'; i.value = query; i.placeholder = 'Search quotes, names or books'; i.setAttribute('aria-label', 'Search quotes'); i.setAttribute('enterkeyhint', 'search'); i.autocomplete = 'off';
+    i.addEventListener('input', function () { query = i.value; results(); });
+    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') i.blur(); });
+    var box = el('div', ''); box.id = 'found';
+    return [el('label', 'glass find', [icon('find'), i]), box];
   },
   saved: function () {
     if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
-    return S.quotes.filter(function (q) { return isSaved(q.id); }).map(function (q) { return card(q, true); });
+    return Q.filter(function (q) { return isSaved(q.id); }).map(card);
   },
   settings: function () {
+    var time = function (i, ic, name) {
+      return el('div', 'pair', [row(ic, name, S[SLOTS[i]] ? clock(S.times[i]) + ', tap to change' : 'Off', '', function () { App.time(i); }), sw(SLOTS[i], name)]);
+    };
     return [
-      el('div', 'group', [sw('morning', '7 AM notification'), sw('night', '9 PM notification'), sw('arabic', 'Show Arabic text'), sw('big', 'Larger text')]),
-      el('div', 'group', [
-        row('Notifications', S.allowed ? 'Allowed' : 'Blocked, quotes will not show', S.allowed ? '' : 'Fix', function () { App.fix('allowed'); }),
-        row('On-time delivery', S.exact ? 'Allowed' : 'Off, quotes may come up to an hour late', S.exact ? '' : 'Fix', function () { App.fix('exact'); }),
-        row('Battery', S.battery ? 'Unrestricted' : 'Open Battery and choose Unrestricted', S.battery ? '' : 'Open', function () { App.fix('battery'); }),
-        row('Test notification', 'See how a quote looks on your phone', 'Send', function () {
-          if (!S.allowed) { App.fix('allowed'); return; }
+      el('p', 'cap', 'Daily quotes'),
+      el('div', 'glass group', [
+        time(0, 'sun', 'Morning quote'), time(1, 'moon', 'Night quote'),
+        row('sound', 'Sound and vibration', 'Choose how a quote alerts you', 'Open', function () { App.go('sound'); }),
+        row('globe', 'Time zone', S.zone.replace(/_/g, ' ') + '. Changes by itself when you travel.')]),
+      el('p', 'cap', 'Test'),
+      el('div', 'glass group', [
+        row('clock', 'Test in 1 minute', 'Lock your phone and wait for a real quote', 'Start', testSoon),
+        row('bell', 'Test now', 'Shows a quote right away', 'Send', function () {
+          if (!S.allowed) { App.go('allowed'); return; }
           App.test(); toast('Sent. Check your notifications.');
         })]),
-      el('div', 'group', [
-        row('Quotes', S.quotes.length + ' on this phone. ' + when(S.checked), 'Check now', function () { toast('Checking…'); App.check(); }),
-        row('Developer', 'Wajahat Ali · 0553400154', 'Call', function () { App.fix('dial'); })]),
-      el('p', 'note', 'New quotes download by themselves when you are online. Found a mistake in a quote or source? Please tell the developer.'),
-      el('div', 'card about', [emblem('var(--brand)'), ur('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
-        el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion)])];
+      el('p', 'cap', 'Look'),
+      el('div', 'glass group', [
+        el('div', 'opt', [el('b', '', 'Theme'), seg('seg', ['Auto', 'Light', 'Dark'], S.theme, function (i) { App.choose('theme', i); })]),
+        el('div', 'opt', [el('b', '', 'Text size'), seg('seg', ['Small', 'Normal', 'Large'], S.size, function (i) { App.choose('size', i); refresh(); })]),
+        el('div', 'pair', [row('text', 'Arabic text', 'Show it above the Urdu', '', function () { S.arabic = !S.arabic; App.set('arabic', S.arabic); refresh(); }), sw('arabic', 'Arabic text')])]),
+      el('p', 'cap', 'On-time delivery'),
+      el('div', 'glass group', [
+        row('bell', 'Notifications', S.allowed ? 'Allowed' : 'Blocked, quotes will not show', S.allowed ? '' : 'Fix', function () { App.go('allowed'); }),
+        row('clock', 'Exact time', S.exact ? 'Allowed' : 'Off, quotes may come up to an hour late', S.exact ? '' : 'Fix', function () { App.go('exact'); }),
+        row('power', 'Battery', S.battery ? 'Unrestricted' : 'Open Battery and choose Unrestricted', S.battery ? '' : 'Open', function () { App.go('battery'); })]),
+      el('p', 'cap', 'About'),
+      el('div', 'glass group', [
+        row('sync', 'Quotes', Q.length + ' on this phone, ' + when(S.checked), 'Check', function () { toast('Checking…'); App.check(); }),
+        row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
+        row('lock', 'Privacy policy', 'No ads, no account, no tracking', 'Open', function () { App.go('privacy'); })]),
+      el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
+        el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
+        el('p', '', 'Found a mistake in a quote or source? Please tell the developer.')])];
   }
 };
 function draw(keep) {
-  var top = $('main').scrollTop, v = $('view');
-  document.body.className = S.big ? 'big' : '';
+  var top = $('main').scrollTop, v = document.createDocumentFragment(), home = tab === 'today';
+  document.documentElement.className = (S.dark ? 'dark ' : '') + 's' + S.size;
   $('title').className = person ? 'ur' : ''; $('title').textContent = person ? S.names[person - 1] : TITLES[tab];
-  var home = tab === 'today';
-  $('mark').hidden = $('word').hidden = !home;
-  $('sub').textContent = home ? new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) : '';
-  $('sub').hidden = !home;
+  $('mark').hidden = $('word').hidden = $('sub').hidden = !home;
+  if (home) $('sub').textContent = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
   $('back').hidden = !person;
-  v.textContent = '';
   VIEWS[tab]().forEach(function (e) { if (e) v.appendChild(e); });
+  $('view').textContent = ''; $('view').appendChild(v);
+  if (tab === 'list' && !person) results();
   $('nav').textContent = '';
   TABS.forEach(function (t) {
-    var b = el('button', tab === t[0] ? 'on' : '', t[1], function () { tab = t[0]; person = 0; opened = null; draw(); });
+    var b = el('button', tab === t[0] ? 'on' : '', [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; query = ''; draw(); });
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
@@ -231,11 +422,12 @@ function draw(keep) {
 /* Called by the phone's Back button. */
 function goBack() {
   if (person) { person = 0; draw(); return true; }
+  if (query) { query = ''; draw(); return true; }
   if (tab !== 'today') { tab = 'today'; draw(); return true; }
   return false;
 }
-function checked(r) { toast(r > 0 ? 'New quotes added' : r === 0 ? 'You have the latest quotes' : 'Could not check. Your saved quotes still work offline.'); }
-$('mark').appendChild(emblem('#FFFFFF'));
+function checked(r) { toast(r > 0 ? 'New quotes added' : r === 0 ? 'You have the latest quotes' : 'Could not check. Your quotes still work offline.'); }
+$('mark').appendChild(emblem());
 $('back').addEventListener('click', goBack);
 refresh();
 </script>

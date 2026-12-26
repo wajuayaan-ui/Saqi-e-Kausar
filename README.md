@@ -1,6 +1,6 @@
 # Saqi-e-Kausar (ساقیِ کوثر)
 
-Android app. Quotes of the 14 Masoomeen (a.s.): one in Urdu at 7 AM and one at 9 PM, with Arabic and source. Works offline.
+Android app. Quotes of the 14 Masoomeen (a.s.): one in Urdu at 7 AM and one at 9 PM (users can change the times), with Arabic and source. Works offline and in every time zone.
 
 ## First setup (once)
 
