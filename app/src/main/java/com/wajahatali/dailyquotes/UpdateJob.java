@@ -10,6 +10,7 @@ public final class UpdateJob extends JobService {
             @Override public void run() {
                 int result = Updater.run(UpdateJob.this);
                 AppUpdate.check(UpdateJob.this);
+                Server.count(UpdateJob.this);
                 QuoteWidget.refreshAll(UpdateJob.this);
                 jobFinished(p, result == Updater.FAILED);
                 // Last, because a successful update restarts the app.
