@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
     private static final String HOST = "https://appassets.androidplatform.net/";
     private static final String PAGE = HOST + "index.html";
     private static final String NOTIFY_PERMISSION = "android.permission.POST_NOTIFICATIONS";
-    private static final long CHECK_EVERY = 6L * 60 * 60 * 1000;
+    private static final long CHECK_EVERY = 60L * 60 * 1000;
 
     /** True while the user is looking at the app. */
     static volatile boolean visible;
@@ -320,6 +320,7 @@ public final class MainActivity extends Activity {
             o.put("zone", Reminders.zone().getId());
             o.put("next", Reminders.nextTime(me));
             o.put("theme", s.theme());
+            o.put("themes", s.themes());
             o.put("size", s.textSize());
             o.put("dark", dark());
             o.put("top", insetTop);

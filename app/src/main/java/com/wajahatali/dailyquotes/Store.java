@@ -41,6 +41,7 @@ final class Store {
     private final Context app;
     final SharedPreferences prefs;
     private JSONObject data;
+    private JSONObject themes;
 
     static synchronized Store get(Context c) {
         if (instance == null) instance = new Store(c.getApplicationContext());
@@ -200,6 +201,28 @@ final class Store {
         Set<String> s = saved();
         if (!s.remove(id)) s.add(id);
         prefs.edit().putStringSet("saved", s).apply();
+    }
+
+    /** The holy places: which photos belong to which Masoom, and where the text goes on each one. */
+    synchronized JSONObject themes() {
+        if (themes == null) {
+            InputStream in = null;
+            try {
+                in = app.getAssets().open("themes/themes.json");
+                themes = new JSONObject(read(in, Integer.MAX_VALUE));
+            } catch (Exception e) {
+                throw new IllegalStateException("themes are damaged", e);
+            } finally {
+                close(in);
+            }
+        }
+        return themes;
+    }
+
+    /** The photo of a quote. The page chooses the same one, see photo() in index.html. */
+    String photo(JSONObject q) {
+        if (FRIDAY.equals(q.optString("id"))) return FRIDAY;
+        return Core.photo(themes().optJSONArray("by").optJSONArray(q.optInt("m", 1) - 1), q.optString("id"));
     }
 
     static String name(JSONObject q) {

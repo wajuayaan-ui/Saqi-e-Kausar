@@ -141,4 +141,15 @@ final class Core {
         }
         return o;
     }
+
+    /** Quote "5-3" gets the third photo of its Masoom, starting again after the last one. */
+    static String photo(JSONArray photos, String id) {
+        int n;
+        try {
+            n = Math.max(1, Integer.parseInt(id.substring(id.lastIndexOf('-') + 1)));
+        } catch (NumberFormatException e) {
+            n = 1;
+        }
+        return photos.optString((n - 1) % photos.length());
+    }
 }

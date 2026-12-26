@@ -1,7 +1,6 @@
-Holy-place themes, WhatsApp pictures, a home screen widget and a Friday reminder.
+Real photos of the holy places, a new status picture and an update popup.
 
-- Every quote has the theme of its Masoom: Najaf, Karbala, Mashhad, Kadhimiya, Samarra, Jamkaran and Madina
-- WhatsApp button: sends a full-screen picture, ready for your status
-- 4 x 2 home screen widget
-- Friday reminder at 4 PM with salawat. You can change the time or turn it off
-- Islamic date, share the app with friends
+- Real photos of Madina, Al-Baqi, Najaf, Karbala, Kadhimiya, Mashhad, Samarra and Jamkaran, two or three for most of them
+- New WhatsApp status picture: the photo, open sky and elegant calligraphy
+- The widget uses the same photos
+- A popup on the first screen when a new version is ready

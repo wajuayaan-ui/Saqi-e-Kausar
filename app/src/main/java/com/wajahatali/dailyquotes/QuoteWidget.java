@@ -29,7 +29,7 @@ import java.io.InputStream;
 
 import org.json.JSONObject;
 
-/** Home screen widget, 4 x 2 and resizable. Shows the current quote over the scene of its Masoom. */
+/** Home screen widget, 4 x 2 and resizable. Shows the current quote over a photo of a holy place of its Masoom. */
 public final class QuoteWidget extends AppWidgetProvider {
     private static Typeface nastaliq;
 
@@ -88,39 +88,44 @@ public final class QuoteWidget extends AppWidgetProvider {
     }
 
     private static Bitmap picture(Context c, JSONObject q, int w, int h, float dp) throws IOException {
+        Store store = Store.get(c);
+        String photo = store.photo(q);
+        JSONObject theme = store.themes().optJSONObject("pics").optJSONObject(photo);
         Bitmap scene;
-        InputStream in = c.getAssets().open("themes/" + q.optInt("m", 1) + "s.webp");
+        InputStream in = c.getAssets().open("themes/" + photo + "-s.webp");
         try {
             scene = BitmapFactory.decodeStream(in);
         } finally {
             in.close();
         }
-        if (scene == null) throw new IOException("scene");
+        if (scene == null || theme == null) throw new IOException("scene");
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas k = new Canvas(out);
         float r = 24 * dp;
         boolean wide = w > h * 1.25f;
+        boolean onLeft = wide && "l".equals(theme.optString("text"));
 
-        // The shrine stands on the left. The scene is mirrored to fill the rest, under the shade behind the text.
-        // In the picture the shrine is between 45% and 92% of the height.
-        float s = wide ? h / (scene.getHeight() * .52f) : Math.max((float) w / scene.getWidth(), h / (scene.getHeight() * .98f));
+        // Fill the widget with the photo, moved so that the shrine is in view.
+        float s = Math.max((float) w / scene.getWidth(), (float) h / scene.getHeight());
+        float focus = (float) theme.optDouble("focus", .6);
+        float y = h * (wide ? .52f : .7f) - scene.getHeight() * s * focus;
+        y = Math.min(0, Math.max(y, h - scene.getHeight() * s));
         Matrix m = new Matrix();
         m.setScale(s, s);
-        float x = wide ? w * .24f - scene.getWidth() * s / 2 : (w - scene.getWidth() * s) / 2;
-        m.postTranslate(x, h - scene.getHeight() * s * .955f);
-        BitmapShader fill = new BitmapShader(scene, Shader.TileMode.MIRROR, Shader.TileMode.CLAMP);
+        m.postTranslate((w - scene.getWidth() * s) / 2, y);
+        BitmapShader fill = new BitmapShader(scene, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
         fill.setLocalMatrix(m);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         p.setShader(fill);
         k.drawRoundRect(0, 0, w, h, r, r, p);
-        p.setShader(wide
-                ? new LinearGradient(w * .18f, 0, w * .52f, 0, 0x00000000, 0xBE000000, Shader.TileMode.CLAMP)
-                : new LinearGradient(0, h * .25f, 0, h, 0xA6000000, 0x14000000, Shader.TileMode.CLAMP));
+        p.setShader(!wide ? new LinearGradient(0, h * .3f, 0, h, 0xB0000000, 0x14000000, Shader.TileMode.CLAMP)
+                : onLeft ? new LinearGradient(w * .84f, 0, w * .4f, 0, 0x00000000, 0xC8000000, Shader.TileMode.CLAMP)
+                : new LinearGradient(w * .16f, 0, w * .6f, 0, 0x00000000, 0xC8000000, Shader.TileMode.CLAMP));
         k.drawRoundRect(0, 0, w, h, r, r, p);
 
         float pad = 14 * dp;
-        int left = Math.round(wide ? w * .41f : pad);
-        int width = Math.round(w - pad) - left;
+        int width = Math.round(wide ? w * .59f - pad : w - 2 * pad);
+        int left = Math.round(wide && !onLeft ? w - pad - width : pad);
         TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         t.setTypeface(nastaliq(c));
         t.setShadowLayer(3 * dp, 0, dp, 0x99000000);

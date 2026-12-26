@@ -153,4 +153,20 @@ public class CoreTest {
             fail("accepted: " + b.substring(0, Math.min(60, b.length())));
         }
     }
+
+    @Test public void everyQuoteHasAPhoto() throws Exception {
+        java.io.File dir = new java.io.File("src/main/assets/themes");
+        JSONObject t = new JSONObject(new String(java.nio.file.Files.readAllBytes(new java.io.File(dir, "themes.json").toPath()), "UTF-8"));
+        org.json.JSONArray by = t.getJSONArray("by"), quotes = new JSONObject(text()).getJSONArray("quotes");
+        assertEquals(14, by.length());
+        Set<String> used = new HashSet<>();
+        used.add("friday");
+        for (int i = 0; i < quotes.length(); i++) used.add(Core.photo(by.getJSONArray(quotes.getJSONObject(i).getInt("m") - 1), quotes.getJSONObject(i).getString("id")));
+        assertEquals("no photo is wasted", t.getJSONObject("pics").length(), used.size());
+        for (String n : used) {
+            assertTrue(n, t.getJSONObject("pics").has(n));
+            for (String end : new String[] {"", "-s", "-t"}) assertTrue(n + end, new java.io.File(dir, n + end + ".webp").isFile());
+        }
+        assertEquals(by.getJSONArray(0).getString(0), Core.photo(by.getJSONArray(0), "odd id"));
+    }
 }

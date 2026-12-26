@@ -8,7 +8,7 @@
 <style>
 @font-face{font-family:Nastaliq;src:url(fonts/nastaliq-600.ttf);font-weight:100 900;font-display:block}
 @font-face{font-family:Amiri;src:url(fonts/amiri-400.woff2);font-display:block}
-@font-face{font-family:Ruqaa;src:url(fonts/ruqaa-700.woff2);font-weight:100 900}
+@font-face{font-family:NastaliqLight;src:url(fonts/nastaliq-400.woff2);font-weight:100 900}
 @font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:block}
 :root{--top:0px;--bot:0px;--q:20px;--a:22px;
 --bg:#DCEEE9;--b1:#8FD3C5;--b2:#F3DDA4;--b3:#A9DDE0;
@@ -70,7 +70,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 .acts .on{background:var(--fill);color:var(--on)}
 .acts .on .ic{fill:currentColor}
 .scene{position:relative;color:#fff;background-size:cover;background-position:center bottom;border-color:rgba(255,255,255,.32);text-shadow:0 1px 6px rgba(0,0,0,.6);overflow:hidden}
-.scene:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.44),rgba(0,0,0,.4) calc(100% - 330px),rgba(0,0,0,0) calc(100% - 150px))}
+.scene:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.46),rgba(0,0,0,.58) calc(100% - 330px),rgba(0,0,0,0) calc(100% - 160px))}
 .scene>*{position:relative}
 .scene .who{color:#F9DD9C;font-size:16px;margin:0}
 .scene .ar{color:#FFE2A3}
@@ -123,9 +123,20 @@ nav button.on{background:var(--fill);color:var(--on)}
 .about .em{width:52px;height:70px}
 .about .word{font-size:27px}
 .about p{font-size:13px;color:var(--dim)}
+#pop{position:fixed;z-index:2;left:14px;right:14px;top:calc(var(--top) + 74px);max-width:612px;margin:0 auto;padding:14px 16px;border-radius:22px;background:var(--solid);border:1px solid var(--gold);box-shadow:0 16px 40px rgba(0,0,0,.36);display:flex;flex-direction:column;gap:10px;animation:drop .28s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+#pop .hd{display:flex;align-items:center;gap:12px}
+#pop .hd>.ic{width:40px;height:40px;padding:9px;border-radius:13px;background:var(--fill);color:var(--on)}
+#pop h2{font-size:16px;font-weight:700;line-height:1.35}
+#pop p{font-size:13px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pop .two{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+#pop .two button{min-height:46px;border-radius:15px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
+#pop .two button:last-child{background:var(--fill);color:var(--on)}
+nav .new{position:relative}
+nav .new:before{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:5px;background:#E0453A;border:1.5px solid var(--solid);z-index:1}
 #toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(var(--bot) + 92px);max-width:608px;margin:0 auto;padding:13px 18px;border-radius:18px;background:#0B302D;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.3);font-size:14px;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s}
 #toast.show{opacity:1;visibility:visible}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -133,16 +144,16 @@ nav button.on{background:var(--fill);color:var(--on)}
 <main id="main"><div class="wrap" id="view"></div></main>
 <header><div class="wrap"><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="back" id="back" hidden>Back</button></div></header>
 <nav id="nav"></nav>
+<div id="pop" role="alert" hidden></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
-var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true;
+var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true, later = '';
 var SLOTS = ['morning', 'night', 'friday'];
 var TABS = [['today', 'Today', 'drop'], ['list', 'Masoomeen', 'book'], ['saved', 'Saved', 'mark'], ['settings', 'Settings', 'gear']];
 var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
 /* English spellings, for search only. */
 var ALIAS = ['prophet muhammad mohammad rasool', 'fatima fatema zahra bibi', 'ali maula', 'hasan mujtaba', 'husayn hussain hussein', 'zain zayn abidin sajjad', 'baqir muhammad', 'jafar jaffar sadiq', 'musa kazim', 'ali raza reza rida', 'taqi jawad muhammad', 'naqi hadi ali', 'hasan askari', 'mahdi mehdi'];
-var PLACES = ['', 'Madina', 'Madina', 'Najaf, Iraq', "Jannat al-Baqi, Madina", 'Karbala, Iraq', 'Jannat al-Baqi, Madina', 'Jannat al-Baqi, Madina', 'Jannat al-Baqi, Madina', 'Kadhimiya, Iraq', 'Mashhad, Iran', 'Kadhimiya, Iraq', 'Samarra, Iraq', 'Samarra, Iraq', 'Jamkaran, Iran'];
 var ICONS = {
   drop: 'M12 3C9.5 7 6 10.5 6 14.500a6 6 0 0 0 12 0C18 10.5 14.5 7 12 3z',
   book: 'M12 6.500C10 5 7 4.5 3.5 4.800v13.700c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.700V4.800C17 4.5 14 5 12 6.500zm0 0V20',
@@ -254,12 +265,18 @@ function act(name, label, click, on) {
   if (on !== undefined) b.setAttribute('aria-pressed', String(on));
   return b;
 }
+/* The photo of a quote: one of the holy places of its Masoom, a different one from quote to quote. */
+function photo(q) {
+  if (q.id === 'friday') return 'friday';
+  var a = S.themes.by[q.m - 1], n = parseInt(String(q.id).split('-').pop(), 10) || 1;
+  return a[(n - 1) % a.length];
+}
 function nameOf(q) { return q.name || S.names[q.m - 1]; }
 function card(q, hero) {
   var ar = null, friday = q.id === 'friday';
   if ((S.arabic || friday) && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
   var c = el('article', 'glass card scene' + (hero === true ? ' hero' : ''), [
-    el('div', 'top', [el('span', 'place', friday ? 'Blessed Friday' : PLACES[q.m]), ur('h2', 'who', nameOf(q))]),
+    el('div', 'top', [el('span', 'place', S.themes.pics[photo(q)].place), ur('h2', 'who', nameOf(q))]),
     ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
     ur('p', 'q', q.ur), el('p', 'src', q.src), el('div', 'gap', ''),
     el('div', 'acts', [
@@ -267,7 +284,7 @@ function card(q, hero) {
       act('copy', 'Copy', function () { App.copy(q.id); toast('Copied'); }),
       act('wa', 'WhatsApp', function () { picture(q, true); }),
       act('image', 'Picture', function () { picture(q, false); })])]);
-  c.style.backgroundImage = 'url(themes/' + q.m + 's.webp)';
+  c.style.backgroundImage = 'url(themes/' + photo(q) + '-s.webp)';
   c.querySelectorAll('.acts button')[friday ? 1 : 2].classList.add('wa');
   return c;
 }
@@ -283,6 +300,12 @@ function split(c, words, width) {
 /* Lines of similar length, so no word is left alone at the end. */
 function wrapText(c, text, width) {
   var words = text.split(/\s+/), best = split(c, words, width), n = best.length, w, t;
+  /* Two lines: break after a comma when both halves fit. */
+  if (n === 2) for (w = 1; w < words.length; w++) if (/[،,]$/.test(words[w - 1])) {
+    t = [words.slice(0, w).join(' '), words.slice(w).join(' ')];
+    var l = t.map(function (x) { return c.measureText(x).width; });
+    if (Math.max(l[0], l[1]) <= width && Math.min(l[0], l[1]) > Math.max(l[0], l[1]) * .5) return t;
+  }
   for (w = width - 30; w > width * .45 && n > 1; w -= 30) {
     t = split(c, words, w);
     if (t.length > n) break;
@@ -290,50 +313,38 @@ function wrapText(c, text, width) {
   }
   return best;
 }
-/* Draws a quote as a full-screen 1080 x 1920 picture, the size of a WhatsApp status. */
+/* Draws a quote as a full-screen 1080 x 1920 picture, the size of a WhatsApp status: the photo, and small text in its empty sky. */
 function paint(q, scene) {
-  var W = 1080, H = 1920, v = document.createElement('canvas'), c = v.getContext('2d'), i, k;
+  var W = 1080, H = 1920, v = document.createElement('canvas'), c = v.getContext('2d'), B = S.themes.pics[photo(q)], i, k;
   v.width = W; v.height = H;
   c.drawImage(scene, 0, 0, W, H);
-  c.save(); c.translate(540, 610); c.scale(1, .82);
-  var g = c.createRadialGradient(0, 0, 60, 0, 0, 720); g.addColorStop(0, 'rgba(0,0,0,.46)'); g.addColorStop(.7, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = g; c.fillRect(-720, -720, 1440, 1440); c.restore();
-  function shape(d, col, s, x, y) { c.save(); c.translate(x - 54 * s, y - 52.5 * s); c.scale(s, s); c.fillStyle = col; c.fill(new Path2D(d)); c.restore(); }
-  function rule(y, w) {
-    [[540 - w, 540 - 34], [540 + 34, 540 + w]].forEach(function (p, n) {
-      var l = c.createLinearGradient(p[0], 0, p[1], 0); l.addColorStop(n ? 1 : 0, 'rgba(246,215,146,0)'); l.addColorStop(n ? 0 : 1, 'rgba(246,215,146,.9)');
-      c.fillStyle = l; c.fillRect(p[0], y - 1.5, p[1] - p[0], 3);
-    });
-    shape(STAR, '#F3CB74', 1.7, 540, y);
+  var ar = (S.arabic || q.id === 'friday') && q.ar ? q.ar : '', a, u, aw, uw, total, NAME = 84, SRC = 96;
+  for (k = 1; k > .4; k -= .02) {
+    aw = 45 * k; uw = 55 * k;
+    c.font = aw + 'px Amiri, NastaliqLight'; a = ar ? wrapText(c, ar, B.w) : [];
+    c.font = uw + 'px NastaliqLight, Nastaliq'; u = wrapText(c, q.ur, B.w);
+    total = NAME + a.length * aw * 1.75 + (ar ? 12 : 0) + u.length * uw * 2.15 + SRC;
+    if (total <= B.h) break;
   }
-  function gold(y, h) { var l = c.createLinearGradient(0, y - h, 0, y + h * .4); l.addColorStop(0, '#FFF3CC'); l.addColorStop(.55, '#F5CF7C'); l.addColorStop(1, '#E0A33E'); return l; }
-  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 16; c.shadowOffsetY = 3;
-  var ar = (S.arabic || q.id === 'friday') && q.ar ? q.ar : '', a, u, aw, uw, total, A = 1.62, U = 2.12, TOP = 366, ROOM = 565;
-  for (k = 1; k > .3; k -= .03) {
-    aw = 72 * k; uw = 70 * k;
-    c.font = aw + 'px Ruqaa, Amiri, Nastaliq'; a = ar ? wrapText(c, ar, 900) : [];
-    c.font = '600 ' + uw + 'px Nastaliq'; u = wrapText(c, q.ur, 920);
-    total = a.length * aw * A + (ar ? 78 : 0) + u.length * uw * U;
-    if (total <= ROOM) break;
-  }
-  c.direction = 'rtl';
-  c.font = '600 58px Nastaliq'; c.fillStyle = gold(225, 60); c.fillText(nameOf(q), 540, 225);
-  c.shadowBlur = 0; c.shadowOffsetY = 0; rule(330, 300);
-  c.shadowBlur = 16; c.shadowOffsetY = 3;
-  var t = TOP + (ROOM - total) * .42;
-  c.font = aw + 'px Ruqaa, Amiri, Nastaliq';
-  for (i = 0; i < a.length; i++) { t += aw * A; c.fillStyle = gold(t - aw * .5, aw); c.fillText(a[i], 540, t - aw * .5); }
-  if (ar) { c.shadowBlur = 0; c.shadowOffsetY = 0; rule(t + 36, 210); t += 78; c.shadowBlur = 16; c.shadowOffsetY = 3; }
-  c.fillStyle = '#fff'; c.font = '600 ' + uw + 'px Nastaliq';
-  for (i = 0; i < u.length; i++) { t += uw * U; c.fillText(u[i], 540, t - uw * .78); }
+  var t = B.y + Math.max(0, B.h - total) * .3;
+  /* The sky is a little darker behind the text, so it is easy to read. */
+  var end = Math.min(H, t + total + 420), g = c.createLinearGradient(0, 0, 0, end);
+  [[0, .34], [.45, .3], [.7, .17], [.88, .05], [1, 0]].forEach(function (p) { g.addColorStop(p[0], 'rgba(0,0,0,' + p[1] + ')'); });
+  c.fillStyle = g; c.fillRect(0, 0, W, end);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.direction = 'rtl';
+  c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.shadowOffsetY = 2;
+  c.font = '33px NastaliqLight, Nastaliq'; c.fillStyle = '#F3D9A2'; c.fillText(nameOf(q), B.x, t + 46); t += NAME;
+  c.font = aw + 'px Amiri, NastaliqLight'; c.fillStyle = '#F8E3B4';
+  for (i = 0; i < a.length; i++) { t += aw * 1.75; c.fillText(a[i], B.x, t - aw * .55); }
+  if (ar) t += 12;
+  c.font = uw + 'px NastaliqLight, Nastaliq'; c.fillStyle = '#fff';
+  for (i = 0; i < u.length; i++) { t += uw * 2.15; c.fillText(u[i], B.x, t - uw * .8); }
   c.direction = 'ltr';
-  c.fillStyle = 'rgba(255,255,255,.92)'; c.font = '500 27px Inter'; c.fillText(q.src, 540, t + 26);
-  /* Below the graves of al-Baqi, never over them. */
-  var by = PLACES[q.m].indexOf('Baqi') > 0 ? 1864 : 1786;
-  c.font = '700 36px Inter'; var bw = c.measureText('Saqi-e-Kausar').width;
-  c.fillStyle = '#F6D792'; c.fillText('Saqi-e-Kausar', 540 + 26, by + 6);
-  c.shadowBlur = 0; c.shadowOffsetY = 0;
-  shape(DROP, '#E9BE68', 1.05, 540 - bw / 2 - 8, by); shape(STAR, '#0D4F4A', 1.05, 540 - bw / 2 - 8, by);
+  c.font = '400 23px Inter'; c.fillStyle = 'rgba(255,255,255,.86)'; c.fillText(q.src, B.x, t + 40, B.w);
+  c.font = '500 16px Inter'; c.fillStyle = 'rgba(255,255,255,.66)';
+  var name = 'SAQI-E-KAUSAR'.split(''), gap = 7, wide = name.reduce(function (n, l) { return n + c.measureText(l).width + gap; }, -gap), x = B.x - wide / 2;
+  c.textAlign = 'left';
+  name.forEach(function (l) { c.fillText(l, x, t + 84); x += c.measureText(l).width + gap; });
   return v;
 }
 function picture(q, whatsapp) {
@@ -342,11 +353,11 @@ function picture(q, whatsapp) {
   var scene = new Image();
   scene.onerror = fail;
   scene.onload = function () {
-    Promise.all([document.fonts.load('72px Ruqaa', q.ar || 'ا'), document.fonts.load('600 70px Nastaliq', 'ا'), document.fonts.load('700 36px Inter', 'S')]).then(function () {
+    Promise.all([document.fonts.load('42px Amiri', 'ا'), document.fonts.load('54px NastaliqLight', 'ا'), document.fonts.load('500 15px Inter', 'S')]).then(function () {
       if (App.image(paint(q, scene).toDataURL('image/jpeg', .94).split(',')[1], whatsapp) === false) fail();
     }).catch(fail);
   };
-  scene.src = 'themes/' + q.m + '.webp';
+  scene.src = 'themes/' + photo(q) + '.webp';
 }
 
 /* ---- search ---- */
@@ -385,15 +396,25 @@ function install() {
     if (App.update() === false) toast('Allow Saqi-e-Kausar to install its updates, then come back and tap Install.', true);
   }, 50);
 }
+/* On the first screen, when a new version is waiting. "Later" leaves only the small bar until the app is opened again. */
+function popup() {
+  var p = $('pop'), show = !!S.update && tab === 'today' && later !== S.update.name;
+  if (show && p.hidden) {
+    p.textContent = '';
+    p.appendChild(el('div', 'hd', [icon('sync'), el('div', '', [el('h2', '', 'New update available'), el('p', '', 'Version ' + S.update.name + (S.update.notes ? '. ' + S.update.notes : ' is ready to install.'))])]));
+    p.appendChild(el('div', 'two', [el('button', '', 'Later', function () { later = S.update.name; draw(true); }), el('button', '', 'Update now', function () { later = S.update.name; draw(true); install(); })]));
+  }
+  p.hidden = !show;
+}
 function updateBar() {
-  return S.update && el('button', 'warn up', [el('span', '', [el('b', '', 'Version ' + S.update.name + ' is ready'), S.update.notes && el('br'), S.update.notes]), el('b', '', 'Install')], install);
+  return S.update && later === S.update.name && el('button', 'warn up', [el('span', '', [el('b', '', 'Version ' + S.update.name + ' is ready'), S.update.notes && el('br'), S.update.notes]), el('b', '', 'Install')], install);
 }
 function people() {
   var n = {};
   Q.forEach(function (q) { n[q.m] = (n[q.m] || 0) + 1; });
   return el('div', 'grid', S.names.map(function (name, i) {
     var c = n[i + 1] || 0;
-    var pic = el('i', ''); pic.style.backgroundImage = 'url(themes/' + (i + 1) + 't.webp)';
+    var pic = el('i', ''); pic.style.backgroundImage = 'url(themes/' + S.themes.by[i][0] + '-t.webp)';
     return el('button', 'glass person', [pic, ur('span', '', name), el('small', '', c + (c === 1 ? ' quote' : ' quotes'))], function () { person = i + 1; draw(); });
   }));
 }
@@ -479,7 +500,8 @@ var VIEWS = {
         row('lock', 'Privacy policy', 'No ads, no account, no tracking', 'Open', function () { App.go('privacy'); })]),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
         el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
-        el('p', '', 'Found a mistake in a quote or source? Please tell the developer.')])];
+        el('p', '', 'Found a mistake in a quote or source? Please tell the developer.'),
+        el('p', '', 'Photos by photographers on Unsplash and Pexels.')])];
   }
 };
 function draw(keep) {
@@ -493,7 +515,7 @@ function draw(keep) {
   $('view').textContent = ''; $('view').appendChild(v);
   $('nav').textContent = '';
   TABS.forEach(function (t) {
-    var b = el('button', tab === t[0] ? 'on' : '', [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; query = ''; draw(); });
+    var b = el('button', (tab === t[0] ? 'on' : '') + (t[0] === 'settings' && S.update ? ' new' : ''), [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; query = ''; draw(); });
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
@@ -504,6 +526,7 @@ function draw(keep) {
     gap.style.height = Math.max(172, Math.min(320, 226 + space)) + 'px';
   }
   if (tab === 'list' && !person) results();
+  popup();
   $('main').scrollTop = keep ? top : 0;
 }
 /* Called by the phone's Back button. */
