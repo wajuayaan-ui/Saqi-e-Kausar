@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Saqi-e-Kausar</string>
+    <string name="channel_name">Daily quotes</string>
+    <string name="channel_info">One quote at 7 AM and one at 9 PM</string>
+    <string name="developer_phone" translatable="false">+966553400154</string>
+    <!-- New quotes are downloaded from here. The repository must be public. -->
+    <string name="content_url" translatable="false">https://raw.githubusercontent.com/wajuayaan-ui/Saqi-e-Kausar/main/content/quotes.json</string>
+</resources>

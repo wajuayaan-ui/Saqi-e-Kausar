@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystore = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace = 'com.wajahatali.dailyquotes'
+    compileSdk = 36
+
+    defaultConfig {
+        // Permanent once the app is on the Play Store.
+        applicationId = 'com.wajahatali.saqiekausar'
+        minSdk = 26
+        targetSdk = 36
+        // Raise BOTH numbers for every new release on the Play Store.
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+
+    // The quotes inside the app and the quotes phones download are the same file.
+    sourceSets.main.assets.srcDirs = ['src/main/assets', '../content']
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile = file(keystore)
+                storePassword = System.getenv('KEYSTORE_PASSWORD')
+                keyAlias = 'upload'
+                keyPassword = System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig = signingConfigs.findByName('release') ?: signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

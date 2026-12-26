@@ -1,0 +1,175 @@
+package com.wajahatali.dailyquotes;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.AtomicFile;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Quotes and settings on the phone. Everything here works without internet. */
+final class Store {
+    static final String[] NAMES = {
+        "حضرت محمد مصطفیٰ ﷺ", "حضرت فاطمہ زہرا سلام اللہ علیہا", "امام علی علیہ السلام",
+        "امام حسن علیہ السلام", "امام حسین علیہ السلام", "امام زین العابدین علیہ السلام",
+        "امام محمد باقر علیہ السلام", "امام جعفر صادق علیہ السلام", "امام موسیٰ کاظم علیہ السلام",
+        "امام علی رضا علیہ السلام", "امام محمد تقی علیہ السلام", "امام علی نقی علیہ السلام",
+        "امام حسن عسکری علیہ السلام", "امام مہدی عجل اللہ فرجہ"
+    };
+    static final String[] SLOT_PREF = {"morning", "night"};
+    private static final int KEEP_SLOTS = 14;
+
+    private static Store instance;
+    private final Context app;
+    final SharedPreferences prefs;
+    private JSONObject data;
+
+    static synchronized Store get(Context c) {
+        if (instance == null) instance = new Store(c.getApplicationContext());
+        return instance;
+    }
+
+    private Store(Context app) {
+        this.app = app;
+        prefs = app.getSharedPreferences("app", Context.MODE_PRIVATE);
+        data = load();
+    }
+
+    private AtomicFile file() {
+        return new AtomicFile(new File(app.getFilesDir(), "quotes.json"));
+    }
+
+    private JSONObject load() {
+        JSONObject bundled;
+        InputStream in = null;
+        try {
+            in = app.getAssets().open("quotes.json");
+            bundled = Core.validate(read(in, Integer.MAX_VALUE));
+        } catch (Exception e) {
+            throw new IllegalStateException("bundled quotes are damaged", e);
+        } finally {
+            close(in);
+        }
+        try {
+            JSONObject saved = Core.validate(new String(file().readFully(), StandardCharsets.UTF_8));
+            if (saved.getInt("version") > bundled.getInt("version")) return saved;
+        } catch (Exception ignored) {
+            // Nothing downloaded yet, or the file is damaged: use the quotes inside the app.
+        }
+        return bundled;
+    }
+
+    static String read(InputStream in, int max) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            if (out.size() + n > max) throw new IOException("too large");
+            out.write(buf, 0, n);
+        }
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    static void close(InputStream in) {
+        if (in != null) try { in.close(); } catch (IOException ignored) { }
+    }
+
+    synchronized int version() {
+        return data.optInt("version");
+    }
+
+    /** Saves a download only if it is valid and newer. Returns true if quotes changed. */
+    synchronized boolean accept(String text) throws JSONException, IOException {
+        JSONObject fresh = Core.validate(text);
+        if (fresh.getInt("version") <= version()) return false;
+        AtomicFile f = file();
+        FileOutputStream out = f.startWrite();
+        try {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+            f.finishWrite(out);
+        } catch (IOException e) {
+            f.failWrite(out);
+            throw e;
+        }
+        data = fresh;
+        return true;
+    }
+
+    synchronized JSONArray quotes() {
+        return data.optJSONArray("quotes");
+    }
+
+    synchronized JSONObject byId(String id) {
+        JSONArray a = quotes();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject q = a.optJSONObject(i);
+            if (q.optString("id").equals(id)) return q;
+        }
+        return null;
+    }
+
+    boolean on(String key) {
+        return prefs.getBoolean(key, !"big".equals(key));
+    }
+
+    boolean[] enabled() {
+        return new boolean[] {on(SLOT_PREF[0]), on(SLOT_PREF[1])};
+    }
+
+    /** The quote of a slot. Chosen once and remembered, so the app and the notification always match. */
+    synchronized JSONObject forSlot(long key) {
+        JSONObject map;
+        try {
+            map = new JSONObject(prefs.getString("slots", "{}"));
+        } catch (JSONException e) {
+            map = new JSONObject();
+        }
+        String name = String.valueOf(key);
+        JSONObject q = byId(map.optString(name));
+        if (q != null) return q;
+
+        JSONArray a = quotes();
+        List<String> ids = new ArrayList<String>();
+        for (int i = 0; i < a.length(); i++) ids.add(a.optJSONObject(i).optString("id"));
+        Set<String> seen = new HashSet<String>(prefs.getStringSet("seen", new HashSet<String>()));
+        String id = Core.pick(ids, seen, prefs.getString("last", ""));
+        seen.add(id);
+        JSONObject kept = new JSONObject();
+        try {
+            java.util.Iterator<String> it = map.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                if (Math.abs(Long.parseLong(k) - key) < KEEP_SLOTS) kept.put(k, map.get(k));
+            }
+            kept.put(name, id);
+        } catch (Exception ignored) { }
+        prefs.edit().putString("slots", kept.toString()).putStringSet("seen", seen).putString("last", id).commit();
+        return byId(id);
+    }
+
+    synchronized Set<String> saved() {
+        return new HashSet<String>(prefs.getStringSet("saved", new HashSet<String>()));
+    }
+
+    synchronized void toggleSaved(String id) {
+        Set<String> s = saved();
+        if (!s.remove(id)) s.add(id);
+        prefs.edit().putStringSet("saved", s).apply();
+    }
+
+    static String name(JSONObject q) {
+        return NAMES[q.optInt("m", 1) - 1];
+    }
+}

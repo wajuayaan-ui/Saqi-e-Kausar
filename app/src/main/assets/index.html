@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'">
+<title>Saqi-e-Kausar</title>
+<style>
+@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-400.woff2);font-weight:400;font-display:block}
+@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-600.woff2);font-weight:600 700;font-display:block}
+@font-face{font-family:Amiri;src:url(fonts/amiri-400.woff2);font-display:block}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:block}
+:root{color-scheme:light;--head:#0D4F4A;--page:#EFF4F3;--card:#fff;--ink:#12302D;--dim:#48625F;--line:#D5E2E0;--brand:#0D4F4A;--on:#fff;--soft:#D9E9E6;--ar:#7A5510;--off:#7C918E;--warn:#FFF1D6;--warnInk:#5C3D00;--gold:#C28A2B}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--head:#0B3431;--page:#0A1F1E;--card:#102B29;--ink:#EAF3F1;--dim:#A3BBB7;--line:#23443F;--brand:#8FD0C6;--on:#06211F;--soft:#1C423E;--ar:#EBC677;--off:#58726E;--warn:#3A2D10;--warnInk:#F6DDA8}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:400 15px/1.5 Inter,Nastaliq,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+button:active{opacity:.75}
+button:focus-visible{outline:2px solid #B98A2E;outline-offset:2px}
+h1,h2,p{margin:0}
+.wrap{width:100%;max-width:640px;margin:0 auto}
+header{flex:none;background:var(--head);color:#fff}
+header svg{flex:none;width:38px;height:44px}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;line-height:1.25;font-size:19px}
+.brand p{font-size:12.5px;color:#B9DAD4}
+.word{flex:none;font-family:Nastaliq,serif;font-weight:600;font-size:23px;line-height:2.1;color:#F3D48E;direction:rtl}
+.orn{display:flex;align-items:center;gap:12px;padding:4px 0 0}
+.orn:before,.orn:after{content:"";flex:1;height:1px;background:var(--line)}
+.orn svg{width:16px;height:16px;fill:var(--gold)}
+.about{align-items:center;text-align:center;gap:4px;padding:18px 20px}
+.about svg{width:52px;height:60px;padding:0}
+.about .word{color:var(--ar);font-size:27px}
+.about p{font-size:13px;color:var(--dim)}
+header .wrap{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:64px}
+h1{font-size:20px;font-weight:700;line-height:2;min-width:0}
+h1.ur{font-size:17px}
+.back{min-height:44px;padding:0 14px;border:1px solid #6FA39E;border-radius:12px;font-size:14px}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+main .wrap{padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:50px;border-radius:14px;border:1px solid var(--brand);color:var(--brand);background:var(--card);font-weight:600;font-size:15px}
+.btn.on{background:var(--brand);color:var(--on)}
+.card{background:var(--card);border-radius:20px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.ur{font-family:Nastaliq,serif;direction:rtl;text-align:right;line-height:2.2;font-weight:600}
+.who{font-size:15px;margin-bottom:8px;color:var(--brand)}
+.ar{font-family:Amiri,Nastaliq,serif;direction:rtl;text-align:right;font-size:22px;line-height:1.85;color:var(--ar)}
+.q{font-size:20px;-webkit-user-select:text;user-select:text}
+.big .q{font-size:26px}.big .ar{font-size:27px}
+.src{padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.small{display:flex;gap:8px;justify-content:flex-end}
+.small button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
+.person{min-height:84px;border-radius:16px;background:var(--card);padding:4px 14px 8px;text-align:right}
+.person .ur{display:block;font-size:14px;line-height:2.1}
+.person small{font-size:12px;color:var(--dim)}
+.row{width:100%;min-height:60px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.row b{display:block;font-weight:600}
+.row small{display:block;font-size:13px;color:var(--dim)}
+.row em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--brand)}
+.group{background:var(--card);border-radius:18px;overflow:hidden}
+.sw{flex:none;width:50px;height:30px;border-radius:15px;background:var(--off);padding:3px;transition:background .15s}
+.sw:after{content:"";display:block;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}
+[aria-checked=true] .sw{background:#1B8177}[aria-checked=true] .sw:after{transform:translateX(20px)}
+.warn{background:var(--warn);color:var(--warnInk);border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;font-size:14px}
+.warn span{flex:1}.warn b{font-weight:700}
+.empty{padding:60px 24px;text-align:center;color:var(--dim)}
+.note{padding:0 6px;font-size:13px;color:var(--dim)}
+nav{flex:none;background:var(--card);border-top:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px}
+nav button{min-height:48px;border-radius:14px;font-size:13px;font-weight:600;color:var(--dim)}
+nav button.on{background:var(--soft);color:var(--brand)}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:608px;margin:0 auto;padding:12px 16px;border-radius:14px;background:#12302D;color:#fff;border:1px solid #2F5550;font-size:14px;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s}
+#toast.show{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="back" id="back" hidden>Back</button></div></header>
+<main id="main"><div class="wrap" id="view"></div></main>
+<nav><div class="wrap" id="nav"></div></nav>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+var S = null, tab = 'today', slot = new Date().getHours() < 21 ? 0 : 1, person = 0, opened = null, timer = 0, byId = {};
+var TABS = [['today', 'Today'], ['list', 'Masoomeen'], ['saved', 'Saved'], ['settings', 'Settings']];
+var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
+var $ = function (id) { return document.getElementById(id); };
+
+/* Every word is added as plain text, never as HTML. */
+function el(tag, cls, kids, click) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  (Array.isArray(kids) ? kids : [kids]).forEach(function (k) {
+    if (k === null || k === undefined || k === false) return;
+    e.appendChild(typeof k === 'object' ? k : document.createTextNode(k));
+  });
+  if (click) e.addEventListener('click', click);
+  return e;
+}
+var DROP = 'M54,23C48.5,32 38,42.5 38,52.5C38,61.6 45.2,68.5 54,68.5C62.8,68.5 70,61.6 70,52.5C70,42.5 59.5,32 54,23Z', STAR = 'M54.00,42.00L55.47,46.07L58.56,43.04L58.12,47.34L62.21,45.95L59.95,49.64L64.24,50.16L60.60,52.50L64.24,54.84L59.95,55.36L62.21,59.05L58.12,57.66L58.56,61.96L55.47,58.93L54.00,63.00L52.53,58.93L49.44,61.96L49.88,57.66L45.79,59.05L48.05,55.36L43.76,54.84L47.40,52.50L43.76,50.16L48.05,49.64L45.79,45.95L49.88,47.34L49.44,43.04L52.53,46.07Z', RIPPLE = 'M34,72.5C39,79 69,79 74,72.5';
+function svg(box, parts) {
+  var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+  s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true');
+  parts.forEach(function (a) {
+    var p = document.createElementNS(ns, 'path');
+    Object.keys(a).forEach(function (k) { p.setAttribute(k, a[k]); });
+    s.appendChild(p);
+  });
+  return s;
+}
+function emblem(ripple) {
+  return svg('32 21 44 60', [{d: DROP, fill: '#E9BE68'}, {d: STAR, fill: '#0D4F4A'},
+    {d: RIPPLE, fill: 'none', stroke: ripple, 'stroke-width': '3', 'stroke-linecap': 'round'}]);
+}
+function ornament() { return el('div', 'orn', svg('43 41.5 22 22', [{d: STAR}])); }
+function ur(tag, cls, text) { var e = el(tag, 'ur ' + cls, text); e.lang = 'ur'; return e; }
+function load() {
+  S = JSON.parse(App.state());
+  byId = {};
+  S.quotes.forEach(function (q) { byId[q.id] = q; });
+  S.saved = S.saved.filter(function (id) { return byId[id]; });
+  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; }
+}
+function refresh() { load(); draw(true); }
+function toast(t) {
+  $('toast').textContent = t; $('toast').className = 'show';
+  clearTimeout(timer); timer = setTimeout(function () { $('toast').className = ''; }, 2600);
+}
+function isSaved(id) { return S.saved.indexOf(id) >= 0; }
+function toggle(id) {
+  App.save(id);
+  if (isSaved(id)) S.saved.splice(S.saved.indexOf(id), 1); else S.saved.push(id);
+  draw(true);
+}
+function card(q, small) {
+  var ar = null;
+  if (S.arabic && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
+  return el('article', 'card', [
+    ur('h2', 'who', S.names[q.m - 1]), ar, ar && ornament(), ur('p', 'q', q.ur), el('p', 'src', 'Source: ' + q.src),
+    small && el('div', 'small', [
+      el('button', '', isSaved(q.id) ? 'Saved' : 'Save', function () { toggle(q.id); }),
+      el('button', '', 'Share', function () { App.share(q.id); })])]);
+}
+function warning(title, text, what) {
+  return el('button', 'warn', [el('span', '', [el('b', '', title), el('br'), text]), el('b', '', 'Fix')], function () { App.fix(what); });
+}
+function row(title, info, action, click) {
+  return el('button', 'row', [el('span', '', [el('b', '', title), info && el('small', '', info)]), action && el('em', '', action)], click);
+}
+function sw(key, title) {
+  var b = el('button', 'row', [el('b', '', title), el('span', 'sw')], function () {
+    S[key] = !S[key]; App.set(key, S[key]); draw(true);
+  });
+  b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(S[key]));
+  return b;
+}
+function when(t) {
+  if (!t) return 'Not checked yet';
+  return 'Last checked ' + new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true});
+}
+var VIEWS = {
+  today: function () {
+    var q = opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
+    var pick = function (i, t) {
+      var b = el('button', 'btn' + (slot === i ? ' on' : ''), t, function () { slot = i; opened = null; draw(); });
+      b.setAttribute('aria-pressed', String(slot === i)); return b;
+    };
+    return [
+      !S.allowed ? warning('Notifications are off', 'You will not get the daily quotes.', 'allowed')
+        : !S.exact && warning('Quotes may come late', 'Allow alarms so they come at 7 AM and 9 PM.', 'exact'),
+      el('div', 'two', [pick(0, 'Morning 7 AM'), pick(1, 'Night 9 PM')]),
+      card(q),
+      el('div', 'two', [
+        el('button', 'btn on', isSaved(q.id) ? 'Saved' : 'Save', function () { toggle(q.id); }),
+        el('button', 'btn', 'Share', function () { App.share(q.id); })])];
+  },
+  list: function () {
+    if (person) return S.quotes.filter(function (q) { return q.m === person; }).map(function (q) { return card(q, true); });
+    var n = {};
+    S.quotes.forEach(function (q) { n[q.m] = (n[q.m] || 0) + 1; });
+    return [el('div', 'two', S.names.map(function (name, i) {
+      var c = n[i + 1] || 0;
+      return el('button', 'person', [ur('span', '', name), el('small', '', c + (c === 1 ? ' quote' : ' quotes'))], function () { person = i + 1; draw(); });
+    }))];
+  },
+  saved: function () {
+    if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
+    return S.quotes.filter(function (q) { return isSaved(q.id); }).map(function (q) { return card(q, true); });
+  },
+  settings: function () {
+    return [
+      el('div', 'group', [sw('morning', '7 AM notification'), sw('night', '9 PM notification'), sw('arabic', 'Show Arabic text'), sw('big', 'Larger text')]),
+      el('div', 'group', [
+        row('Notifications', S.allowed ? 'Allowed' : 'Blocked, quotes will not show', S.allowed ? '' : 'Fix', function () { App.fix('allowed'); }),
+        row('On-time delivery', S.exact ? 'Allowed' : 'Off, quotes may come up to an hour late', S.exact ? '' : 'Fix', function () { App.fix('exact'); }),
+        row('Battery', S.battery ? 'Unrestricted' : 'Open Battery and choose Unrestricted', S.battery ? '' : 'Open', function () { App.fix('battery'); }),
+        row('Test notification', 'See how a quote looks on your phone', 'Send', function () {
+          if (!S.allowed) { App.fix('allowed'); return; }
+          App.test(); toast('Sent. Check your notifications.');
+        })]),
+      el('div', 'group', [
+        row('Quotes', S.quotes.length + ' on this phone. ' + when(S.checked), 'Check now', function () { toast('Checking…'); App.check(); }),
+        row('Developer', 'Wajahat Ali · 0553400154', 'Call', function () { App.fix('dial'); })]),
+      el('p', 'note', 'New quotes download by themselves when you are online. Found a mistake in a quote or source? Please tell the developer.'),
+      el('div', 'card about', [emblem('var(--brand)'), ur('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
+        el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion)])];
+  }
+};
+function draw(keep) {
+  var top = $('main').scrollTop, v = $('view');
+  document.body.className = S.big ? 'big' : '';
+  $('title').className = person ? 'ur' : ''; $('title').textContent = person ? S.names[person - 1] : TITLES[tab];
+  var home = tab === 'today';
+  $('mark').hidden = $('word').hidden = !home;
+  $('sub').textContent = home ? new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) : '';
+  $('sub').hidden = !home;
+  $('back').hidden = !person;
+  v.textContent = '';
+  VIEWS[tab]().forEach(function (e) { if (e) v.appendChild(e); });
+  $('nav').textContent = '';
+  TABS.forEach(function (t) {
+    var b = el('button', tab === t[0] ? 'on' : '', t[1], function () { tab = t[0]; person = 0; opened = null; draw(); });
+    if (tab === t[0]) b.setAttribute('aria-current', 'page');
+    $('nav').appendChild(b);
+  });
+  $('main').scrollTop = keep ? top : 0;
+}
+/* Called by the phone's Back button. */
+function goBack() {
+  if (person) { person = 0; draw(); return true; }
+  if (tab !== 'today') { tab = 'today'; draw(); return true; }
+  return false;
+}
+function checked(r) { toast(r > 0 ? 'New quotes added' : r === 0 ? 'You have the latest quotes' : 'Could not check. Your saved quotes still work offline.'); }
+$('mark').appendChild(emblem('#FFFFFF'));
+$('back').addEventListener('click', goBack);
+refresh();
+</script>
+</body>
+</html>

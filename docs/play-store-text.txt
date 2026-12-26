@@ -1,0 +1,20 @@
+APP NAME (max 30)
+Saqi-e-Kausar: Daily Quotes
+
+SHORT DESCRIPTION (max 80)
+Urdu quotes of the 14 Masoomeen, every day at 7 AM and 9 PM. Works offline.
+
+FULL DESCRIPTION
+Saqi-e-Kausar brings you the words of the 14 Masoomeen (a.s.) every morning and night.
+
+- One quote at 7 AM and one at 9 PM
+- Urdu translation with Arabic text and the source of every quote
+- Browse quotes by each of the 14 Masoomeen
+- Save your favourites and share them
+- Works without internet, and new quotes download by themselves
+- Light and dark mode, and larger text
+- No ads, no account, no tracking
+
+CATEGORY: Books & Reference
+DATA SAFETY: No data collected. No data shared.
+CONTAINS ADS: No
