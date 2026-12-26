@@ -1,0 +1,69 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { Miniflare } from 'miniflare';
+
+const sent = []; let broken = 0;
+const tg = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
+  const m = q.url.split('/').pop(); if (broken) { r.statusCode = broken; return r.end('{}'); }
+  sent.push([m, JSON.parse(b)]); r.end(JSON.stringify({ ok: true, result: { message_id: sent.length } })); }); });
+await new Promise(ok => tg.listen(0, '127.0.0.1', ok));
+execFileSync('npx', ['wrangler', 'deploy', '--dry-run', '--outdir', '.out'], { stdio: 'pipe', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+const TOKEN = '1:t', H = 'https://x.test', mf = new Miniflare({ modules: true, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: '.out/index.js', compatibilityDate: '2025-10-01',
+  durableObjects: { BOX: { className: 'Box', useSQLite: true } }, bindings: { TELEGRAM_BOT_TOKEN: TOKEN, TELEGRAM_CHAT_ID: '99', DASHBOARD_PASSWORD: 'correct horse battery', TELEGRAM_API: `http://127.0.0.1:${tg.address().port}` } });
+after(async () => { await mf.dispose(); tg.close(); });
+const post = (p, o, h = {}, cf = { country: 'SA' }, ip = '1.1.1.1') => mf.dispatchFetch(H + p, { method: 'POST', body: typeof o === 'string' ? o : JSON.stringify(o), headers: { 'CF-Connecting-IP': ip, ...h }, cf, redirect: 'manual' });
+const hook = createHash('sha256').update(TOKEN + ':webhook').digest('hex');
+let up = 0;
+const say = (from, extra, id = ++up) => post('/telegram', { update_id: id, message: { message_id: 7, chat: { id: from, type: 'private' }, from: { id: from, first_name: 'Ali', username: 'ali' }, ...extra } }, { 'X-Telegram-Bot-Api-Secret-Token': hook });
+const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+let cookie = '';
+const see = p => mf.dispatchFetch(H + p, { headers: { Cookie: cookie }, redirect: 'manual' });
+
+test('health', async () => assert.deepEqual(await (await mf.dispatchFetch(H + '/health')).json(), { ok: true }));
+test('feedback from the app reaches the developer', async () => {
+  const r = await post('/api/feedback', { text: 'صبر quote <b>typo</b>', contact: '@me', version: '1.7.0', phone: 'Samsung S26 Ultra' });
+  assert.equal(r.status, 200);
+  const [m, d] = sent.at(-1); assert.equal(m, 'sendMessage'); assert.equal(d.chat_id, '99'); assert.match(d.text, /Saudi Arabia · app 1\.7\.0 · Samsung S26 Ultra\nContact: @me\n\nصبر/);
+  assert.equal((await post('/api/feedback', { text: ' ' })).status, 400); assert.equal((await post('/api/feedback', 'x')).status, 400);
+  assert.equal((await post('/api/feedback', { text: 'a'.repeat(20000) })).status, 400);
+});
+test('app feedback is limited, and kept when Telegram is down', async () => {
+  broken = 500; assert.equal((await post('/api/feedback', { text: 'kept while down' }, {}, {}, '2.2.2.2')).status, 200); broken = 0;
+  for (let i = 0; i < 5; i++) await post('/api/feedback', { text: 'again ' + i }, {}, {}, '2.2.2.2');
+  assert.equal((await post('/api/feedback', { text: 'too many' }, {}, {}, '2.2.2.2')).status, 429);
+});
+test('telegram both ways', async () => {
+  assert.equal((await post('/telegram', { update_id: 1 }, { 'X-Telegram-Bot-Api-Secret-Token': 'no' })).status, 403);
+  await say(5, { text: '/start' }); assert.match(sent.at(-1)[1].text, /^Assalamu/); assert.equal(sent.at(-1)[1].chat_id, 5);
+  await say(5, { text: 'hello' }); assert.match(sent.at(-2)[1].text, /^#u5\nFeedback from Ali \(@ali\)\n\nhello/); assert.match(sent.at(-1)[1].text, /^Thank you/);
+  let n = sent.length; await say(5, { text: 'hello' }, up); assert.equal(sent.length, n, 'a repeat is ignored');
+  await say(5, { photo: [], caption: 'see' }); assert.equal(sent.at(-1)[0], 'copyMessage');
+  await say(99, { text: 'answer', reply_to_message: { from: { is_bot: true }, text: '#u5\nFeedback from Ali' } }); assert.equal(sent.at(-2)[0], 'copyMessage'); assert.equal(sent.at(-2)[1].chat_id, 5); assert.equal(sent.at(-1)[1].text, 'Reply sent.');
+  n = sent.length; await say(5, { text: '#u7 hi', reply_to_message: { from: { is_bot: true }, text: '#u7' } }); assert.equal(sent.at(-1)[1].chat_id, '99', 'only the developer can answer people');
+  broken = 500; const k = ++up; assert.equal((await say(6, { text: 'later' }, k)).status, 503); broken = 0; assert.equal((await say(6, { text: 'later' }, k)).status, 200); assert.match(sent.at(-2)[1].text, /later/);
+});
+test('installs are counted once each', async () => {
+  for (let i = 0; i < 3; i++) await post('/api/install', { id: id(1), version: '1.7.0' });
+  await post('/api/install', { id: id(2), version: '1.7.0' }, {}, { country: 'PK' }); await post('/api/install', { id: id(3), version: '1.7.1' }, {}, { country: 'PK' }); await post('/api/install', { id: id(4), version: '1.7.0' }, {}, { country: 'XX' });
+  assert.equal((await post('/api/install', { id: 'x' })).status, 400);
+});
+test('the dashboard is private and has two separate sections', async () => {
+  for (const p of ['/feedback', '/installs']) { const r = await see(p); assert.equal(r.status, 303); assert.equal(r.headers.get('Location'), '/dashboard'); }
+  const form = { 'Content-Type': 'application/x-www-form-urlencoded', Origin: H };
+  assert.equal((await post('/login', 'password=no', form)).status, 401);
+  assert.equal((await post('/login', 'password=correct+horse+battery', { ...form, Origin: 'https://evil.test' })).status, 403);
+  cookie = 's=99999999999999.' + '0'.repeat(64); assert.equal((await see('/installs')).status, 303, 'made up cookie');
+  const r = await post('/login', 'password=correct+horse+battery', form); assert.equal(r.status, 303); assert.match(r.headers.get('Set-Cookie'), /HttpOnly; Secure/); cookie = r.headers.get('Set-Cookie').split(';')[0];
+  const f = await (await see('/feedback')).text(), i = await (await see('/installs')).text();
+  assert.match(f, /&#60;b&#62;typo/); assert.match(f, /kept while down/); assert.doesNotMatch(f, /All installs/); assert.doesNotMatch(i, /typo/);
+  assert.match(i, /<b>4<\/b><span class="m">All installs/); assert.match(i, /Pakistan<\/td><td>2</); assert.match(i, /Saudi Arabia<\/td><td>1</); assert.match(i, /Unknown/);
+  const first = /name="id" value="(\d+)"/.exec(f)[1], count = f.split('<article').length;
+  assert.equal((await mf.dispatchFetch(H + '/feedback/delete', { method: 'POST', body: 'id=' + first, headers: { ...form, Cookie: cookie }, redirect: 'manual' })).status, 303);
+  assert.equal((await (await see('/feedback')).text()).split('<article').length, count - 1);
+  if (process.env.SHOW) { const fs = await import('node:fs'); fs.writeFileSync('/tmp/f.html', f); fs.writeFileSync('/tmp/i.html', i); }
+  for (let k = 0; k < 9; k++) await post('/login', 'password=no', form, {}, '3.3.3.3');
+  assert.equal((await post('/login', 'password=correct+horse+battery', form, {}, '3.3.3.3')).status, 429);
+});
