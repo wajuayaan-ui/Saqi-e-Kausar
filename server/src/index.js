@@ -190,7 +190,7 @@ async function appFeedback(request, env) {
 
 /* ---- the private dashboard ---- */
 const page = (html, status = 200, extra = {}) => new Response(html, { status, headers: {
-  'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
+  'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin', 'X-Content-Type-Options': 'nosniff',
   'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'", ...extra } });
 const go = (to, extra = {}) => new Response(null, { status: 303, headers: { Location: to, ...extra } });
 async function inside(request, env) {

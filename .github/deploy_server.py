@@ -94,7 +94,7 @@ if new:
              f"Your private dashboard, with Feedback and Installs:\n{url}/dashboard\n\nOpen it with the password you put in DASHBOARD_PASSWORD.")
 # The live server must refuse strangers and nonsense.
 checks = [("/api/install", {"id": "x"}, 400), ("/api/feedback", {"text": ""}, 400), ("/telegram", {"update_id": 1}, 403)]
-if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+if new:
     checks.append(("/api/feedback", {"text": "This is a test. If you can read it, feedback from the app works. You can delete it in the dashboard.",
                                      "contact": "", "version": "test", "phone": "GitHub"}, 200))
 for path, data, want in checks:
