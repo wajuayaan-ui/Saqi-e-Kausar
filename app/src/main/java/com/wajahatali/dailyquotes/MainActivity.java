@@ -237,6 +237,7 @@ public final class MainActivity extends Activity {
             @Override public void run() {
                 final int r = Updater.run(getApplicationContext());
                 final boolean app = AppUpdate.check(getApplicationContext());
+                Server.count(getApplicationContext());
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (r == Updater.NEW || app || tell) refresh();
@@ -311,7 +312,7 @@ public final class MainActivity extends Activity {
                 openSlot = -1;
             }
             o.put("saved", new JSONArray(s.saved()));
-            for (String k : new String[] {"morning", "night", "friday", "arabic"}) o.put(k, s.on(k));
+            for (String k : new String[] {"morning", "night", "friday", "arabic", "count"}) o.put(k, s.on(k));
             o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]).put(s.fridayTime()));
             o.put("fridayCard", Store.friday());
             o.put("hijri", s.prefs.getInt("hijri", 2));
@@ -329,6 +330,7 @@ public final class MainActivity extends Activity {
             o.put("exact", Reminders.canBeExact(me));
             o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
             o.put("updates", AppUpdate.SUPPORTED);
+            o.put("server", Server.ready(me));
             o.put("update", AppUpdate.ready(me));
             o.put("checked", s.prefs.getLong("checked", 0));
             o.put("contentVersion", s.version());
@@ -341,7 +343,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void set(String key, boolean on) {
             boolean slot = key.equals("morning") || key.equals("night") || key.equals("friday");
-            if (!slot && !key.equals("arabic")) return;
+            if (!slot && !key.equals("arabic") && !key.equals("count")) return;
             Store.get(me).prefs.edit().putBoolean(key, on).commit();
             if (slot) Reminders.settingsChanged(me);
         }
@@ -437,6 +439,18 @@ public final class MainActivity extends Activity {
             }
             AppUpdate.install(getApplicationContext());
             return true;
+        }
+
+        @JavascriptInterface
+        public void feedback(final String text, final String contact) {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    final int code = Server.feedback(getApplicationContext(), text, contact);
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() { js("window.sent && sent(" + code + ")"); }
+                    });
+                }
+            }, "feedback").start();
         }
 
         @JavascriptInterface

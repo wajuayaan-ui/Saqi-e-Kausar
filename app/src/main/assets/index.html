@@ -81,6 +81,8 @@ nav button.on{background:var(--fill);color:var(--on)}
 .more{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:12px;border-radius:18px;font-size:15px;font-weight:700;color:var(--brand)}
 .more svg{width:20px;height:20px}
 .tail{height:1px}
+.form{padding:18px 16px}.form label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}.form textarea,.form input{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;outline:0}.form textarea{height:150px;resize:none;unicode-bidi:plaintext}.form input{height:50px}.form textarea:focus,.form input:focus{border-color:var(--gold)}.form ::placeholder{color:var(--dim)}
+.form .send{width:100%;min-height:50px;border-radius:15px;background:var(--fill);color:var(--on);font-weight:700}.form .send:disabled{opacity:.6}.form small{display:block;margin-top:12px;font-size:13px;color:var(--dim)}
 .about p.lead{text-align:left}
 .top{margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .place{flex:none;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);text-shadow:none}
@@ -155,6 +157,8 @@ nav .new:before{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:
 'use strict';
 var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true, later = '';
 var extra = null, deep = 0;
+/* The feedback form. What was typed stays until it is sent. */
+var form = false, sending = false, draft = {text: '', contact: ''};
 var SLOTS = ['morning', 'night', 'friday'];
 var TABS = [['today', 'Today', 'drop'], ['list', 'Masoomeen', 'book'], ['saved', 'Saved', 'mark'], ['settings', 'Settings', 'gear']];
 var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
@@ -226,7 +230,7 @@ function load() {
   byId.friday = S.fridayCard;
   S.saved = S.saved.filter(function (id) { return byId[id]; });
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
-  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; extra = null; query = ''; }
+  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; extra = null; form = false; query = ''; }
 }
 function refresh() { load(); draw(true); }
 function setInsets(t, b) {
@@ -460,6 +464,18 @@ function testSoon() {
   if (!S.exact) { toast('First allow on-time delivery, then test again.', true); App.go('exact'); return; }
   toast('Lock your phone now. A quote will come at about ' + clockAt(App.testSoon()) + '.', true);
 }
+function post() {
+  if (sending) return;
+  if (draft.text.trim().length < 3) { toast('Please write your feedback first.'); $('fb').focus(); return; }
+  sending = true; $('fs').disabled = true; $('fs').textContent = 'Sending…';
+  App.feedback(draft.text.trim(), draft.contact.trim());
+}
+function sent(code) {
+  sending = false;
+  if (code === 200) { draft.text = ''; toast('Thank you! Your feedback was sent.'); if (form) { form = false; draw(); } return; }
+  if (form) { $('fs').disabled = false; $('fs').textContent = 'Send'; }
+  toast(code === 0 ? 'No internet. Your text is still here, try again later.' : code === 429 ? 'Too many messages. Please try again in an hour.' : 'Could not send it. Please try again, or write in Telegram.', true);
+}
 /* Any quote, but of another Masoom than the last one. */
 function another(last) {
   var a = Q.filter(function (q) { return q.m !== last.m; });
@@ -492,6 +508,18 @@ var VIEWS = {
   saved: function () {
     if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
     return [cards(Q.filter(function (q) { return isSaved(q.id); }))];
+  },
+  form: function () {
+    var text = el('textarea', ''), who = el('input', ''), send = el('button', 'send', sending ? 'Sending…' : 'Send', post);
+    text.id = 'fb'; text.value = draft.text; text.maxLength = 2000; text.dir = 'auto'; text.placeholder = 'A mistake in a quote, a problem, or an idea';
+    who.id = 'fc'; who.type = 'text'; who.value = draft.contact; who.maxLength = 100; who.placeholder = 'Email or Telegram name'; who.autocomplete = 'off';
+    text.addEventListener('input', function () { draft.text = text.value; });
+    who.addEventListener('input', function () { draft.contact = who.value; });
+    send.id = 'fs'; send.disabled = sending;
+    var a = el('label', '', 'Your feedback'), b = el('label', '', 'Contact, if you want an answer'); a.htmlFor = 'fb'; b.htmlFor = 'fc';
+    return [
+      el('div', 'glass card form', [a, text, b, who, send, el('small', '', 'Your country, phone model and app version are sent with it.')]),
+      el('div', 'glass group', [row('chat', 'Write in Telegram instead', 'For screenshots, and to get the answer there', 'Open', function () { App.go('feedback'); })])];
   },
   settings: function () {
     var time = function (i, ic, name) {
@@ -529,9 +557,10 @@ var VIEWS = {
         S.updates && row('phone', 'App version ' + S.version, S.update ? 'Version ' + S.update.name + ' is ready' : 'Updates by itself from GitHub', S.update ? 'Install' : '', S.update ? install : function () {}),
         row('book', 'Quotes', Q.length + ' on this phone, all work offline'),
         row('share', 'Share the app', 'Send a hadith and the download link', 'Share', function () { App.go('friends'); }),
-        row('chat', 'Send feedback', 'A mistake, a problem or an idea. Opens Telegram', 'Write', function () { App.go('feedback'); }),
+        row('chat', 'Send feedback', 'A mistake, a problem or an idea' + (S.server ? '' : '. Opens Telegram'), 'Write', function () { if (S.server) { form = true; draw(); } else App.go('feedback'); }),
         row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
-        row('lock', 'Privacy policy', 'No ads, no account, no tracking', 'Open', function () { App.go('privacy'); })]),
+        row('lock', 'Privacy policy', 'No ads, no account', 'Open', function () { App.go('privacy'); }),
+        S.server && el('div', 'pair', [row('user', 'Count this phone', 'Anonymous: only country and app version', '', function () { S.count = !S.count; App.set('count', S.count); refresh(); }), sw('count', 'Count this phone')])]),
       el('p', 'cap', 'How the quotes are checked'),
       el('div', 'glass card about', [
         el('p', 'lead', 'The Arabic was matched by computer with the text of the book named under it: al-Kafi, Nahj al-Balagha, Tuhaf al-Uqul, Nuzhat al-Nazir, al-Ihtijaj, Bihar al-Anwar and others.'),
@@ -545,18 +574,19 @@ var VIEWS = {
   }
 };
 function draw(keep) {
+  if (form && keep && $('fb')) return;
   deep = keep ? document.querySelectorAll('#view article').length : 0;
   var top = $('main').scrollTop, v = document.createDocumentFragment(), home = tab === 'today';
   document.documentElement.className = (S.dark ? 'dark ' : '') + 's' + S.size;
-  $('title').className = person ? 'ur' : ''; $('title').textContent = person ? S.names[person - 1] : TITLES[tab];
+  $('title').className = person ? 'ur' : ''; $('title').textContent = person ? S.names[person - 1] : form ? 'Send feedback' : TITLES[tab];
   $('mark').hidden = $('word').hidden = $('sub').hidden = !home;
   if (home) $('sub').textContent = new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + (hijri() ? ' · ' + hijri() : '');
-  $('back').hidden = !person;
-  VIEWS[tab]().forEach(function (e) { if (e) v.appendChild(e); });
+  $('back').hidden = !person && !form;
+  VIEWS[form ? 'form' : tab]().forEach(function (e) { if (e) v.appendChild(e); });
   $('view').textContent = ''; $('view').appendChild(v);
   $('nav').textContent = '';
   TABS.forEach(function (t) {
-    var b = el('button', (tab === t[0] ? 'on' : '') + (t[0] === 'settings' && S.update ? ' new' : ''), [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; extra = null; query = ''; draw(); });
+    var b = el('button', (tab === t[0] ? 'on' : '') + (t[0] === 'settings' && S.update ? ' new' : ''), [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; form = false; opened = null; extra = null; query = ''; draw(); });
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
@@ -572,6 +602,7 @@ function draw(keep) {
 }
 /* Called by the phone's Back button. */
 function goBack() {
+  if (form) { form = false; draw(); return true; }
   if (extra) { extra = null; draw(); return true; }
   if (person) { person = 0; draw(); return true; }
   if (query) { query = ''; draw(); return true; }

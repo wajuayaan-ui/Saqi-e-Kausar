@@ -1,6 +1,4 @@
-675 quotes with sources: 60+ each of the Prophet and Imam Ali, 40+ of every other Masoom.
+Send feedback right inside the app. It reaches us at once.
 
-- Every quote names its book. Many also show the grade given by Allama al-Majlisi, or a similar hadith in the Sunni books
-- "Read another quote" on the first screen
-- Sharing the app now sends a hadith in English and Urdu
-- Settings explain how the quotes are checked
+- Settings > Send feedback: write it and tap Send. Telegram still works too
+- Installs are now counted without your name: only the country and app version. You can switch it off in Settings > Count this phone
