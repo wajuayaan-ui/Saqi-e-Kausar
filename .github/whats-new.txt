@@ -1,9 +1,4 @@
-Islamic events, new designs and a fuller Today screen.
+Fixes the empty screen of version 1.9.0.
 
-- New Events tab: 65 births, martyrdoms, eids and special days with their Islamic dates, each with a verse or saying and a photo to share
-- A reminder on the day of each event
-- The Islamic month now shows its right name
-- Six designs in Settings, each in light and dark
-- Today: next event, dhikr of the day, Tasbih of Bibi Fatima (s.a.), and you choose what is shown
-- Announcements, such as requests for dua
-- 14 Sitary tab, biographies coming soon
+- The app opens normally again. Your settings and saved quotes are kept
+- Announcements now come as a notification

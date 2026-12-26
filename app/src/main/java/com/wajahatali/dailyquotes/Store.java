@@ -54,6 +54,8 @@ final class Store {
     private Store(Context app) {
         this.app = app;
         prefs = app.getSharedPreferences("app", Context.MODE_PRIVATE);
+        // Version 1.9.0 kept the announcements under the name of their on/off switch.
+        if (prefs.getAll().get("news") instanceof String) prefs.edit().remove("news").commit();
         data = load();
     }
 
@@ -144,7 +146,11 @@ final class Store {
     }
 
     boolean on(String key) {
-        return prefs.getBoolean(key, true);
+        try {
+            return prefs.getBoolean(key, true);
+        } catch (ClassCastException e) {
+            return true;
+        }
     }
 
     int[] times() {

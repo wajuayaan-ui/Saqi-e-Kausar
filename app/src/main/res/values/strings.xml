@@ -14,6 +14,7 @@
     <string name="portfolio_url" translatable="false">https://wajahatayaan56.github.io/</string>
     <!-- The Cloudflare server in the folder "server": receives feedback and counts installs. -->
     <string name="server_url" translatable="false">https://saqi-e-kausar.wajuayaan.workers.dev</string>
+    <string name="site_url" translatable="false">https://wajuayaan-ui.github.io/Saqi-e-Kausar/</string>
     <string name="privacy_url" translatable="false">https://wajuayaan-ui.github.io/Saqi-e-Kausar/privacy.html</string>
     <!-- New quotes are downloaded from here. The repository must be public. -->
     <string name="content_url" translatable="false">https://raw.githubusercontent.com/wajuayaan-ui/Saqi-e-Kausar/main/content/quotes.json</string>

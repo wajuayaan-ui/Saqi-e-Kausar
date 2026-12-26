@@ -186,6 +186,26 @@ public class CoreTest {
         return b.toString().trim();
     }
 
+    /** Each name in the settings may hold one kind of value only. Switches are read through on(). */
+    @Test public void settingNamesAreNotUsedTwice() throws Exception {
+        java.util.Map<String, String> kinds = new java.util.HashMap<>();
+        StringBuilder all = new StringBuilder();
+        for (String root : new String[] {"src/main/java", "src/github/java"})
+            for (java.io.File f : new java.io.File(root + "/com/wajahatali/dailyquotes").listFiles())
+                all.append(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:SWITCHES|ALARMS) = java.util.Arrays.asList\\(([^)]*)\\)").matcher(all);
+        while (m.find()) for (String k : m.group(1).split(",")) kinds.put(k.trim().replace("\"", ""), "Boolean");
+        assertEquals(10, kinds.size());
+        m = java.util.regex.Pattern.compile("(?:prefs\\.get|\\.put)(Boolean|String|StringSet|Int|Long)\\(\"(\\w+)\"").matcher(all);
+        int n = 0;
+        while (m.find()) {
+            n++;
+            String old = kinds.put(m.group(2), m.group(1));
+            assertTrue(m.group(2) + " is " + old + " and " + m.group(1), old == null || old.equals(m.group(1)));
+        }
+        assertTrue(n > 30);
+    }
+
     @Test public void islamicDates() throws Exception {
         LocalDate d = LocalDate.of(2026, 12, 26);
         long[][] a = Core.moons(d);

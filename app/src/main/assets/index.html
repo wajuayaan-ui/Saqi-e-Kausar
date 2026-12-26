@@ -67,7 +67,7 @@ h1.ur{font-size:17px;line-height:2.1}
 main{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--top) + 66px) 0 calc(var(--bot) + 92px)}
 main .wrap{padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
 nav{left:12px;right:12px;bottom:calc(var(--bot) + 10px);max-width:616px;margin:0 auto;border-radius:26px;border:1px solid var(--edge);box-shadow:var(--shade);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px}
-nav button{min-height:54px;min-width:0;border-radius:20px;font-size:clamp(9.4px,2.75vw,11.5px);font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button{min-height:54px;min-width:0;border-radius:20px;font-size:10.5px;font-size:clamp(9.4px,2.75vw,11.5px);font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button.on{background:var(--fill);color:var(--on)}
 .glass{background:var(--card);border:1px solid var(--edge);border-right-color:var(--rim);border-bottom-color:var(--rim);border-radius:24px;box-shadow:var(--shade)}
 .card{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
@@ -300,7 +300,16 @@ function load() {
   if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; extra = null; form = false; query = ''; event = null; custom = false; }
   if (S.openEvent && byId[S.openEvent]) { was = 'today'; tab = 'events'; person = 0; extra = null; form = false; custom = false; event = byId[S.openEvent]; }
 }
-function refresh() { load(); draw(true); }
+function refresh() {
+  try { load(); draw(true); } catch (e) { console.error(String(e)); broken(); }
+}
+/* Never an empty screen: if something is wrong with this version, the way to the newest one is here. */
+function broken() {
+  if ($('view').childNodes.length) return;
+  $('title').textContent = 'Saqi-e-Kausar'; $('cog').hidden = $('nav').hidden = true;
+  $('view').appendChild(el('div', 'glass card about', [el('b', '', 'The app could not open'), el('p', '', 'Please install the newest version. Your settings and saved quotes will stay.'),
+    el('button', 'glass more', 'Get the newest version', function () { App.go('download'); })]));
+}
 function setInsets(t, b) {
   document.documentElement.style.setProperty('--top', t + 'px');
   document.documentElement.style.setProperty('--bot', b + 'px');

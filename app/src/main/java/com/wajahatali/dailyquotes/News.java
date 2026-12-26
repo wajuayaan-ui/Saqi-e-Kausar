@@ -58,7 +58,7 @@ final class News {
             boolean first = !s.prefs.contains("newsSeen");
             long seen = s.prefs.getLong("newsSeen", 0), top = seen;
             for (int i = 0; i < fresh.length(); i++) top = Math.max(top, fresh.getJSONObject(i).getLong("id"));
-            s.prefs.edit().putString("news", fresh.toString()).putLong("newsSeen", top).putLong("newsAt", System.currentTimeMillis())
+            s.prefs.edit().putString("newsList", fresh.toString()).putLong("newsSeen", top).putLong("newsAt", System.currentTimeMillis())
                     .putInt("newsEvery", Core.newsMinutes(o.optInt("every", Core.NEWS_MINUTES))).commit();
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             for (int i = 0; i < old.length(); i++) {
@@ -82,7 +82,7 @@ final class News {
 
     private static JSONArray stored(Store s) {
         try {
-            return new JSONArray(s.prefs.getString("news", "[]"));
+            return new JSONArray(s.prefs.getString("newsList", "[]"));
         } catch (JSONException e) {
             return new JSONArray();
         }
