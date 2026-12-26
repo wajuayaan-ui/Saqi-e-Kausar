@@ -32,7 +32,7 @@ has "Morning" "and the screen is still there"
 echo "== the morning of an event: 25 Rajab, 3 January 2027"
 stop; adb shell "sed -i 's/name=\"installed\" value=\"[0-9]*\"/name=\"installed\" value=\"1\"/' $X"
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone Asia/Riyadh; adb shell cmd alarm set-timezone Asia/Riyadh > /dev/null 2>&1; adb shell service call alarm 3 s16 Asia/Riyadh > /dev/null 2>&1
-adb shell date 010304592027.30 > /dev/null; adb shell date; start 3; adb shell input keyevent 3
+adb shell date 010307592027.30 > /dev/null; adb shell date; start 3; adb shell input keyevent 3
 sleep 50; adb shell dumpsys notification --noredact > n.txt; grep -q "شہادتِ امام موسیٰ کاظم" n.txt && echo "ok    event reminder at 8 AM" || { echo "WRONG no event reminder"; BAD=1; grep -c saqiekausar n.txt; adb shell dumpsys alarm | grep -A4 saqiekausar | head -20; }
 stop; start 8; has "25 Rajab" "the date changes with the day"; has "Today · Shahadat" "the event of today"
 echo "== problems in the log"
