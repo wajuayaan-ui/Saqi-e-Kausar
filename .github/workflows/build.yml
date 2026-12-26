@@ -57,9 +57,11 @@ jobs:
             exit 0
           fi
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/Saqi-e-Kausar.apk | tee cert.txt
-          grep -q "$(cat docs/signing-fingerprint.txt)" cert.txt || { echo "::error::Signed with a different key. Phones could not update."; exit 1; }
+          grep -q "$(cat .github/signing-fingerprint.txt)" cert.txt || { echo "::error::Signed with a different key. Phones could not update."; exit 1; }
           jq -n --arg name "$NAME" --argjson code "$CODE" --arg sha256 "$(sha256sum out/Saqi-e-Kausar.apk | cut -d' ' -f1)" \
-            --arg notes "$(head -1 docs/whats-new.txt)" '{name: $name, code: $code, sha256: $sha256, notes: $notes}' > version.json
+            --arg notes "$(head -1 .github/whats-new.txt)" '{name: $name, code: $code, sha256: $sha256, notes: $notes}' > version.json
           cat version.json
-          gh release create "v$NAME" out/Saqi-e-Kausar.apk version.json --target "$GITHUB_SHA" --latest \
-            --title "Saqi-e-Kausar $NAME" --notes-file docs/whats-new.txt
+          # Same file under a second name, so website downloads and in-app updates are counted apart.
+          cp out/Saqi-e-Kausar.apk app-update.apk
+          gh release create "v$NAME" out/Saqi-e-Kausar.apk app-update.apk version.json --target "$GITHUB_SHA" --latest \
+            --title "Saqi-e-Kausar $NAME" --notes-file .github/whats-new.txt

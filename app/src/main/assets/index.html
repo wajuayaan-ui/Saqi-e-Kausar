@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self'">
 <title>Saqi-e-Kausar</title>
 <style>
-@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-600.woff2);font-weight:100 900;font-display:block}
+@font-face{font-family:Nastaliq;src:url(fonts/nastaliq-600.ttf);font-weight:100 900;font-display:block}
 @font-face{font-family:Amiri;src:url(fonts/amiri-400.woff2);font-display:block}
+@font-face{font-family:Ruqaa;src:url(fonts/ruqaa-700.woff2);font-weight:100 900}
 @font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:block}
 :root{--top:0px;--bot:0px;--q:20px;--a:22px;
 --bg:#DCEEE9;--b1:#8FD3C5;--b2:#F3DDA4;--b3:#A9DDE0;
@@ -46,8 +47,8 @@ header .em{width:38px;height:48px}
 .brand{flex:1;min-width:0}
 h1{font-size:19px;font-weight:700;line-height:1.3}
 h1.ur{font-size:17px;line-height:2.1}
-#sub{font-size:12.5px;color:var(--dim)}
-.word{flex:none;font-family:Nastaliq,serif;font-size:23px;line-height:2.1;color:var(--word);direction:rtl}
+#sub{font-size:12px;color:var(--dim);white-space:nowrap}
+.word{flex:none;font-family:Nastaliq,serif;font-size:21px;line-height:2.1;color:var(--word);direction:rtl}
 .back{min-height:44px;padding:0 16px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
 main{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--top) + 66px) 0 calc(var(--bot) + 92px)}
 main .wrap{padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
@@ -64,18 +65,33 @@ nav button.on{background:var(--fill);color:var(--on)}
 .orn:before,.orn:after{content:"";flex:1;height:1px;background:var(--line)}
 .orn svg{width:16px;height:16px;fill:var(--gold)}
 .src{padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:4px}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding-top:4px}
 .acts button{min-height:54px;border-radius:16px;background:var(--soft);color:var(--brand);font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .acts .on{background:var(--fill);color:var(--on)}
 .acts .on .ic{fill:currentColor}
+.scene{position:relative;color:#fff;background-size:cover;background-position:center bottom;border-color:rgba(255,255,255,.32);text-shadow:0 1px 6px rgba(0,0,0,.6);overflow:hidden}
+.scene:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.44),rgba(0,0,0,.4) calc(100% - 330px),rgba(0,0,0,0) calc(100% - 150px))}
+.scene>*{position:relative}
+.scene .who{color:#F9DD9C;font-size:16px;margin:0}
+.scene .ar{color:#FFE2A3}
+.scene .orn:before,.scene .orn:after{background:rgba(255,255,255,.3)}
+.scene .orn svg{fill:#F3CB74}
+.scene .src{color:rgba(255,255,255,.92);border:0;padding:0;text-align:center}
+.top{margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.place{flex:none;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);text-shadow:none}
+.gap{height:226px}
+.scene .acts button{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.24);color:#fff;text-shadow:none}
+.scene .acts .on{background:linear-gradient(135deg,#F3D48E,#CE9535);color:#2A1C02}
+.scene .acts .wa{background:#128C4B;border-color:rgba(255,255,255,.35)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:20px}
 .seg button{min-height:46px;border-radius:15px;font-weight:600;font-size:14px;color:var(--dim)}
 .seg .on{background:var(--fill);color:var(--on)}
 .next{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);padding:2px}
 .next .ic{width:17px;height:17px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.person{min-height:84px;padding:4px 14px 8px;text-align:right;border-radius:20px}
-.person .ur{display:block;font-size:14px;line-height:2.1}
+.person{padding:0 0 8px;text-align:center;border-radius:22px;overflow:hidden}
+.person i{display:block;height:112px;background-size:cover;background-position:center 60%}
+.person .ur{display:block;font-size:14px;line-height:2.1;text-align:center;padding:2px 8px 0}
 .person small{font-size:12px;color:var(--dim)}
 .find{display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:18px;color:var(--dim)}
 .find input{flex:1;min-width:0;height:50px;color:var(--ink);font-size:16px;outline:0}
@@ -96,6 +112,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 .sw i:after{content:"";display:block;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
 .sw[aria-checked=true] i{background:#1B8A7E}.sw[aria-checked=true] i:after{transform:translateX(20px)}
 .opt{padding:10px 16px 14px}.opt b{display:block;font-weight:600;margin-bottom:8px}
+.opt small{display:block;font-size:13px;color:var(--dim);margin:-6px 0 9px}
 .opt .seg{background:var(--soft);border-radius:18px;padding:4px}.opt .seg button{min-height:44px}
 .warn{background:var(--warn);color:var(--warnInk);border-radius:20px;padding:10px 16px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:58px;font-size:14px}
 .warn span{flex:1}.warn b{font-weight:700}
@@ -120,11 +137,12 @@ nav button.on{background:var(--fill);color:var(--on)}
 <script>
 'use strict';
 var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true;
-var SLOTS = ['morning', 'night'];
+var SLOTS = ['morning', 'night', 'friday'];
 var TABS = [['today', 'Today', 'drop'], ['list', 'Masoomeen', 'book'], ['saved', 'Saved', 'mark'], ['settings', 'Settings', 'gear']];
 var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
 /* English spellings, for search only. */
 var ALIAS = ['prophet muhammad mohammad rasool', 'fatima fatema zahra bibi', 'ali maula', 'hasan mujtaba', 'husayn hussain hussein', 'zain zayn abidin sajjad', 'baqir muhammad', 'jafar jaffar sadiq', 'musa kazim', 'ali raza reza rida', 'taqi jawad muhammad', 'naqi hadi ali', 'hasan askari', 'mahdi mehdi'];
+var PLACES = ['', 'Madina', 'Madina', 'Najaf, Iraq', "Jannat al-Baqi, Madina", 'Karbala, Iraq', 'Jannat al-Baqi, Madina', 'Jannat al-Baqi, Madina', 'Jannat al-Baqi, Madina', 'Kadhimiya, Iraq', 'Mashhad, Iran', 'Kadhimiya, Iraq', 'Samarra, Iraq', 'Samarra, Iraq', 'Jamkaran, Iran'];
 var ICONS = {
   drop: 'M12 3C9.5 7 6 10.5 6 14.500a6 6 0 0 0 12 0C18 10.5 14.5 7 12 3z',
   book: 'M12 6.500C10 5 7 4.5 3.5 4.800v13.700c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.700V4.800C17 4.5 14 5 12 6.500zm0 0V20',
@@ -133,6 +151,9 @@ var ICONS = {
   copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM16 6V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1',
   share: 'M12 15V4m0 0L8 8m4-4l4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',
   image: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15 9.200h.01',
+  wa: 'M4 20l1.2-4A8.2 8.2 0 1 1 8.3 18.9L4 20zM9 8.3c-.6 3 3.7 7.200 6.7 6.600l.6-1.7-2.100-1-.9 1c-1.200-.5-2.200-1.5-2.7-2.7l1-.9-1-2L9 8.3z',
+  grid: 'M4 6a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 6v5.5H4V6zM4 15h7v4.5H5.5A1.5 1.5 0 0 1 4 18v-3zM14.5 15H20M14.5 19H20',
+  cal: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',
   find: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
   sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v1.500M12 19.500V21M3 12h1.500M19.5 12H21M5.6 5.600l1.1 1.100M17.3 17.300l1.1 1.100M5.6 18.400l1.1-1.100M17.3 6.700l1.1-1.1',
   moon: 'M20 14.500A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.500z',
@@ -184,6 +205,7 @@ function load() {
     Q = JSON.parse(App.quotes()); have = S.contentVersion; byId = {};
     Q.forEach(function (q) { byId[q.id] = q; q.key = null; });
   }
+  byId.friday = S.fridayCard;
   S.saved = S.saved.filter(function (id) { return byId[id]; });
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
   if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; query = ''; }
@@ -204,6 +226,15 @@ function nextText() {
   var d = new Date(S.next), day = new Date(), same = d.toDateString() === day.toDateString();
   return 'Next quote ' + (same ? 'today' : 'tomorrow') + ' at ' + clockAt(S.next);
 }
+/* Umm al-Qura calendar, moved by the days chosen in Settings. */
+function hijri() {
+  try {
+    var d = new Date(); d.setDate(d.getDate() + S.hijri - 2);
+    return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day: 'numeric', month: 'long', year: 'numeric'}).formatToParts(d)
+      .filter(function (p) { return /day|month|year/.test(p.type); })
+      .sort(function (a, b) { return 'dmy'.indexOf(a.type[0]) - 'dmy'.indexOf(b.type[0]); }).map(function (p) { return p.value; }).join(' ');
+  } catch (e) { return ''; }
+}
 function toast(t, long) {
   $('toast').textContent = t; $('toast').className = 'show';
   clearTimeout(timer); timer = setTimeout(function () { $('toast').className = ''; }, long ? 6000 : 2600);
@@ -223,71 +254,99 @@ function act(name, label, click, on) {
   if (on !== undefined) b.setAttribute('aria-pressed', String(on));
   return b;
 }
-function card(q) {
-  var ar = null;
-  if (S.arabic && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
-  return el('article', 'glass card', [
-    ur('h2', 'who', S.names[q.m - 1]), ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
-    ur('p', 'q', q.ur), el('p', 'src', 'Source: ' + q.src),
+function nameOf(q) { return q.name || S.names[q.m - 1]; }
+function card(q, hero) {
+  var ar = null, friday = q.id === 'friday';
+  if ((S.arabic || friday) && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
+  var c = el('article', 'glass card scene' + (hero === true ? ' hero' : ''), [
+    el('div', 'top', [el('span', 'place', friday ? 'Blessed Friday' : PLACES[q.m]), ur('h2', 'who', nameOf(q))]),
+    ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
+    ur('p', 'q', q.ur), el('p', 'src', q.src), el('div', 'gap', ''),
     el('div', 'acts', [
-      act('mark', isSaved(q.id) ? 'Saved' : 'Save', function (e) { toggle(q.id, e); }, isSaved(q.id)),
+      !friday && act('mark', isSaved(q.id) ? 'Saved' : 'Save', function (e) { toggle(q.id, e); }, isSaved(q.id)),
       act('copy', 'Copy', function () { App.copy(q.id); toast('Copied'); }),
-      act('share', 'Share', function () { App.share(q.id); }),
-      act('image', 'Picture', function () { picture(q); })])]);
+      act('wa', 'WhatsApp', function () { picture(q, true); }),
+      act('image', 'Picture', function () { picture(q, false); })])]);
+  c.style.backgroundImage = 'url(themes/' + q.m + 's.webp)';
+  c.querySelectorAll('.acts button')[friday ? 1 : 2].classList.add('wa');
+  return c;
 }
-function wrapText(c, text, width) {
+function split(c, words, width) {
   var lines = [], line = '';
-  text.split(/\s+/).forEach(function (w) {
+  words.forEach(function (w) {
     var t = line ? line + ' ' + w : w;
     if (line && c.measureText(t).width > width) { lines.push(line); line = w; } else line = t;
   });
   lines.push(line);
   return lines;
 }
-/* Draws a quote as a 1080 x 1350 picture, ready for WhatsApp or Instagram. */
-function paint(q) {
-  var W = 1080, H = 1350, v = document.createElement('canvas'), c = v.getContext('2d'), k, i;
+/* Lines of similar length, so no word is left alone at the end. */
+function wrapText(c, text, width) {
+  var words = text.split(/\s+/), best = split(c, words, width), n = best.length, w, t;
+  for (w = width - 30; w > width * .45 && n > 1; w -= 30) {
+    t = split(c, words, w);
+    if (t.length > n) break;
+    best = t;
+  }
+  return best;
+}
+/* Draws a quote as a full-screen 1080 x 1920 picture, the size of a WhatsApp status. */
+function paint(q, scene) {
+  var W = 1080, H = 1920, v = document.createElement('canvas'), c = v.getContext('2d'), i, k;
   v.width = W; v.height = H;
-  function glow(x, y, r, col) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0F5D55'); g.addColorStop(1, '#041F1D');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  glow(W, 60, 700, 'rgba(38,150,136,.55)'); glow(0, 620, 620, 'rgba(214,155,53,.28)');
-  c.fillStyle = 'rgba(255,255,255,.08)'; c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2;
-  var x = 60, y = 200, w = 960, h = 960, r = 56;
-  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill(); c.stroke();
-  function shape(d, col, s, tx, ty) { c.save(); c.translate(tx, ty); c.scale(s, s); c.fillStyle = col; c.fill(new Path2D(d)); c.restore(); }
-  shape(DROP, '#E9BE68', 2.7, 540 - 54 * 2.7, 0); shape(STAR, '#0D4F4A', 2.7, 540 - 54 * 2.7, 0);
-  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  var ar = S.arabic && q.ar ? q.ar : '', a, u, aw, uw, total;
-  for (k = 1; k > .3; k -= .04) {
-    aw = 58 * k; uw = 54 * k;
-    c.font = aw + 'px Amiri, Nastaliq'; a = ar ? wrapText(c, ar, 840) : [];
-    c.font = '600 ' + uw + 'px Nastaliq'; u = wrapText(c, q.ur, 840);
-    total = a.length * aw * 1.75 + (ar ? 70 : 0) + u.length * uw * 2.2;
-    if (total <= 640) break;
+  c.drawImage(scene, 0, 0, W, H);
+  c.save(); c.translate(540, 610); c.scale(1, .82);
+  var g = c.createRadialGradient(0, 0, 60, 0, 0, 720); g.addColorStop(0, 'rgba(0,0,0,.46)'); g.addColorStop(.7, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(-720, -720, 1440, 1440); c.restore();
+  function shape(d, col, s, x, y) { c.save(); c.translate(x - 54 * s, y - 52.5 * s); c.scale(s, s); c.fillStyle = col; c.fill(new Path2D(d)); c.restore(); }
+  function rule(y, w) {
+    [[540 - w, 540 - 34], [540 + 34, 540 + w]].forEach(function (p, n) {
+      var l = c.createLinearGradient(p[0], 0, p[1], 0); l.addColorStop(n ? 1 : 0, 'rgba(246,215,146,0)'); l.addColorStop(n ? 0 : 1, 'rgba(246,215,146,.9)');
+      c.fillStyle = l; c.fillRect(p[0], y - 1.5, p[1] - p[0], 3);
+    });
+    shape(STAR, '#F3CB74', 1.7, 540, y);
+  }
+  function gold(y, h) { var l = c.createLinearGradient(0, y - h, 0, y + h * .4); l.addColorStop(0, '#FFF3CC'); l.addColorStop(.55, '#F5CF7C'); l.addColorStop(1, '#E0A33E'); return l; }
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 16; c.shadowOffsetY = 3;
+  var ar = (S.arabic || q.id === 'friday') && q.ar ? q.ar : '', a, u, aw, uw, total, A = 1.62, U = 2.12, TOP = 366, ROOM = 565;
+  for (k = 1; k > .3; k -= .03) {
+    aw = 72 * k; uw = 70 * k;
+    c.font = aw + 'px Ruqaa, Amiri, Nastaliq'; a = ar ? wrapText(c, ar, 900) : [];
+    c.font = '600 ' + uw + 'px Nastaliq'; u = wrapText(c, q.ur, 920);
+    total = a.length * aw * A + (ar ? 78 : 0) + u.length * uw * U;
+    if (total <= ROOM) break;
   }
   c.direction = 'rtl';
-  c.fillStyle = '#A5E3D9'; c.font = '600 40px Nastaliq'; c.fillText(S.names[q.m - 1], 540, 310);
-  var t = 385 + (640 - total) / 2;
-  c.fillStyle = '#F4D28A'; c.font = aw + 'px Amiri, Nastaliq';
-  for (i = 0; i < a.length; i++) c.fillText(a[i], 540, (t += aw * 1.75) - aw * .55);
-  if (ar) {
-    t += 35; c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(200, t, 300, 2); c.fillRect(580, t, 300, 2);
-    shape(STAR, '#E9BE68', 1.5, 540 - 54 * 1.5, t - 52.5 * 1.5); t += 35;
-  }
+  c.font = '600 58px Nastaliq'; c.fillStyle = gold(225, 60); c.fillText(nameOf(q), 540, 225);
+  c.shadowBlur = 0; c.shadowOffsetY = 0; rule(330, 300);
+  c.shadowBlur = 16; c.shadowOffsetY = 3;
+  var t = TOP + (ROOM - total) * .42;
+  c.font = aw + 'px Ruqaa, Amiri, Nastaliq';
+  for (i = 0; i < a.length; i++) { t += aw * A; c.fillStyle = gold(t - aw * .5, aw); c.fillText(a[i], 540, t - aw * .5); }
+  if (ar) { c.shadowBlur = 0; c.shadowOffsetY = 0; rule(t + 36, 210); t += 78; c.shadowBlur = 16; c.shadowOffsetY = 3; }
   c.fillStyle = '#fff'; c.font = '600 ' + uw + 'px Nastaliq';
-  for (i = 0; i < u.length; i++) c.fillText(u[i], 540, (t += uw * 2.2) - uw * .8);
+  for (i = 0; i < u.length; i++) { t += uw * U; c.fillText(u[i], 540, t - uw * .78); }
   c.direction = 'ltr';
-  c.fillStyle = '#C5DCD8'; c.font = '500 28px Inter'; c.fillText(q.src, 540, 1110);
-  c.fillStyle = '#F6D792'; c.font = '700 38px Inter'; c.fillText('Saqi-e-Kausar', 540, 1262);
+  c.fillStyle = 'rgba(255,255,255,.92)'; c.font = '500 27px Inter'; c.fillText(q.src, 540, t + 26);
+  /* Below the graves of al-Baqi, never over them. */
+  var by = PLACES[q.m].indexOf('Baqi') > 0 ? 1864 : 1786;
+  c.font = '700 36px Inter'; var bw = c.measureText('Saqi-e-Kausar').width;
+  c.fillStyle = '#F6D792'; c.fillText('Saqi-e-Kausar', 540 + 26, by + 6);
+  c.shadowBlur = 0; c.shadowOffsetY = 0;
+  shape(DROP, '#E9BE68', 1.05, 540 - bw / 2 - 8, by); shape(STAR, '#0D4F4A', 1.05, 540 - bw / 2 - 8, by);
   return v;
 }
-function picture(q) {
-  toast('Making the picture…');
-  setTimeout(function () {
-    var ok = App.image(paint(q).toDataURL('image/png').split(',')[1]);
-    if (ok === false) toast('Could not make the picture. Please try again.'); else $('toast').className = '';
-  }, 30);
+function picture(q, whatsapp) {
+  toast(whatsapp ? 'Opening WhatsApp…' : 'Making the picture…');
+  var fail = function () { toast('Could not make the picture. Please try again.'); };
+  var scene = new Image();
+  scene.onerror = fail;
+  scene.onload = function () {
+    Promise.all([document.fonts.load('72px Ruqaa', q.ar || 'ا'), document.fonts.load('600 70px Nastaliq', 'ا'), document.fonts.load('700 36px Inter', 'S')]).then(function () {
+      if (App.image(paint(q, scene).toDataURL('image/jpeg', .94).split(',')[1], whatsapp) === false) fail();
+    }).catch(fail);
+  };
+  scene.src = 'themes/' + q.m + '.webp';
 }
 
 /* ---- search ---- */
@@ -334,7 +393,8 @@ function people() {
   Q.forEach(function (q) { n[q.m] = (n[q.m] || 0) + 1; });
   return el('div', 'grid', S.names.map(function (name, i) {
     var c = n[i + 1] || 0;
-    return el('button', 'glass person', [ur('span', '', name), el('small', '', c + (c === 1 ? ' quote' : ' quotes'))], function () { person = i + 1; draw(); });
+    var pic = el('i', ''); pic.style.backgroundImage = 'url(themes/' + (i + 1) + 't.webp)';
+    return el('button', 'glass person', [pic, ur('span', '', name), el('small', '', c + (c === 1 ? ' quote' : ' quotes'))], function () { person = i + 1; draw(); });
   }));
 }
 function results() {
@@ -355,17 +415,19 @@ function testSoon() {
 }
 var VIEWS = {
   today: function () {
-    var q = opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
+    var friday = new Date().getDay() === 5 || !!opened && opened.slot === 2;
+    if (slot === 2 && !friday) slot = 0;
+    var q = slot === 2 ? S.fridayCard : opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
     return [
       updateBar(),
       !S.allowed ? warning('Notifications are off', 'You will not get the daily quotes.', 'allowed')
         : !S.exact && warning('Quotes may come late', 'Allow alarms so they come on time.', 'exact'),
-      seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])], slot, function (i) { slot = i; opened = null; draw(); }),
-      card(q),
+      seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; draw(); }),
+      card(q, true),
       el('p', 'next', [icon('clock'), nextText()])];
   },
   list: function () {
-    if (person) return Q.filter(function (q) { return q.m === person; }).map(card);
+    if (person) return Q.filter(function (q) { return q.m === person; }).map(function (q) { return card(q); });
     var i = el('input', '');
     i.type = 'text'; i.value = query; i.placeholder = 'Search quotes, names or books'; i.setAttribute('aria-label', 'Search quotes'); i.setAttribute('enterkeyhint', 'search'); i.autocomplete = 'off';
     i.addEventListener('input', function () { query = i.value; results(); });
@@ -375,16 +437,17 @@ var VIEWS = {
   },
   saved: function () {
     if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
-    return Q.filter(function (q) { return isSaved(q.id); }).map(card);
+    return Q.filter(function (q) { return isSaved(q.id); }).map(function (q) { return card(q); });
   },
   settings: function () {
     var time = function (i, ic, name) {
-      return el('div', 'pair', [row(ic, name, S[SLOTS[i]] ? clock(S.times[i]) + ', tap to change' : 'Off', '', function () { App.time(i); }), sw(SLOTS[i], name)]);
+      return el('div', 'pair', [row(ic, name, S[SLOTS[i]] ? (i === 2 ? 'Every Friday, ' : '') + clock(S.times[i]) + ', tap to change' : 'Off', '', function () { App.time(i); }), sw(SLOTS[i], name)]);
     };
     return [
       el('p', 'cap', 'Daily quotes'),
       el('div', 'glass group', [
         time(0, 'sun', 'Morning quote'), time(1, 'moon', 'Night quote'),
+        time(2, 'cal', 'Friday reminder'),
         row('sound', 'Sound and vibration', 'Choose how a quote alerts you', 'Open', function () { App.go('sound'); }),
         row('globe', 'Time zone', S.zone.replace(/_/g, ' ') + '. Changes by itself when you travel.')]),
       el('p', 'cap', 'Test'),
@@ -396,8 +459,10 @@ var VIEWS = {
         })]),
       el('p', 'cap', 'Look'),
       el('div', 'glass group', [
+        row('grid', 'Home screen widget', S.widget ? 'Today\'s quote on your home screen' : 'Hold your home screen, then Widgets', S.widget ? 'Add' : '', function () { if (S.widget) App.widget(); }),
         el('div', 'opt', [el('b', '', 'Theme'), seg('seg', ['Auto', 'Light', 'Dark'], S.theme, function (i) { App.choose('theme', i); })]),
         el('div', 'opt', [el('b', '', 'Text size'), seg('seg', ['Small', 'Normal', 'Large'], S.size, function (i) { App.choose('size', i); refresh(); })]),
+        el('div', 'opt', [el('b', '', 'Islamic date'), el('small', '', hijri() + '. Adjust it to your local moon.'), seg('seg', ['−2', '−1', '0', '+1', '+2'], S.hijri, function (i) { App.choose('hijri', i); refresh(); })]),
         el('div', 'pair', [row('text', 'Arabic text', 'Show it above the Urdu', '', function () { S.arabic = !S.arabic; App.set('arabic', S.arabic); refresh(); }), sw('arabic', 'Arabic text')])]),
       el('p', 'cap', 'On-time delivery'),
       el('div', 'glass group', [
@@ -409,6 +474,7 @@ var VIEWS = {
         row('sync', S.updates ? 'Updates' : 'New quotes', 'Automatic, ' + when(S.checked), 'Check', function () { toast('Checking…'); App.check(); }),
         S.updates && row('phone', 'App version ' + S.version, S.update ? 'Version ' + S.update.name + ' is ready' : 'Updates by itself from GitHub', S.update ? 'Install' : '', S.update ? install : function () {}),
         row('book', 'Quotes', Q.length + ' on this phone, all work offline'),
+        row('share', 'Share the app', 'Send the download link to friends', 'Share', function () { App.go('friends'); }),
         row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
         row('lock', 'Privacy policy', 'No ads, no account, no tracking', 'Open', function () { App.go('privacy'); })]),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
@@ -421,17 +487,23 @@ function draw(keep) {
   document.documentElement.className = (S.dark ? 'dark ' : '') + 's' + S.size;
   $('title').className = person ? 'ur' : ''; $('title').textContent = person ? S.names[person - 1] : TITLES[tab];
   $('mark').hidden = $('word').hidden = $('sub').hidden = !home;
-  if (home) $('sub').textContent = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  if (home) $('sub').textContent = new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + (hijri() ? ' · ' + hijri() : '');
   $('back').hidden = !person;
   VIEWS[tab]().forEach(function (e) { if (e) v.appendChild(e); });
   $('view').textContent = ''; $('view').appendChild(v);
-  if (tab === 'list' && !person) results();
   $('nav').textContent = '';
   TABS.forEach(function (t) {
     var b = el('button', tab === t[0] ? 'on' : '', [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; query = ''; draw(); });
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
+  /* Today: stretch the scene so the card fills the screen and its buttons stay above the menu. */
+  var gap = document.querySelector('.hero .gap');
+  if (gap) {
+    var space = $('nav').getBoundingClientRect().top - 12 - (gap.parentNode.getBoundingClientRect().bottom + $('main').scrollTop);
+    gap.style.height = Math.max(172, Math.min(320, 226 + space)) + 'px';
+  }
+  if (tab === 'list' && !person) results();
   $('main').scrollTop = keep ? top : 0;
 }
 /* Called by the phone's Back button. */

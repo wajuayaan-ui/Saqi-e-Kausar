@@ -1,5 +1,0 @@
-The app now updates itself from GitHub.
-
-- New versions download by themselves, and the app shows an Install button
-- Settings shows your app version and when it last checked
-- The Check button looks for new quotes and new app versions

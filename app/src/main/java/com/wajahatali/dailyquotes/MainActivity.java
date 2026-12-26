@@ -3,9 +3,11 @@ package com.wajahatali.dailyquotes;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.TimePickerDialog;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -95,7 +97,8 @@ public final class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 String path = u.getPath();
                 if (u.toString().startsWith(HOST) && path != null && !path.contains("..")) {
-                    String type = path.endsWith(".html") ? "text/html" : path.endsWith(".woff2") ? "font/woff2" : null;
+                    String type = path.endsWith(".html") ? "text/html" : path.endsWith(".woff2") ? "font/woff2"
+                            : path.endsWith(".ttf") ? "font/ttf" : path.endsWith(".webp") ? "image/webp" : null;
                     try {
                         if (type != null) return new WebResourceResponse(type, type.equals("text/html") ? "utf-8" : null, getAssets().open(path.substring(1)));
                     } catch (IOException ignored) { }
@@ -189,6 +192,9 @@ public final class MainActivity extends Activity {
         if (web != null) web.onResume();
         Reminders.schedule(this);
         Updater.schedule(this);
+        new Thread(new Runnable() {
+            @Override public void run() { QuoteWidget.refreshAll(getApplicationContext()); }
+        }, "widget").start();
         refresh();
         long age = System.currentTimeMillis() - Store.get(this).prefs.getLong("checked", 0);
         if (age > CHECK_EVERY || age < 0) checkNow(false);
@@ -250,24 +256,29 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private boolean canAddWidget() {
+        AppWidgetManager m = getSystemService(AppWidgetManager.class);
+        return m != null && m.isRequestPinAppWidgetSupported();
+    }
+
     private Intent appDetails() {
         return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
     }
 
     private void pickTime(final int slot) {
         final Store s = Store.get(this);
-        int now = s.times()[slot];
+        int now = slot == 2 ? s.fridayTime() : s.times()[slot];
         int style = dark() ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert;
         new TimePickerDialog(this, style, new TimePickerDialog.OnTimeSetListener() {
             @Override
             public void onTimeSet(TimePicker p, int hour, int minute) {
                 int t = hour * 60 + minute;
-                if (t == s.times()[1 - slot]) {
+                if (slot < 2 && t == s.times()[1 - slot]) {
                     Toast.makeText(MainActivity.this, "Choose two different times", Toast.LENGTH_LONG).show();
                     return;
                 }
-                if (t == s.times()[slot]) return;
-                s.prefs.edit().putInt("time" + slot, t).putBoolean(Store.SLOT_PREF[slot], true).commit();
+                if (t == (slot == 2 ? s.fridayTime() : s.times()[slot])) return;
+                s.prefs.edit().putInt("time" + slot, t).putBoolean(slot == 2 ? "friday" : Store.SLOT_PREF[slot], true).commit();
                 Reminders.settingsChanged(MainActivity.this);
                 refresh();
             }
@@ -292,13 +303,19 @@ public final class MainActivity extends Activity {
             o.put("today", new JSONArray()
                     .put(s.forSlot(Core.slotKey(today, Core.MORNING)).getString("id"))
                     .put(s.forSlot(Core.slotKey(today, Core.NIGHT)).getString("id")));
-            if (openSlot >= 0) {
+            if (openSlot == Reminders.FRIDAY_SLOT) {
+                o.put("open", new JSONObject().put("slot", 2).put("id", Store.FRIDAY));
+                openSlot = -1;
+            } else if (openSlot >= 0) {
                 o.put("open", new JSONObject().put("slot", Core.slotOf(openSlot)).put("id", s.forSlot(openSlot).getString("id")));
                 openSlot = -1;
             }
             o.put("saved", new JSONArray(s.saved()));
-            for (String k : new String[] {"morning", "night", "arabic"}) o.put(k, s.on(k));
-            o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]));
+            for (String k : new String[] {"morning", "night", "friday", "arabic"}) o.put(k, s.on(k));
+            o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]).put(s.fridayTime()));
+            o.put("fridayCard", Store.friday());
+            o.put("hijri", s.prefs.getInt("hijri", 2));
+            o.put("widget", canAddWidget());
             o.put("h24", DateFormat.is24HourFormat(me));
             o.put("zone", Reminders.zone().getId());
             o.put("next", Reminders.nextTime(me));
@@ -322,7 +339,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void set(String key, boolean on) {
-            boolean slot = key.equals("morning") || key.equals("night");
+            boolean slot = key.equals("morning") || key.equals("night") || key.equals("friday");
             if (!slot && !key.equals("arabic")) return;
             Store.get(me).prefs.edit().putBoolean(key, on).commit();
             if (slot) Reminders.settingsChanged(me);
@@ -330,7 +347,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void choose(String key, int value) {
-            if (value < 0 || value > 2 || !(key.equals("theme") || key.equals("size"))) return;
+            if (value < 0 || value > (key.equals("hijri") ? 4 : 2) || !(key.equals("theme") || key.equals("size") || key.equals("hijri"))) return;
             Store.get(me).prefs.edit().putInt(key, value).commit();
             if (key.equals("theme")) runOnUiThread(new Runnable() {
                 @Override public void run() {
@@ -342,7 +359,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void time(final int slot) {
-            if (slot == 0 || slot == 1) runOnUiThread(new Runnable() {
+            if (slot >= 0 && slot <= 2) runOnUiThread(new Runnable() {
                 @Override public void run() {
                     if (!isFinishing()) pickTime(slot);
                 }
@@ -362,12 +379,6 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void share(String id) {
-            String t = text(id);
-            if (t != null) open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null));
-        }
-
-        @JavascriptInterface
         public void copy(final String id) {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
@@ -377,14 +388,17 @@ public final class MainActivity extends Activity {
             });
         }
 
+        /** Sends the picture straight to WhatsApp, or to any app the user picks. */
         @JavascriptInterface
-        public boolean image(String base64) {
+        public boolean image(String base64, boolean whatsapp) {
             try {
                 Uri uri = ImageProvider.save(me, Base64.decode(base64, Base64.DEFAULT));
-                Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(ClipData.newRawUri(null, uri));
-                open(Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                Intent any = Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (whatsapp) open(new Intent(i).setPackage("com.whatsapp"), new Intent(i).setPackage("com.whatsapp.w4b"), any);
+                else open(any);
                 return true;
             } catch (IOException | IllegalArgumentException e) {
                 return false;
@@ -400,6 +414,12 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public String testSoon() {
             return String.valueOf(Reminders.testSoon(me));
+        }
+
+        /** Asks the home screen to add the widget. */
+        @JavascriptInterface
+        public void widget() {
+            if (canAddWidget()) getSystemService(AppWidgetManager.class).requestPinAppWidget(new ComponentName(me, QuoteWidget.class), null, null);
         }
 
         @JavascriptInterface
@@ -433,6 +453,8 @@ public final class MainActivity extends Activity {
                 open(appDetails());
             } else if (what.equals("portfolio")) {
                 open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.portfolio_url))));
+            } else if (what.equals("friends")) {
+                open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app)), null));
             } else if (what.equals("privacy")) {
                 open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url))));
             }

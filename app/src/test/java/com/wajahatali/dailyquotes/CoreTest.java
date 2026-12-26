@@ -92,6 +92,32 @@ public class CoreTest {
         }
     }
 
+    @Test public void fridayComesOnceAWeekInEveryCountry() {
+        for (String id : ZoneId.getAvailableZoneIds()) {
+            ZoneId z = ZoneId.of(id);
+            long now = at(z, 1, 0, 0);
+            for (int i = 0; i < 60; i++) {
+                long t = Core.nextFriday(now, z, Core.FRIDAY_TIME);
+                assertTrue(t > now);
+                java.time.ZonedDateTime d = new Date(t).toInstant().atZone(z);
+                assertEquals(java.time.DayOfWeek.FRIDAY, d.getDayOfWeek());
+                assertEquals("16:00", d.toLocalTime().toString());
+                assertEquals(d.toLocalDate().toEpochDay(), Core.dueFriday(t, z, Core.FRIDAY_TIME));
+                assertEquals(-1, Core.dueFriday(t - 1, z, Core.FRIDAY_TIME));
+                if (i > 0) assertEquals(7, java.time.temporal.ChronoUnit.DAYS.between(new Date(now).toInstant().atZone(z).toLocalDate(), d.toLocalDate()));
+                now = t;
+            }
+        }
+    }
+
+    @Test public void widgetAlwaysHasACurrentQuote() {
+        long day = java.time.LocalDate.of(2026, 12, 26).toEpochDay() * 2;
+        assertEquals(day - 1, Core.currentSlot(at(RIYADH, 26, 3, 0), RIYADH, T));
+        assertEquals(day, Core.currentSlot(at(RIYADH, 26, 7, 0), RIYADH, T));
+        assertEquals(day, Core.currentSlot(at(RIYADH, 26, 20, 59), RIYADH, T));
+        assertEquals(day + 1, Core.currentSlot(at(RIYADH, 26, 21, 0), RIYADH, T));
+    }
+
     @Test public void everyQuoteIsShownBeforeAnyRepeats() {
         List<String> ids = new ArrayList<>();
         for (int i = 0; i < 70; i++) ids.add("q" + i);

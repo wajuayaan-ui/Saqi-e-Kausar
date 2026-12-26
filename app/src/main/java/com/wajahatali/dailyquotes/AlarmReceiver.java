@@ -10,10 +10,14 @@ public final class AlarmReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         try {
             if (Reminders.ACTION_TEST.equals(i.getAction())) Reminders.showTest(c);
-            else Reminders.deliverDue(c);
+            else {
+                Reminders.deliverDue(c);
+                Reminders.deliverFriday(c);
+            }
         } finally {
             Reminders.schedule(c);
             Updater.schedule(c);
+            QuoteWidget.refreshAll(c);
         }
     }
 }

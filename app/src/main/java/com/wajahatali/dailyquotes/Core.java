@@ -1,5 +1,6 @@
 package com.wajahatali.dailyquotes;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -71,6 +72,43 @@ final class Core {
             }
         }
         return best;
+    }
+
+    /** The slot that started most recently, whether or not its notification is on. Never -1. */
+    static long currentSlot(long now, ZoneId zone, int[] times) {
+        long last = slotKey(dayOf(now, zone), NIGHT);
+        long best = last - 3;
+        long bestTime = Long.MIN_VALUE;
+        for (long key = last; key > last - 6; key--) {
+            long t = slotTime(key, zone, times);
+            if (t <= now && t > bestTime) {
+                best = key;
+                bestTime = t;
+            }
+        }
+        return best;
+    }
+
+    /** 4:00 PM, in minutes after midnight. */
+    static final int FRIDAY_TIME = 16 * 60;
+
+    /** The reminder of the first Friday strictly after now. */
+    static long nextFriday(long now, ZoneId zone, int minutes) {
+        LocalDate day = dayOf(now, zone);
+        for (int i = 0; ; i++) {
+            LocalDate d = day.plusDays(i);
+            if (d.getDayOfWeek() != DayOfWeek.FRIDAY) continue;
+            long t = d.atTime(minutes / 60, minutes % 60).atZone(zone).toInstant().toEpochMilli();
+            if (t > now) return t;
+        }
+    }
+
+    /** Today's date as a number if today is Friday and its reminder is due but not too old, or -1. */
+    static long dueFriday(long now, ZoneId zone, int minutes) {
+        LocalDate d = dayOf(now, zone);
+        if (d.getDayOfWeek() != DayOfWeek.FRIDAY) return -1;
+        long t = d.atTime(minutes / 60, minutes % 60).atZone(zone).toInstant().toEpochMilli();
+        return t <= now && now - t <= LATE_LIMIT_MS ? d.toEpochDay() : -1;
     }
 
     /** Next quote not shown in this cycle. Clears the cycle once everything was shown. */

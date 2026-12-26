@@ -78,7 +78,7 @@ final class AppUpdate {
 
             String name = info.getString("name");
             if (!name.matches("[0-9.]{1,20}")) throw new IOException("bad version name");
-            String hash = download(RELEASES + "download/v" + name + "/Saqi-e-Kausar.apk", tmp);
+            String hash = download(RELEASES + "download/v" + name + "/app-update.apk", tmp);
             if (!hash.equalsIgnoreCase(info.getString("sha256"))) throw new IOException("damaged download");
             PackageInfo p = c.getPackageManager().getPackageArchiveInfo(tmp.getPath(), 0);
             if (p == null || !p.packageName.equals(c.getPackageName()) || p.versionCode != code) throw new IOException("wrong app");

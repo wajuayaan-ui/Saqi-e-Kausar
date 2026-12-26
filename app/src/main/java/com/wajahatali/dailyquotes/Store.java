@@ -29,6 +29,12 @@ final class Store {
         "امام حسن عسکری علیہ السلام", "امام مہدی عجل اللہ فرجہ"
     };
     static final String[] SLOT_PREF = {"morning", "night"};
+    /** Shown every Friday. Salawat, in the theme of Jamkaran. */
+    static final String FRIDAY = "friday";
+    private static final String FRIDAY_CARD = "{\"id\":\"friday\",\"m\":14,\"name\":\"جمعہ مبارک\","
+            + "\"ar\":\"اَللّٰهُمَّ صَلِّ عَلىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَعَجِّل فَرَجَهُم\","
+            + "\"ur\":\"اے اللہ! محمدؐ اور آلِ محمدؐ پر درود بھیج اور ان کی کشائش میں جلدی فرما۔\","
+            + "\"src\":\"Salawat for Friday\"}";
     private static final int KEEP_SLOTS = 14;
 
     private static Store instance;
@@ -111,7 +117,16 @@ final class Store {
         return data.optJSONArray("quotes");
     }
 
+    static JSONObject friday() {
+        try {
+            return new JSONObject(FRIDAY_CARD);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     synchronized JSONObject byId(String id) {
+        if (FRIDAY.equals(id)) return friday();
         JSONArray a = quotes();
         for (int i = 0; i < a.length(); i++) {
             JSONObject q = a.optJSONObject(i);
@@ -126,6 +141,10 @@ final class Store {
 
     int[] times() {
         return new int[] {prefs.getInt("time0", Core.DEFAULT_TIMES[0]), prefs.getInt("time1", Core.DEFAULT_TIMES[1])};
+    }
+
+    int fridayTime() {
+        return prefs.getInt("time2", Core.FRIDAY_TIME);
     }
 
     /** 0 = follow the phone, 1 = light, 2 = dark. */
@@ -184,6 +203,6 @@ final class Store {
     }
 
     static String name(JSONObject q) {
-        return NAMES[q.optInt("m", 1) - 1];
+        return q.has("name") ? q.optString("name") : NAMES[q.optInt("m", 1) - 1];
     }
 }

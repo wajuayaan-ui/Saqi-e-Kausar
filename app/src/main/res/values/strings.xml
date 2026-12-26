@@ -3,6 +3,10 @@
     <string name="app_name">Saqi-e-Kausar</string>
     <string name="channel_name">Daily quotes</string>
     <string name="channel_info">One quote in the morning and one at night</string>
+    <string name="friday_name">Friday reminder</string>
+    <string name="friday_info">Every Friday afternoon</string>
+    <string name="widget_name">Daily quote</string>
+    <string name="share_app">Saqi-e-Kausar: daily quotes of the 14 Masoomeen in Urdu. Free, no ads, works offline.\nhttps://wajuayaan-ui.github.io/Saqi-e-Kausar/</string>
     <string name="portfolio_url" translatable="false">https://wajahatayaan56.github.io/</string>
     <string name="privacy_url" translatable="false">https://wajuayaan-ui.github.io/Saqi-e-Kausar/privacy.html</string>
     <!-- New quotes are downloaded from here. The repository must be public. -->

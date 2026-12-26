@@ -20,6 +20,10 @@ import org.json.JSONObject;
 final class Reminders {
     static final String CHANNEL = "daily_quotes";
     static final String ACTION_FIRE = "com.wajahatali.dailyquotes.FIRE";
+    static final String FRIDAY_CHANNEL = "friday";
+    static final String ACTION_FRIDAY = "com.wajahatali.dailyquotes.FRIDAY";
+    /** Stands for the Friday card where a slot number is expected. */
+    static final long FRIDAY_SLOT = Long.MAX_VALUE;
     static final String ACTION_TEST = "com.wajahatali.dailyquotes.TEST";
     static final long TEST_DELAY_MS = 60 * 1000;
     static final String EXTRA_SLOT = "slot";
@@ -39,7 +43,12 @@ final class Reminders {
         NotificationChannel ch = new NotificationChannel(CHANNEL, c.getString(R.string.channel_name),
                 NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription(c.getString(R.string.channel_info));
-        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        NotificationChannel friday = new NotificationChannel(FRIDAY_CHANNEL, c.getString(R.string.friday_name),
+                NotificationManager.IMPORTANCE_HIGH);
+        friday.setDescription(c.getString(R.string.friday_info));
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(ch);
+        nm.createNotificationChannel(friday);
     }
 
     static boolean canBeExact(Context c) {
@@ -58,6 +67,14 @@ final class Reminders {
         long at = nextTime(c);
         if (at < 0) c.getSystemService(AlarmManager.class).cancel(alarm(c, 1, ACTION_FIRE));
         else set(c, at, alarm(c, 1, ACTION_FIRE));
+
+        Store s = Store.get(c);
+        if (s.on("friday")) set(c, Core.nextFriday(System.currentTimeMillis(), zone(), s.fridayTime()), alarm(c, 5, ACTION_FRIDAY));
+        else c.getSystemService(AlarmManager.class).cancel(alarm(c, 5, ACTION_FRIDAY));
+    }
+
+    static long currentSlot(Context c) {
+        return Core.currentSlot(System.currentTimeMillis(), zone(), Store.get(c).times());
     }
 
     /** When the next quote comes, or -1 if both are off. */
@@ -83,7 +100,8 @@ final class Reminders {
     static void settingsChanged(Context c) {
         Store s = Store.get(c);
         long due = Core.dueSlot(System.currentTimeMillis(), zone(), s.times(), s.enabled());
-        s.prefs.edit().putLong("delivered", due).commit();
+        s.prefs.edit().putLong("delivered", due)
+                .putLong("deliveredFriday", Core.dueFriday(System.currentTimeMillis(), zone(), s.fridayTime())).commit();
         schedule(c);
     }
 
@@ -119,22 +137,34 @@ final class Reminders {
         show(c, key, false);
     }
 
+    /** Shows the Friday reminder if it is time and it was not shown yet. */
+    static void deliverFriday(Context c) {
+        Store s = Store.get(c);
+        long now = System.currentTimeMillis();
+        long day = Core.dueFriday(now, zone(), s.fridayTime());
+        if (day < 0 || !s.on("friday") || s.prefs.getLong("deliveredFriday", -1) == day) return;
+        if (now - s.prefs.getLong("installed", now) < 60 * 1000 || !allowed(c)) return;
+        s.prefs.edit().putLong("deliveredFriday", day).commit();
+        show(c, FRIDAY_SLOT, false);
+    }
+
     static void show(Context c, long key, boolean test) {
         createChannel(c);
-        JSONObject q = Store.get(c).forSlot(key);
+        boolean friday = key == FRIDAY_SLOT;
+        JSONObject q = friday ? Store.friday() : Store.get(c).forSlot(key);
         String src = q.optString("src");
         Intent open = new Intent(c, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(EXTRA_SLOT, key);
-        int code = test ? 3 : 10 + Core.slotOf(key);
+        int code = test ? 3 : friday ? 12 : 10 + Core.slotOf(key);
         PendingIntent pi = PendingIntent.getActivity(c, code, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(c, CHANNEL)
+        Notification n = new Notification.Builder(c, friday ? FRIDAY_CHANNEL : CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(0xFF0D4F4A)
                 .setContentTitle(Store.name(q))
                 .setContentText(q.optString("ur"))
-                .setStyle(new Notification.BigTextStyle().bigText(q.optString("ur") + "\n" + src))
+                .setStyle(new Notification.BigTextStyle().bigText(friday ? q.optString("ar") + "\n" + q.optString("ur") : q.optString("ur") + "\n" + src))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
