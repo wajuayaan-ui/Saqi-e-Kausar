@@ -1,16 +1,14 @@
 # Saqi-e-Kausar (ساقیِ کوثر)
 
-Android app. Quotes of the 14 Masoomeen (a.s.): one in Urdu at 7 AM and one at 9 PM (users can change the times), with Arabic and source. Works offline and in every time zone.
+**[Download the app](https://github.com/wajuayaan-ui/Saqi-e-Kausar/releases/latest/download/Saqi-e-Kausar.apk)** · [Website](https://wajuayaan-ui.github.io/Saqi-e-Kausar/) · [Privacy policy](https://wajuayaan-ui.github.io/Saqi-e-Kausar/privacy.html)
 
-## First setup (once)
+Free Android app with quotes of the 14 Masoomeen (a.s.) in Urdu, with Arabic and sources. One at 7 AM and one at 9 PM, in every time zone. Works offline and updates itself.
 
-1. Create a **public** GitHub repository named `Saqi-e-Kausar` under `wajuayaan-ui`. The app downloads quotes from this exact address.
-2. Upload everything in this folder to the `main` branch, including the hidden `.github` folder.
-3. In the repository open **Settings > Secrets and variables > Actions** and add two secrets from your signing key file: `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`.
-4. Open **Actions > Build app > Run workflow**. When it finishes, download `Saqi-e-Kausar`. It holds the APK (for your phone) and the AAB (for the Play Store).
-5. For the privacy policy link, open **Settings > Pages**, choose branch `main` and folder `/docs`. The link is `https://wajuayaan-ui.github.io/Saqi-e-Kausar/privacy.html`.
+<img src="docs/screenshots/1-today.png" width="230" alt="Today's quote"> <img src="docs/screenshots/3-night.png" width="230" alt="Dark theme"> <img src="docs/screenshots/2-masoomeen.png" width="230" alt="The 14 Masoomeen">
 
-Never upload the signing key to GitHub. If you lose it, updates get difficult.
+# For the developer
+
+The signing key lives only in the repository secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`. Never upload it. Phones accept updates only if they are signed with this key.
 
 ## Add or correct quotes (no app update needed)
 
@@ -23,4 +21,8 @@ Phones look for new quotes about once a day, and when the app is opened.
 
 ## Release a new app version
 
-Raise both `versionCode` and `versionName` in `app/build.gradle`, commit, then upload the new AAB to the Play Store.
+1. Raise both `versionCode` and `versionName` in `app/build.gradle`.
+2. Write what changed in `docs/whats-new.txt`. The app shows the first line.
+3. Commit to `main`. GitHub tests, signs and publishes it, and phones find it within about a day.
+
+The Play Store file (`.aab`) is in the build's artifacts under Actions. That version leaves updates to the Play Store.

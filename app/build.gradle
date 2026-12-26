@@ -13,13 +13,20 @@ android {
         applicationId = 'com.wajahatali.saqiekausar'
         minSdk = 26
         targetSdk = 36
-        // Raise BOTH numbers for every new release on the Play Store.
-        versionCode = 2
-        versionName = '1.1.0'
+        // Raise BOTH numbers for every new version. GitHub then publishes it and phones update.
+        versionCode = 3
+        versionName = '1.2.0'
     }
 
     // The quotes inside the app and the quotes phones download are the same file.
     sourceSets.main.assets.srcDirs = ['src/main/assets', '../content']
+
+    // github: updates itself from GitHub releases. play: updated by the Play Store.
+    flavorDimensions = ['store']
+    productFlavors {
+        github { dimension = 'store' }
+        play { dimension = 'store' }
+    }
 
     signingConfigs {
         if (keystore) {

@@ -46,6 +46,9 @@ public final class MainActivity extends Activity {
     private static final String NOTIFY_PERMISSION = "android.permission.POST_NOTIFICATIONS";
     private static final long CHECK_EVERY = 6L * 60 * 60 * 1000;
 
+    /** True while the user is looking at the app. */
+    static volatile boolean visible;
+
     private WebView web;
     private volatile long openSlot = -1;
     private volatile int insetTop;
@@ -182,6 +185,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         if (web != null) web.onResume();
         Reminders.schedule(this);
         Updater.schedule(this);
@@ -192,6 +196,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        visible = false;
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -225,10 +230,11 @@ public final class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 final int r = Updater.run(getApplicationContext());
+                final boolean app = AppUpdate.check(getApplicationContext());
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        if (r == Updater.NEW || tell) refresh();
-                        if (tell) js("window.checked && checked(" + r + ")");
+                        if (r == Updater.NEW || app || tell) refresh();
+                        if (tell) js("window.checked && checked(" + r + "," + app + ")");
                     }
                 });
             }
@@ -304,6 +310,8 @@ public final class MainActivity extends Activity {
             o.put("allowed", Reminders.allowed(me));
             o.put("exact", Reminders.canBeExact(me));
             o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
+            o.put("updates", AppUpdate.SUPPORTED);
+            o.put("update", AppUpdate.ready(me));
             o.put("checked", s.prefs.getLong("checked", 0));
             o.put("contentVersion", s.version());
             try {
@@ -397,6 +405,17 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void check() {
             checkNow(true);
+        }
+
+        /** Installs the downloaded version. Returns false if the user must first allow it. */
+        @JavascriptInterface
+        public boolean update() {
+            if (!AppUpdate.canInstall(me)) {
+                open(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())), appDetails());
+                return false;
+            }
+            AppUpdate.install(getApplicationContext());
+            return true;
         }
 
         @JavascriptInterface

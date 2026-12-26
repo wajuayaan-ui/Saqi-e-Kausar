@@ -99,6 +99,8 @@ nav button.on{background:var(--fill);color:var(--on)}
 .opt .seg{background:var(--soft);border-radius:18px;padding:4px}.opt .seg button{min-height:44px}
 .warn{background:var(--warn);color:var(--warnInk);border-radius:20px;padding:10px 16px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:58px;font-size:14px}
 .warn span{flex:1}.warn b{font-weight:700}
+.up{background:var(--fill);color:var(--on)}
+.up b:last-child{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.22)}
 .empty{padding:56px 24px;text-align:center;color:var(--dim)}
 .about{align-items:center;text-align:center;gap:4px;padding:20px}
 .about .em{width:52px;height:70px}
@@ -139,6 +141,7 @@ var ICONS = {
   clock: 'M12 3.500a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 8v4.500l3 1.5',
   globe: 'M12 3.500a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17',
   power: 'M8 4h8a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM10 2.500h4M12.5 8.500L10.5 12.500h3L11.5 16.5',
+  phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
   sync: 'M19.5 11A7.7 7.7 0 0 0 6 7L4 9m0-4.500V9h4.500M4.5 13A7.7 7.7 0 0 0 18 17l2-2m0 4.500V15h-4.5',
   user: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.500c.8-4 3.8-5.5 7.5-5.500s6.7 1.5 7.5 5.5',
   lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3',
@@ -317,6 +320,15 @@ function seg(cls, names, at, pick) {
 function warning(title, text, what) {
   return el('button', 'warn', [el('span', '', [el('b', '', title), el('br'), text]), el('b', '', 'Fix')], function () { App.go(what); });
 }
+function install() {
+  toast('Installing. If the app closes, just open it again.', true);
+  setTimeout(function () {
+    if (App.update() === false) toast('Allow Saqi-e-Kausar to install its updates, then come back and tap Install.', true);
+  }, 50);
+}
+function updateBar() {
+  return S.update && el('button', 'warn up', [el('span', '', [el('b', '', 'Version ' + S.update.name + ' is ready'), S.update.notes && el('br'), S.update.notes]), el('b', '', 'Install')], install);
+}
 function people() {
   var n = {};
   Q.forEach(function (q) { n[q.m] = (n[q.m] || 0) + 1; });
@@ -345,6 +357,7 @@ var VIEWS = {
   today: function () {
     var q = opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
     return [
+      updateBar(),
       !S.allowed ? warning('Notifications are off', 'You will not get the daily quotes.', 'allowed')
         : !S.exact && warning('Quotes may come late', 'Allow alarms so they come on time.', 'exact'),
       seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])], slot, function (i) { slot = i; opened = null; draw(); }),
@@ -393,7 +406,9 @@ var VIEWS = {
         row('power', 'Battery', S.battery ? 'Unrestricted' : 'Open Battery and choose Unrestricted', S.battery ? '' : 'Open', function () { App.go('battery'); })]),
       el('p', 'cap', 'About'),
       el('div', 'glass group', [
-        row('sync', 'Quotes', Q.length + ' on this phone, ' + when(S.checked), 'Check', function () { toast('Checking…'); App.check(); }),
+        row('sync', S.updates ? 'Updates' : 'New quotes', 'Automatic, ' + when(S.checked), 'Check', function () { toast('Checking…'); App.check(); }),
+        S.updates && row('phone', 'App version ' + S.version, S.update ? 'Version ' + S.update.name + ' is ready' : 'Updates by itself from GitHub', S.update ? 'Install' : '', S.update ? install : function () {}),
+        row('book', 'Quotes', Q.length + ' on this phone, all work offline'),
         row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
         row('lock', 'Privacy policy', 'No ads, no account, no tracking', 'Open', function () { App.go('privacy'); })]),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
@@ -426,7 +441,7 @@ function goBack() {
   if (tab !== 'today') { tab = 'today'; draw(); return true; }
   return false;
 }
-function checked(r) { toast(r > 0 ? 'New quotes added' : r === 0 ? 'You have the latest quotes' : 'Could not check. Your quotes still work offline.'); }
+function checked(r, app) { toast(app ? 'A new version is ready to install' : r > 0 ? 'New quotes added' : r === 0 ? 'Everything is up to date' : 'Could not check. Your quotes still work offline.'); }
 $('mark').appendChild(emblem());
 $('back').addEventListener('click', goBack);
 refresh();
