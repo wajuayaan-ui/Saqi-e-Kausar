@@ -140,6 +140,9 @@ public class CoreTest {
         Set<Integer> people = new HashSet<>();
         for (int i = 0; i < o.getJSONArray("quotes").length(); i++) people.add(o.getJSONArray("quotes").getJSONObject(i).getInt("m"));
         assertEquals("every Masoom has quotes", 14, people.size());
+        int[] n = new int[15];
+        for (int i = 0; i < o.getJSONArray("quotes").length(); i++) n[o.getJSONArray("quotes").getJSONObject(i).getInt("m")]++;
+        for (int m = 1; m <= 14; m++) assertTrue("enough quotes of Masoom " + m, n[m] >= (m == 1 || m == 3 ? 60 : 40));
     }
 
     @Test public void damagedDownloadsAreRefused() throws Exception {

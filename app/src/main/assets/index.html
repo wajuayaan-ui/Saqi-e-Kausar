@@ -77,6 +77,11 @@ nav button.on{background:var(--fill);color:var(--on)}
 .scene .orn:before,.scene .orn:after{background:rgba(255,255,255,.3)}
 .scene .orn svg{fill:#F3CB74}
 .scene .src{color:rgba(255,255,255,.92);border:0;padding:0;text-align:center}
+.scene .chk{margin-top:5px;font-size:12px;line-height:1.45;color:#F3D9A2;text-align:center}
+.more{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:12px;border-radius:18px;font-size:15px;font-weight:700;color:var(--brand)}
+.more svg{width:20px;height:20px}
+.tail{height:1px}
+.about p.lead{text-align:left}
 .top{margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .place{flex:none;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);text-shadow:none}
 .gap{height:226px}
@@ -149,6 +154,7 @@ nav .new:before{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:
 <script>
 'use strict';
 var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true, later = '';
+var extra = null, deep = 0;
 var SLOTS = ['morning', 'night', 'friday'];
 var TABS = [['today', 'Today', 'drop'], ['list', 'Masoomeen', 'book'], ['saved', 'Saved', 'mark'], ['settings', 'Settings', 'gear']];
 var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
@@ -220,7 +226,7 @@ function load() {
   byId.friday = S.fridayCard;
   S.saved = S.saved.filter(function (id) { return byId[id]; });
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
-  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; query = ''; }
+  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; extra = null; query = ''; }
 }
 function refresh() { load(); draw(true); }
 function setInsets(t, b) {
@@ -272,6 +278,11 @@ function photo(q) {
   var a = S.themes.by[q.m - 1], n = parseInt(String(q.id).split('-').pop(), 10) || 1;
   return a[(n - 1) % a.length];
 }
+/* What the scholars say about it: Allama al-Majlisi's grade, and where the Sunni books have a similar hadith. */
+function proof(q) {
+  var t = [q.g && 'Graded ' + q.g + ' by Allama al-Majlisi', q.also && 'Similar in ' + q.also].filter(Boolean).join(' · ');
+  return t && el('p', 'chk', t);
+}
 function nameOf(q) { return q.name || S.names[q.m - 1]; }
 function card(q, hero) {
   var ar = null, friday = q.id === 'friday';
@@ -279,7 +290,7 @@ function card(q, hero) {
   var c = el('article', 'glass card scene' + (hero === true ? ' hero' : ''), [
     el('div', 'top', [el('span', 'place', S.themes.pics[photo(q)].place), ur('h2', 'who', nameOf(q))]),
     ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
-    ur('p', 'q', q.ur), el('p', 'src', q.src), el('div', 'gap', ''),
+    ur('p', 'q', q.ur), el('p', 'src', q.src), proof(q), el('div', 'gap', ''),
     el('div', 'acts', [
       !friday && act('mark', isSaved(q.id) ? 'Saved' : 'Save', function (e) { toggle(q.id, e); }, isSaved(q.id)),
       act('copy', 'Copy', function () { App.copy(q.id); toast('Copied'); }),
@@ -374,6 +385,20 @@ function find(text) {
 }
 
 /* ---- screens ---- */
+/* Long lists: a few cards at once, the next ones when the reader gets near the end. */
+function cards(list) {
+  var box = el('div', ''), tail = el('div', 'tail'), n = 0, eye;
+  function add() {
+    list.slice(n, n + 12).forEach(function (q) { box.insertBefore(card(q), tail); });
+    n += 12;
+    if (n >= list.length) { eye.disconnect(); tail.remove(); }
+  }
+  box.appendChild(tail);
+  eye = new IntersectionObserver(function (e) { if (e[0].isIntersecting) add(); }, {root: $('main'), rootMargin: '1500px'});
+  do add(); while (n < deep && n < list.length);
+  if (n < list.length) eye.observe(tail);
+  return box;
+}
 function row(ic, title, info, action, click) {
   return el('button', 'row', [icon(ic), el('span', 't', [el('b', '', title), info && el('small', '', info)]), action && el('em', '', action)], click);
 }
@@ -424,7 +449,7 @@ function results() {
   if (query.trim().length < 2) { box.appendChild(people()); return; }
   var r = find(query);
   if (!r.length) box.appendChild(el('p', 'empty', 'Nothing found. Try another word, a name or a book.'));
-  r.forEach(function (q) { box.appendChild(card(q)); });
+  else box.append(el('p', 'cap', r.length + (r.length === 1 ? ' quote' : ' quotes')), cards(r));
 }
 function when(t) {
   if (!t) return 'not checked yet';
@@ -435,6 +460,11 @@ function testSoon() {
   if (!S.exact) { toast('First allow on-time delivery, then test again.', true); App.go('exact'); return; }
   toast('Lock your phone now. A quote will come at about ' + clockAt(App.testSoon()) + '.', true);
 }
+/* Any quote, but of another Masoom than the last one. */
+function another(last) {
+  var a = Q.filter(function (q) { return q.m !== last.m; });
+  return a[Math.floor(Math.random() * a.length)];
+}
 var VIEWS = {
   today: function () {
     var friday = new Date().getDay() === 5 || !!opened && opened.slot === 2;
@@ -444,12 +474,14 @@ var VIEWS = {
       updateBar(),
       !S.allowed ? warning('Notifications are off', 'You will not get the daily quotes.', 'allowed')
         : !S.exact && warning('Quotes may come late', 'Allow alarms so they come on time.', 'exact'),
-      seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; draw(); }),
-      card(q, true),
+      seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; extra = null; draw(); }),
+      card(extra || q, true),
+      el('button', 'glass more', [icon('book'), extra ? 'Another quote' : 'Read another quote'], function () { extra = another(extra || q); draw(); }),
+      extra && el('button', 'glass more', [icon(slot === 1 ? 'moon' : 'sun'), 'Back to today\'s quote'], function () { extra = null; draw(); }),
       el('p', 'next', [icon('clock'), nextText()])];
   },
   list: function () {
-    if (person) return Q.filter(function (q) { return q.m === person; }).map(function (q) { return card(q); });
+    if (person) return [cards(Q.filter(function (q) { return q.m === person; }))];
     var i = el('input', '');
     i.type = 'text'; i.value = query; i.placeholder = 'Search quotes, names or books'; i.setAttribute('aria-label', 'Search quotes'); i.setAttribute('enterkeyhint', 'search'); i.autocomplete = 'off';
     i.addEventListener('input', function () { query = i.value; results(); });
@@ -459,7 +491,7 @@ var VIEWS = {
   },
   saved: function () {
     if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
-    return Q.filter(function (q) { return isSaved(q.id); }).map(function (q) { return card(q); });
+    return [cards(Q.filter(function (q) { return isSaved(q.id); }))];
   },
   settings: function () {
     var time = function (i, ic, name) {
@@ -496,10 +528,16 @@ var VIEWS = {
         row('sync', S.updates ? 'Updates' : 'New quotes', 'Automatic, ' + when(S.checked), 'Check', function () { toast('Checking…'); App.check(); }),
         S.updates && row('phone', 'App version ' + S.version, S.update ? 'Version ' + S.update.name + ' is ready' : 'Updates by itself from GitHub', S.update ? 'Install' : '', S.update ? install : function () {}),
         row('book', 'Quotes', Q.length + ' on this phone, all work offline'),
-        row('share', 'Share the app', 'Send the download link to friends', 'Share', function () { App.go('friends'); }),
+        row('share', 'Share the app', 'Send a hadith and the download link', 'Share', function () { App.go('friends'); }),
         row('chat', 'Send feedback', 'A mistake, a problem or an idea. Opens Telegram', 'Write', function () { App.go('feedback'); }),
         row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
         row('lock', 'Privacy policy', 'No ads, no account, no tracking', 'Open', function () { App.go('privacy'); })]),
+      el('p', 'cap', 'How the quotes are checked'),
+      el('div', 'glass card about', [
+        el('p', 'lead', 'The Arabic was matched by computer with the text of the book named under it: al-Kafi, Nahj al-Balagha, Tuhaf al-Uqul, Nuzhat al-Nazir, al-Ihtijaj, Bihar al-Anwar and others.'),
+        el('p', 'lead', '“Graded” is what Allama al-Majlisi wrote about the chain of a hadith in al-Kafi. Many short sayings have no grade, because their books give no chain.'),
+        el('p', 'lead', '“Similar in” names a Sunni book with a hadith of the same wording or meaning.'),
+        el('p', 'lead', 'Volumes written 75/78 are the two numberings of Bihar al-Anwar. The Urdu is our own translation. For religious rulings, please ask a scholar.')]),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
         el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
         el('p', '', 'Found a mistake in a quote or source? Please use Send feedback above.'),
@@ -507,6 +545,7 @@ var VIEWS = {
   }
 };
 function draw(keep) {
+  deep = keep ? document.querySelectorAll('#view article').length : 0;
   var top = $('main').scrollTop, v = document.createDocumentFragment(), home = tab === 'today';
   document.documentElement.className = (S.dark ? 'dark ' : '') + 's' + S.size;
   $('title').className = person ? 'ur' : ''; $('title').textContent = person ? S.names[person - 1] : TITLES[tab];
@@ -517,7 +556,7 @@ function draw(keep) {
   $('view').textContent = ''; $('view').appendChild(v);
   $('nav').textContent = '';
   TABS.forEach(function (t) {
-    var b = el('button', (tab === t[0] ? 'on' : '') + (t[0] === 'settings' && S.update ? ' new' : ''), [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; query = ''; draw(); });
+    var b = el('button', (tab === t[0] ? 'on' : '') + (t[0] === 'settings' && S.update ? ' new' : ''), [icon(t[2]), el('span', '', t[1])], function () { tab = t[0]; person = 0; opened = null; extra = null; query = ''; draw(); });
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
@@ -533,6 +572,7 @@ function draw(keep) {
 }
 /* Called by the phone's Back button. */
 function goBack() {
+  if (extra) { extra = null; draw(); return true; }
   if (person) { person = 0; draw(); return true; }
   if (query) { query = ''; draw(); return true; }
   if (tab !== 'today') { tab = 'today'; draw(); return true; }

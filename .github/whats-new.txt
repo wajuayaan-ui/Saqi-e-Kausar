@@ -1,4 +1,6 @@
-Send feedback from the app. Tell us about a mistake, a problem or an idea.
+675 quotes with sources: 60+ each of the Prophet and Imam Ali, 40+ of every other Masoom.
 
-- Settings > Send feedback opens our Telegram bot
-- You get the developer's answer in the same chat
+- Every quote names its book. Many also show the grade given by Allama al-Majlisi, or a similar hadith in the Sunni books
+- "Read another quote" on the first screen
+- Sharing the app now sends a hadith in English and Urdu
+- Settings explain how the quotes are checked
