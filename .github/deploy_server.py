@@ -37,7 +37,11 @@ def ask(url, data=None, method=None, token=None):
 
 
 def telegram(method, **data):
-    code, o = ask(f"https://api.telegram.org/bot{S['TELEGRAM_BOT_TOKEN']}/{method}", data)
+    for wait in (0, 5, 15, 30):  # a short network problem is not a reason to fail
+        time.sleep(wait)
+        code, o = ask(f"https://api.telegram.org/bot{S['TELEGRAM_BOT_TOKEN']}/{method}", data)
+        if code not in (0, 429) and code < 500:
+            break
     if code != 200:
         stop(f"Telegram answered {code} to {method}")
     return o["result"]
