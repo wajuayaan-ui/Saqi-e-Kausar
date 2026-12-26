@@ -47,12 +47,20 @@ public final class MainActivity extends Activity {
     private static final String PAGE = HOST + "index.html";
     private static final String NOTIFY_PERMISSION = "android.permission.POST_NOTIFICATIONS";
     private static final long CHECK_EVERY = 60L * 60 * 1000;
+    private static final long NEWS_EVERY = 2L * 60 * 1000;
+    /** The designs of index.html, in the same order: background by day and by night. */
+    private static final int[][] PAPER = {{0xFFDCEEE9, 0xFF062422}, {0xFFF1ECE0, 0xFF0C0B09}, {0xFFF6E7E5, 0xFF1C0708},
+            {0xFFE3F1E3, 0xFF05200F}, {0xFFE1ECF7, 0xFF061529}, {0xFFF6ECDD, 0xFF1F130A}};
+    /** On/off switches that the page may change. */
+    private static final java.util.List<String> SWITCHES = java.util.Arrays.asList("arabic", "news", "showDate", "showDhikr", "showTasbih", "pattern");
+    private static final java.util.List<String> ALARMS = java.util.Arrays.asList("morning", "night", "friday", "events");
 
     /** True while the user is looking at the app. */
     static volatile boolean visible;
 
     private WebView web;
     private volatile long openSlot = -1;
+    private volatile String openEvent;
     private volatile int insetTop;
     private volatile int insetBottom;
 
@@ -146,7 +154,7 @@ public final class MainActivity extends Activity {
         int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
         if (!dark()) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10 /* light navigation bar */;
         getWindow().getDecorView().setSystemUiVisibility(flags);
-        if (web != null) web.setBackgroundColor(dark() ? 0xFF062422 : 0xFFDCEEE9);
+        if (web != null) web.setBackgroundColor(PAPER[Store.get(this).design()][dark() ? 1 : 0]);
     }
 
     private void registerBack() {
@@ -183,6 +191,7 @@ public final class MainActivity extends Activity {
     private void readIntent(Intent i) {
         boolean fromHistory = (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         openSlot = fromHistory ? -1 : i.getLongExtra(Reminders.EXTRA_SLOT, -1);
+        openEvent = fromHistory ? null : i.getStringExtra(Reminders.EXTRA_EVENT);
     }
 
     @Override
@@ -192,12 +201,21 @@ public final class MainActivity extends Activity {
         if (web != null) web.onResume();
         Reminders.schedule(this);
         Updater.schedule(this);
+        News.schedule(this);
         new Thread(new Runnable() {
             @Override public void run() { QuoteWidget.refreshAll(getApplicationContext()); }
         }, "widget").start();
         refresh();
         long age = System.currentTimeMillis() - Store.get(this).prefs.getLong("checked", 0);
         if (age > CHECK_EVERY || age < 0) checkNow(false);
+        long newsAge = System.currentTimeMillis() - Store.get(this).prefs.getLong("newsAt", 0);
+        if (newsAge > NEWS_EVERY || newsAge < 0) new Thread(new Runnable() {
+            @Override public void run() {
+                if (News.check(getApplicationContext())) runOnUiThread(new Runnable() {
+                    @Override public void run() { refresh(); }
+                });
+            }
+        }, "news").start();
     }
 
     @Override
@@ -268,7 +286,7 @@ public final class MainActivity extends Activity {
 
     private void pickTime(final int slot) {
         final Store s = Store.get(this);
-        int now = slot == 2 ? s.fridayTime() : s.times()[slot];
+        final int now = slot == 3 ? s.eventTime() : slot == 2 ? s.fridayTime() : s.times()[slot];
         int style = dark() ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert;
         new TimePickerDialog(this, style, new TimePickerDialog.OnTimeSetListener() {
             @Override
@@ -278,8 +296,8 @@ public final class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Choose two different times", Toast.LENGTH_LONG).show();
                     return;
                 }
-                if (t == (slot == 2 ? s.fridayTime() : s.times()[slot])) return;
-                s.prefs.edit().putInt("time" + slot, t).putBoolean(slot == 2 ? "friday" : Store.SLOT_PREF[slot], true).commit();
+                if (t == now) return;
+                s.prefs.edit().putInt("time" + slot, t).putBoolean(ALARMS.get(slot), true).commit();
                 Reminders.settingsChanged(MainActivity.this);
                 refresh();
             }
@@ -311,9 +329,21 @@ public final class MainActivity extends Activity {
                 o.put("open", new JSONObject().put("slot", Core.slotOf(openSlot)).put("id", s.forSlot(openSlot).getString("id")));
                 openSlot = -1;
             }
+            if (openEvent != null) {
+                o.put("openEvent", openEvent);
+                openEvent = null;
+            }
             o.put("saved", new JSONArray(s.saved()));
-            for (String k : new String[] {"morning", "night", "friday", "arabic"}) o.put(k, s.on(k));
-            o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]).put(s.fridayTime()));
+            for (String k : ALARMS) o.put(k, s.on(k));
+            for (String k : SWITCHES) o.put(k, s.on(k));
+            o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]).put(s.fridayTime()).put(s.eventTime()));
+            JSONArray moons = new JSONArray();
+            for (long[] m : s.moons()) moons.put(new JSONArray().put(m[0]).put(m[1]).put(m[2]));
+            o.put("moons", moons);
+            o.put("day", today.toEpochDay());
+            o.put("announcements", News.current(me));
+            o.put("design", s.design());
+            o.put("dhikr", new JSONArray(s.prefs.getString("dhikr", "[0,0,0]")));
             o.put("fridayCard", Store.friday());
             o.put("hijri", s.prefs.getInt("hijri", 2));
             o.put("widget", canAddWidget());
@@ -341,17 +371,19 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void set(String key, boolean on) {
-            boolean slot = key.equals("morning") || key.equals("night") || key.equals("friday");
-            if (!slot && !key.equals("arabic")) return;
+            boolean slot = ALARMS.contains(key);
+            if (!slot && !SWITCHES.contains(key)) return;
             Store.get(me).prefs.edit().putBoolean(key, on).commit();
             if (slot) Reminders.settingsChanged(me);
         }
 
         @JavascriptInterface
         public void choose(String key, int value) {
-            if (value < 0 || value > (key.equals("hijri") ? 4 : 2) || !(key.equals("theme") || key.equals("size") || key.equals("hijri"))) return;
+            int most = key.equals("hijri") ? 4 : key.equals("design") ? PAPER.length - 1 : 2;
+            if (value < 0 || value > most || !(key.equals("theme") || key.equals("size") || key.equals("hijri") || key.equals("design"))) return;
             Store.get(me).prefs.edit().putInt(key, value).commit();
-            if (key.equals("theme")) runOnUiThread(new Runnable() {
+            if (key.equals("hijri")) Reminders.schedule(me);
+            if (key.equals("theme") || key.equals("design")) runOnUiThread(new Runnable() {
                 @Override public void run() {
                     applyTheme();
                     refresh();
@@ -361,10 +393,42 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void time(final int slot) {
-            if (slot >= 0 && slot <= 2) runOnUiThread(new Runnable() {
+            if (slot >= 0 && slot <= 3) runOnUiThread(new Runnable() {
                 @Override public void run() {
                     if (!isFinishing()) pickTime(slot);
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public String events() {
+            return Store.get(me).events().toString();
+        }
+
+        /** The user closed an announcement on the first screen. */
+        @JavascriptInterface
+        public void closeNews(String id) {
+            try {
+                News.close(getApplicationContext(), Long.parseLong(id));
+            } catch (NumberFormatException ignored) { }
+        }
+
+        /** Keeps the two counters of today: the day, the dhikr of the day, the tasbih. */
+        @JavascriptInterface
+        public void count(int day, int dhikr, int tasbih, final boolean done) {
+            Store.get(me).prefs.edit().putString("dhikr", "[" + day + "," + dhikr + "," + tasbih + "]").apply();
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (web != null) web.performHapticFeedback(done ? android.view.HapticFeedbackConstants.LONG_PRESS : android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                }
+            });
+        }
+
+        /** Copies an announcement. */
+        @JavascriptInterface
+        public void copyText(final String t) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Text", t)); }
             });
         }
 
@@ -377,7 +441,7 @@ public final class MainActivity extends Activity {
             JSONObject q = Store.get(me).byId(id);
             if (q == null) return null;
             String ar = q.optString("ar");
-            return Store.name(q) + "\n\n" + (ar.isEmpty() ? "" : ar + "\n\n") + q.optString("ur") + "\n\n" + q.optString("src");
+            return Store.name(q) + "\n\n" + (q.has("w") ? q.optString("w") + "\n\n" : "") + (ar.isEmpty() ? "" : ar + "\n\n") + q.optString("ur") + "\n\n" + q.optString("src");
         }
 
         @JavascriptInterface

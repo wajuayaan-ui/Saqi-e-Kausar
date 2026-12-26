@@ -95,7 +95,7 @@ telegram("setWebhook", url=url + "/telegram", allowed_updates=["message"], max_c
          secret_token=hashlib.sha256((S["TELEGRAM_BOT_TOKEN"] + ":webhook").encode()).hexdigest())
 if new:
     telegram("sendMessage", chat_id=S["TELEGRAM_CHAT_ID"], text="The Saqi-e-Kausar server is live. Feedback now comes here at once.\n\n"
-             f"Your private dashboard, with Feedback and Installs:\n{url}/dashboard\n\nOpen it with the password you put in DASHBOARD_PASSWORD.")
+             f"Your private dashboard, with Feedback, Installs and Announcements:\n{url}/dashboard\n\nOpen it with the password you put in DASHBOARD_PASSWORD.")
 # The live server must refuse strangers and nonsense.
 checks = [("/api/install", {"id": "x"}, 400), ("/api/feedback", {"text": ""}, 400), ("/telegram", {"update_id": 1}, 403)]
 if new:
@@ -106,6 +106,10 @@ for path, data, want in checks:
     print(path, got)
     if got != want:
         stop(f"{path} answered {got} instead of {want}")
+code, news = ask(url + "/api/news")
+print("/api/news", code)
+if code != 200 or "every" not in news:
+    stop("/api/news does not work")
 hook = telegram("getWebhookInfo")
 print("Waiting at Telegram:", hook.get("pending_update_count"), "| last problem:", hook.get("last_error_message", "none"))
 print("::notice::Live at " + url)

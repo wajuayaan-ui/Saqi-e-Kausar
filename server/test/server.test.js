@@ -67,3 +67,21 @@ test('the dashboard is private and has two separate sections', async () => {
   for (let k = 0; k < 9; k++) await post('/login', 'password=no', form, {}, '3.3.3.3');
   assert.equal((await post('/login', 'password=correct+horse+battery', form, {}, '3.3.3.3')).status, 429);
 });
+
+test('announcements: checked first, sent once, only to the right country, and deleted', async () => {
+  const form = { 'Content-Type': 'application/x-www-form-urlencoded', Origin: H, Cookie: cookie }, news = async c => (await (await mf.dispatchFetch(H + '/api/news', { cf: { country: c } })).json());
+  const send = o => post('/announcements', new URLSearchParams({ once: id(900), kind: 'dua', days: '3', country: '', title: 'زلزلہ <b>دعا</b>', text: 'سب دعا کریں', ...o }).toString(), form);
+  assert.deepEqual(await news('SA'), { every: 30, news: [] });
+  assert.equal((await post('/announcements', 'title=x&step=send', { ...form, Cookie: '' })).status, 303, 'only after signing in');
+  assert.equal((await post('/announcements', 'title=x&step=send', { ...form, Origin: 'https://evil.test' })).status, 403);
+  assert.equal((await mf.dispatchFetch(H + '/announcements', { redirect: 'manual' })).status, 303);
+  const page = await (await see('/announcements')).text(); assert.match(page, /name="once" value="[0-9a-f-]{36}"/); assert.match(page, /Pakistan<\/option>/);
+  const check = await send({}), html = await check.text(); assert.equal(check.status, 200); assert.match(html, /Is this right\?/); assert.match(html, /&#60;b&#62;/); assert.deepEqual((await news('SA')).news, [], 'not sent before the second step');
+  for (const bad of [{ title: ' ' }, { days: '999' }, { kind: 'x' }, { country: 'ZZ' }, { once: 'x' }, { title: 'a'.repeat(130) }]) assert.equal((await send({ step: 'send', ...bad })).status, 400);
+  assert.equal((await send({ step: 'send' })).status, 303); assert.equal((await send({ step: 'send' })).status, 303);
+  let n = (await news('SA')).news; assert.equal(n.length, 1, 'pressing twice sends one'); assert.equal(n[0].title, 'زلزلہ <b>دعا</b>'); assert.equal(n[0].kind, 'dua'); assert.ok(n[0].end - n[0].at === 3 * 86400000); assert.equal('country' in n[0], false);
+  await send({ step: 'send', once: id(901), country: 'PK', title: 'Pakistan only', text: '' });
+  assert.equal((await news('PK')).news.length, 2); assert.equal((await news('SA')).news.length, 1);
+  if (process.env.SHOW) { const fs = await import('node:fs'); fs.writeFileSync('/tmp/n.html', await (await see('/announcements')).text()); fs.writeFileSync('/tmp/c.html', html); }
+  await post('/announcements/delete', 'id=' + n[0].id, form); assert.equal((await news('SA')).news.length, 0); assert.equal((await news('PK')).news.length, 1);
+});

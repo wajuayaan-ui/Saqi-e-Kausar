@@ -1,9 +1,10 @@
-// The server of Saqi-e-Kausar on Cloudflare. Two separate jobs:
+// The server of Saqi-e-Kausar on Cloudflare. Three separate jobs:
 //   Feedback: from the app and from the Telegram bot, sent to the developer at once.
 //   Installs: an anonymous count with country and app version.
+//   Announcements: written on the dashboard, read by the app.
 // Names, messages and secrets are never written to a log.
 import { DurableObject } from 'cloudflare:workers';
-import { login, feedbackPage, installsPage } from './pages.js';
+import { login, feedbackPage, installsPage, newsPage, newsCheck, KINDS, DAYS } from './pages.js';
 
 const DAY = 86400000;
 const HELLO = 'Assalamu alaikum! Thank you for using Saqi-e-Kausar.\n\n' +
@@ -20,7 +21,9 @@ export class Box extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, via TEXT NOT NULL,
         who TEXT, contact TEXT, country TEXT, version TEXT, phone TEXT, text TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS installs(id TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, country TEXT, version TEXT);
-      CREATE TABLE IF NOT EXISTS updates(id INTEGER PRIMARY KEY);`);
+      CREATE TABLE IF NOT EXISTS updates(id INTEGER PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS news(id INTEGER PRIMARY KEY AUTOINCREMENT, once TEXT UNIQUE, at INTEGER NOT NULL, end INTEGER NOT NULL,
+        kind TEXT NOT NULL, country TEXT, title TEXT NOT NULL, text TEXT NOT NULL);`);
     ctx.blockConcurrencyWhile(async () => { if (await ctx.storage.getAlarm() === null) await ctx.storage.setAlarm(Date.now() + DAY); });
   }
 
@@ -50,6 +53,22 @@ export class Box extends DurableObject {
       Date.now(), f.via, f.who ?? null, f.contact ?? null, f.country ?? null, f.version ?? null, f.phone ?? null, f.text);
   }
   removeFeedback(id) { this.sql.exec('DELETE FROM feedback WHERE id = ?', id); }
+
+  /** `once` comes from the form, so pressing Send twice sends one announcement. */
+  addNews(n) {
+    const now = Date.now();
+    this.sql.exec('INSERT OR IGNORE INTO news(once, at, end, kind, country, title, text) VALUES(?,?,?,?,?,?,?)',
+      n.once, now, now + n.days * DAY, n.kind, n.country, n.title, n.text);
+  }
+  removeNews(id) { this.sql.exec('DELETE FROM news WHERE id = ?', id); }
+  activeNews() { return this.sql.exec('SELECT id, at, end, kind, country, title, text FROM news WHERE end > ? ORDER BY id DESC LIMIT 10', Date.now()).toArray(); }
+  readNews() {
+    return {
+      rows: this.sql.exec('SELECT * FROM news ORDER BY id DESC LIMIT 50').toArray(),
+      countries: this.sql.exec("SELECT DISTINCT country FROM installs WHERE country IS NOT NULL AND country != 'XX'").toArray().map(r => r.country),
+      phones: this.sql.exec('SELECT version, country, count(*) n FROM installs WHERE last > ? GROUP BY 1, 2', Date.now() - 7 * DAY).toArray()
+    };
+  }
 
   /** Telegram repeats an update until it is accepted, so each one is handled once. */
   seen(id) { return this.sql.exec('SELECT 1 FROM updates WHERE id = ?', id).toArray().length > 0; }
@@ -188,6 +207,25 @@ async function appFeedback(request, env) {
   return json({ ok: true });
 }
 
+/* The active announcements are kept in memory for a minute, so many phones cost little. */
+let kept = { at: 0, rows: [] };
+/** How often the app asks, in minutes. The free plan allows 100,000 requests a day: about 2,000 phones at 30 minutes. Raise it when there are more. */
+const EVERY = 30;
+async function news(request, env) {
+  const now = Date.now();
+  if (now - kept.at > 60000 || now < kept.at) kept = { at: now, rows: await box(env).activeNews() };
+  const here = place(request);
+  return json({ every: EVERY, news: kept.rows.filter(n => n.end > now && (!n.country || n.country === here)).map(({ country, ...n }) => n) });
+}
+/** What was typed in the form, or a sentence that says what is missing. */
+function readNews(f, countries) {
+  const n = { once: cut(f.get('once'), 40), kind: cut(f.get('kind'), 20), days: Number(f.get('days')), country: cut(f.get('country'), 2) || null,
+    title: cut(f.get('title'), 200).replace(/\s+/g, ' '), text: cut(f.get('text'), 3000).replace(/\r\n/g, '\n') };
+  const error = !n.title ? 'Please write a title.' : n.title.length > 120 ? 'The title is too long. Use 120 letters or less.' : n.text.length > 1500 ? 'The message is too long. Use 1500 letters or less.'
+    : !KINDS[n.kind] || !DAYS.includes(n.days) || !UUID.test(n.once) || (n.country && !countries.includes(n.country)) ? 'Something was missing. Please check the form again.' : '';
+  return { n, error };
+}
+
 /* ---- the private dashboard ---- */
 const page = (html, status = 200, extra = {}) => new Response(html, { status, headers: {
   'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin', 'X-Content-Type-Options': 'nosniff',
@@ -216,6 +254,21 @@ async function dashboard(request, env, url) {
     await b.removeFeedback(Number((await request.formData()).get('id')) || 0);
     return go('/feedback');
   }
+  if (path === '/announcements/delete' && post) {
+    await b.removeNews(Number((await request.formData()).get('id')) || 0);
+    kept.at = 0;
+    return go('/announcements');
+  }
+  /* Written first, then shown once more, and only then sent. */
+  if (path === '/announcements' && post) {
+    const f = await request.formData(), s = await b.readNews(), { n, error } = readNews(f, s.countries);
+    if (error || f.get('step') === 'edit') return page(newsPage(s, n, error), error ? 400 : 200);
+    if (f.get('step') !== 'send') return page(newsCheck(s, n));
+    await b.addNews(n);
+    kept.at = 0;
+    return go('/announcements');
+  }
+  if (path === '/announcements') return page(newsPage(await b.readNews(), { once: crypto.randomUUID() }, ''));
   if (path === '/dashboard') return go('/feedback');
   if (path === '/feedback') {
     const n = Math.min(1000, Math.max(0, parseInt(url.searchParams.get('page'), 10) || 0));
@@ -233,7 +286,8 @@ export default {
       if (url.pathname === '/telegram' && post) return await telegram(request, env);
       if (url.pathname === '/api/install' && post) return await hello(request, env);
       if (url.pathname === '/api/feedback' && post) return await appFeedback(request, env);
-      if (['/dashboard', '/login', '/logout', '/feedback', '/feedback/delete', '/installs'].includes(url.pathname)) return await dashboard(request, env, url);
+      if (url.pathname === '/api/news' && request.method === 'GET') return await news(request, env);
+      if (['/announcements', '/announcements/delete', '/dashboard', '/login', '/logout', '/feedback', '/feedback/delete', '/installs'].includes(url.pathname)) return await dashboard(request, env, url);
       return new Response('', { status: 404 });
     } catch (e) {
       console.error('failed', url.pathname, e?.name);

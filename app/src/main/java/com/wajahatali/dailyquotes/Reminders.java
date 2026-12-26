@@ -22,6 +22,10 @@ final class Reminders {
     static final String ACTION_FIRE = "com.wajahatali.dailyquotes.FIRE";
     static final String FRIDAY_CHANNEL = "friday";
     static final String ACTION_FRIDAY = "com.wajahatali.dailyquotes.FRIDAY";
+    static final String EVENT_CHANNEL = "events";
+    static final String NEWS_CHANNEL = "news";
+    static final String ACTION_EVENT = "com.wajahatali.dailyquotes.EVENT";
+    static final String EXTRA_EVENT = "event";
     /** Stands for the Friday card where a slot number is expected. */
     static final long FRIDAY_SLOT = Long.MAX_VALUE;
     static final String ACTION_TEST = "com.wajahatali.dailyquotes.TEST";
@@ -49,6 +53,12 @@ final class Reminders {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         nm.createNotificationChannel(ch);
         nm.createNotificationChannel(friday);
+        NotificationChannel events = new NotificationChannel(EVENT_CHANNEL, c.getString(R.string.events_name), NotificationManager.IMPORTANCE_HIGH);
+        events.setDescription(c.getString(R.string.events_info));
+        nm.createNotificationChannel(events);
+        NotificationChannel news = new NotificationChannel(NEWS_CHANNEL, c.getString(R.string.news_name), NotificationManager.IMPORTANCE_HIGH);
+        news.setDescription(c.getString(R.string.news_info));
+        nm.createNotificationChannel(news);
     }
 
     static boolean canBeExact(Context c) {
@@ -62,6 +72,11 @@ final class Reminders {
         return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
+    /** Notifications of the app are on, whatever was chosen for the daily quotes. */
+    static boolean canNotify(Context c) {
+        return c.getSystemService(NotificationManager.class).areNotificationsEnabled();
+    }
+
     /** Safe to call any number of times: there is only ever one pending alarm. */
     static void schedule(Context c) {
         long at = nextTime(c);
@@ -71,6 +86,10 @@ final class Reminders {
         Store s = Store.get(c);
         if (s.on("friday")) set(c, Core.nextFriday(System.currentTimeMillis(), zone(), s.fridayTime()), alarm(c, 5, ACTION_FRIDAY));
         else c.getSystemService(AlarmManager.class).cancel(alarm(c, 5, ACTION_FRIDAY));
+
+        long event = s.on("events") ? Core.nextEvent(System.currentTimeMillis(), zone(), s.eventTime(), s.events(), s.moons(), s.adjust()) : -1;
+        if (event > 0) set(c, event, alarm(c, 6, ACTION_EVENT));
+        else c.getSystemService(AlarmManager.class).cancel(alarm(c, 6, ACTION_EVENT));
     }
 
     static long currentSlot(Context c) {
@@ -101,7 +120,8 @@ final class Reminders {
         Store s = Store.get(c);
         long due = Core.dueSlot(System.currentTimeMillis(), zone(), s.times(), s.enabled());
         s.prefs.edit().putLong("delivered", due)
-                .putLong("deliveredFriday", Core.dueFriday(System.currentTimeMillis(), zone(), s.fridayTime())).commit();
+                .putLong("deliveredFriday", Core.dueFriday(System.currentTimeMillis(), zone(), s.fridayTime()))
+                .putLong("deliveredEvents", Core.dueDay(System.currentTimeMillis(), zone(), s.eventTime())).commit();
         schedule(c);
     }
 
@@ -153,26 +173,54 @@ final class Reminders {
         boolean friday = key == FRIDAY_SLOT;
         JSONObject q = friday ? Store.friday() : Store.get(c).forSlot(key);
         String src = q.optString("src");
-        Intent open = new Intent(c, MainActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(EXTRA_SLOT, key);
+        Intent open = openApp(c).putExtra(EXTRA_SLOT, key);
         int code = test ? 3 : friday ? 12 : 10 + Core.slotOf(key);
         PendingIntent pi = PendingIntent.getActivity(c, code, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(c, friday ? FRIDAY_CHANNEL : CHANNEL)
+        post(c, code, basic(c, friday ? FRIDAY_CHANNEL : CHANNEL, Store.name(q), q.optString("ur"),
+                friday ? q.optString("ar") + "\n" + q.optString("ur") : q.optString("ur") + "\n" + src, pi));
+    }
+
+    static Intent openApp(Context c) {
+        return new Intent(c, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
+    static Notification basic(Context c, String channel, String title, String text, String big, PendingIntent open) {
+        return new Notification.Builder(c, channel)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(0xFF9A6E1F)
-                .setContentTitle(Store.name(q))
-                .setContentText(q.optString("ur"))
-                .setStyle(new Notification.BigTextStyle().bigText(friday ? q.optString("ar") + "\n" + q.optString("ur") : q.optString("ur") + "\n" + src))
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(big))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setShowWhen(true)
-                .setContentIntent(pi)
+                .setContentIntent(open)
                 .build();
+    }
+
+    static void post(Context c, int id, Notification n) {
         try {
-            c.getSystemService(NotificationManager.class).notify(code, n);
+            c.getSystemService(NotificationManager.class).notify(id, n);
         } catch (SecurityException ignored) { }
+    }
+
+    /** One notification for each event of today, once. */
+    static void deliverEvents(Context c) {
+        Store s = Store.get(c);
+        long now = System.currentTimeMillis();
+        long day = Core.dueDay(now, zone(), s.eventTime());
+        if (day < 0 || !s.on("events") || s.prefs.getLong("deliveredEvents", -1) == day) return;
+        if (now - s.prefs.getLong("installed", now) < 60 * 1000 || !canNotify(c)) return;
+        s.prefs.edit().putLong("deliveredEvents", day).commit();
+        createChannel(c);
+        int code = 20;
+        for (JSONObject e : Core.eventsOn(s.events(), s.moons(), s.adjust(), day)) {
+            PendingIntent pi = PendingIntent.getActivity(c, code, openApp(c).putExtra(EXTRA_EVENT, e.optString("id")),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            post(c, code++, basic(c, EVENT_CHANNEL, e.optString("name"), e.optString("w"), e.optString("w") + "\n\n" + e.optString("ur"), pi));
+        }
     }
 }

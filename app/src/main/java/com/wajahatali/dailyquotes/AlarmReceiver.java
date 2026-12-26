@@ -13,10 +13,13 @@ public final class AlarmReceiver extends BroadcastReceiver {
             else {
                 Reminders.deliverDue(c);
                 Reminders.deliverFriday(c);
+                Reminders.deliverEvents(c);
             }
         } finally {
             Reminders.schedule(c);
             Updater.schedule(c);
+            News.schedule(c);
+            News.soon(c);
             QuoteWidget.refreshAll(c);
         }
     }

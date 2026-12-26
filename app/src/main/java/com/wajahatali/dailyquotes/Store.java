@@ -42,6 +42,9 @@ final class Store {
     final SharedPreferences prefs;
     private JSONObject data;
     private JSONObject themes;
+    private JSONArray events;
+    private long[][] moons;
+    private long moonsOf;
 
     static synchronized Store get(Context c) {
         if (instance == null) instance = new Store(c.getApplicationContext());
@@ -128,6 +131,10 @@ final class Store {
 
     synchronized JSONObject byId(String id) {
         if (FRIDAY.equals(id)) return friday();
+        if (id != null && id.startsWith("e")) {
+            for (int i = 0; i < events().length(); i++) if (id.equals(events().optJSONObject(i).optString("id"))) return events().optJSONObject(i);
+            return null;
+        }
         JSONArray a = quotes();
         for (int i = 0; i < a.length(); i++) {
             JSONObject q = a.optJSONObject(i);
@@ -151,6 +158,11 @@ final class Store {
     /** 0 = follow the phone, 1 = light, 2 = dark. */
     int theme() {
         return prefs.getInt("theme", 0);
+    }
+
+    /** Which of the six designs, see .d0 to .d5 in index.html. */
+    int design() {
+        return Math.max(0, Math.min(5, prefs.getInt("design", 0)));
     }
 
     /** 0 = small, 1 = normal, 2 = large. "big" is the setting from version 1.0. */
@@ -223,6 +235,58 @@ final class Store {
     String photo(JSONObject q) {
         if (FRIDAY.equals(q.optString("id"))) return FRIDAY;
         return Core.photo(themes().optJSONArray("by").optJSONArray(q.optInt("m", 1) - 1), q.optString("id"));
+    }
+
+    /** Births, martyrdoms and eids, by Islamic date. */
+    synchronized JSONArray events() {
+        if (events == null) {
+            InputStream in = null;
+            try {
+                in = app.getAssets().open("events.json");
+                events = new JSONObject(read(in, Integer.MAX_VALUE)).getJSONArray("events");
+            } catch (Exception e) {
+                throw new IllegalStateException("events are damaged", e);
+            } finally {
+                close(in);
+            }
+        }
+        return events;
+    }
+
+    /** Days added to the Islamic date in Settings, -2 to +2. */
+    int adjust() {
+        return prefs.getInt("hijri", 2) - 2;
+    }
+
+    int eventTime() {
+        return prefs.getInt("time3", Core.EVENT_TIME);
+    }
+
+    /** The Islamic months around today. Android's own calendar is the second choice, if the first is missing on a phone. */
+    synchronized long[][] moons() {
+        java.time.LocalDate today = java.time.LocalDate.now(Reminders.zone());
+        if (moons != null && moonsOf == today.toEpochDay()) return moons;
+        try {
+            moons = Core.moons(today);
+        } catch (RuntimeException e) {
+            moons = icuMoons(today);
+        }
+        moonsOf = today.toEpochDay();
+        return moons;
+    }
+
+    private static long[][] icuMoons(java.time.LocalDate today) {
+        android.icu.util.IslamicCalendar c = new android.icu.util.IslamicCalendar(android.icu.util.TimeZone.GMT_ZONE);
+        c.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+        c.setTimeInMillis(today.toEpochDay() * 86400000L);
+        c.set(android.icu.util.Calendar.DAY_OF_MONTH, 1);
+        c.add(android.icu.util.Calendar.MONTH, -2);
+        long[][] a = new long[18][];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = new long[] {c.get(android.icu.util.Calendar.YEAR), c.get(android.icu.util.Calendar.MONTH) + 1, Math.floorDiv(c.getTimeInMillis(), 86400000L)};
+            c.add(android.icu.util.Calendar.MONTH, 1);
+        }
+        return a;
     }
 
     static String name(JSONObject q) {

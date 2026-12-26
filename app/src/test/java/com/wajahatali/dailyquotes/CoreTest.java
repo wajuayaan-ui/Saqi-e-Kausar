@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.LocalDate;
 import java.util.*;
 
 import org.json.JSONObject;
@@ -164,6 +165,8 @@ public class CoreTest {
         assertEquals(14, by.length());
         Set<String> used = new HashSet<>();
         used.add("friday");
+        org.json.JSONArray events = events();
+        for (int i = 0; i < events.length(); i++) used.add(events.getJSONObject(i).getString("pic"));
         for (int i = 0; i < quotes.length(); i++) used.add(Core.photo(by.getJSONArray(quotes.getJSONObject(i).getInt("m") - 1), quotes.getJSONObject(i).getString("id")));
         assertEquals("no photo is wasted", t.getJSONObject("pics").length(), used.size());
         for (String n : used) {
@@ -171,5 +174,61 @@ public class CoreTest {
             for (String end : new String[] {"", "-s", "-t"}) assertTrue(n + end, new java.io.File(dir, n + end + ".webp").isFile());
         }
         assertEquals(by.getJSONArray(0).getString(0), Core.photo(by.getJSONArray(0), "odd id"));
+    }
+
+    private static org.json.JSONArray events() throws Exception {
+        return new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/events.json")), "UTF-8")).getJSONArray("events");
+    }
+
+    private static String on(LocalDate d, int adjust) throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (JSONObject e : Core.eventsOn(events(), Core.moons(d), adjust, d.toEpochDay())) b.append(e.getString("id")).append(' ');
+        return b.toString().trim();
+    }
+
+    @Test public void islamicDates() throws Exception {
+        LocalDate d = LocalDate.of(2026, 12, 26);
+        long[][] a = Core.moons(d);
+        int i = 0;
+        while (a[i + 1][2] <= d.toEpochDay()) i++;
+        assertEquals("17 Rajab 1448", "17 7 1448", (d.toEpochDay() - a[i][2] + 1) + " " + a[i][1] + " " + a[i][0]);
+        for (i = 0; i + 1 < a.length; i++) {
+            assertTrue(a[i + 1][2] - a[i][2] == 29 || a[i + 1][2] - a[i][2] == 30);
+            assertEquals(a[i][1] % 12 + 1, a[i + 1][1]);
+        }
+        assertTrue("a whole year ahead", a[a.length - 1][2] - d.toEpochDay() > 400);
+    }
+
+    @Test public void eventsComeOnTheirDay() throws Exception {
+        assertEquals("e7-13-1", on(LocalDate.of(2026, 12, 22), 0));
+        assertEquals("a moon seen one day later", "e7-13-1", on(LocalDate.of(2026, 12, 23), -1));
+        assertEquals("", on(LocalDate.of(2026, 12, 26), 0));
+        // Every event comes exactly once in each Islamic year, also those on the last day of a month.
+        for (int year = 1448; year < 1460; year++) {
+            java.time.chrono.HijrahDate first = java.time.chrono.HijrahDate.of(year, 1, 1), next = java.time.chrono.HijrahDate.of(year + 1, 1, 1);
+            List<String> all = new ArrayList<>();
+            for (long t = first.toEpochDay(); t < next.toEpochDay(); t++)
+                for (JSONObject e : Core.eventsOn(events(), Core.moons(LocalDate.ofEpochDay(t)), 0, t)) all.add(e.getString("id"));
+            assertEquals(events().length(), all.size());
+            assertEquals(events().length(), new HashSet<>(all).size());
+        }
+    }
+
+    @Test public void eventReminderTimes() throws Exception {
+        LocalDate d = LocalDate.of(2026, 12, 26);
+        // 25 Rajab, martyrdom of Imam al-Kazim, is 3 January 2027.
+        long t = Core.nextEvent(at(RIYADH, 26, 9, 0), RIYADH, 480, events(), Core.moons(d), 0);
+        assertEquals(LocalDate.of(2027, 1, 3).atTime(8, 0).atZone(RIYADH).toInstant().toEpochMilli(), t);
+        assertEquals(LocalDate.of(2026, 12, 22).toEpochDay(), Core.dueDay(at(RIYADH, 22, 8, 0), RIYADH, 480));
+        assertEquals(-1, Core.dueDay(at(RIYADH, 22, 7, 59), RIYADH, 480));
+        assertEquals(-1, Core.dueDay(at(RIYADH, 22, 12, 0), RIYADH, 480));
+    }
+
+    @Test public void onlyGoodAnnouncementsAreShown() throws Exception {
+        org.json.JSONArray a = new org.json.JSONArray("[{\"id\":3,\"title\":\"Dua\",\"text\":\"x\",\"end\":2000},{\"id\":2,\"title\":\" \",\"end\":2000},{\"id\":1,\"title\":\"Old\",\"end\":900},{\"title\":\"No id\",\"end\":2000},5]");
+        assertEquals(1, Core.news(a, 1000).length());
+        assertEquals(0, Core.news(a, 2000).length());
+        assertEquals(15, Core.newsMinutes(1));
+        assertEquals(1440, Core.newsMinutes(99999));
     }
 }
