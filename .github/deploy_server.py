@@ -92,4 +92,16 @@ telegram("setWebhook", url=url + "/telegram", allowed_updates=["message"], max_c
 if new:
     telegram("sendMessage", chat_id=S["TELEGRAM_CHAT_ID"], text="The Saqi-e-Kausar server is live. Feedback now comes here at once.\n\n"
              f"Your private dashboard, with Feedback and Installs:\n{url}/dashboard\n\nOpen it with the password you put in DASHBOARD_PASSWORD.")
+# The live server must refuse strangers and nonsense.
+checks = [("/api/install", {"id": "x"}, 400), ("/api/feedback", {"text": ""}, 400), ("/telegram", {"update_id": 1}, 403)]
+if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+    checks.append(("/api/feedback", {"text": "This is a test. If you can read it, feedback from the app works. You can delete it in the dashboard.",
+                                     "contact": "", "version": "test", "phone": "GitHub"}, 200))
+for path, data, want in checks:
+    got = ask(url + path, data)[0]
+    print(path, got)
+    if got != want:
+        stop(f"{path} answered {got} instead of {want}")
+hook = telegram("getWebhookInfo")
+print("Waiting at Telegram:", hook.get("pending_update_count"), "| last problem:", hook.get("last_error_message", "none"))
 print("::notice::Live at " + url)
