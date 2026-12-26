@@ -454,6 +454,8 @@ public final class MainActivity extends Activity {
                 open(appDetails());
             } else if (what.equals("portfolio")) {
                 open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.portfolio_url))));
+            } else if (what.equals("feedback")) {
+                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.feedback_url))));
             } else if (what.equals("friends")) {
                 open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app)), null));
             } else if (what.equals("privacy")) {

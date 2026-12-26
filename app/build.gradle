@@ -14,8 +14,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Raise BOTH numbers for every new version. GitHub then publishes it and phones update.
-        versionCode = 5
-        versionName = '1.4.0'
+        versionCode = 6
+        versionName = '1.5.0'
     }
 
     // The quotes inside the app and the quotes phones download are the same file.

@@ -8,6 +8,7 @@
     <string name="widget_name">Daily quote</string>
     <string name="share_app">Saqi-e-Kausar: daily quotes of the 14 Masoomeen in Urdu. Free, no ads, works offline.\nhttps://wajuayaan-ui.github.io/Saqi-e-Kausar/</string>
     <string name="portfolio_url" translatable="false">https://wajahatayaan56.github.io/</string>
+    <string name="feedback_url" translatable="false">https://t.me/SaqieKausar56_bot</string>
     <string name="privacy_url" translatable="false">https://wajuayaan-ui.github.io/Saqi-e-Kausar/privacy.html</string>
     <!-- New quotes are downloaded from here. The repository must be public. -->
     <string name="content_url" translatable="false">https://raw.githubusercontent.com/wajuayaan-ui/Saqi-e-Kausar/main/content/quotes.json</string>

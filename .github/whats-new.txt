@@ -1,6 +1,4 @@
-Real photos of the holy places, a new status picture and an update popup.
+Send feedback from the app. Tell us about a mistake, a problem or an idea.
 
-- Real photos of Madina, Al-Baqi, Najaf, Karbala, Kadhimiya, Mashhad, Samarra and Jamkaran, two or three for most of them
-- New WhatsApp status picture: the photo, open sky and elegant calligraphy
-- The widget uses the same photos
-- A popup on the first screen when a new version is ready
+- Settings > Send feedback opens our Telegram bot
+- You get the developer's answer in the same chat
