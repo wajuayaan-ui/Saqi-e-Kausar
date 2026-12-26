@@ -106,7 +106,12 @@ for path, data, want in checks:
     print(path, got)
     if got != want:
         stop(f"{path} answered {got} instead of {want}")
-code, news = ask(url + "/api/news")
+# Cloudflare needs a moment to switch to the new version everywhere.
+for _ in range(24):
+    code, news = ask(url + "/api/news")
+    if code == 200:
+        break
+    time.sleep(5)
 print("/api/news", code)
 if code != 200 or "every" not in news:
     stop("/api/news does not work")
