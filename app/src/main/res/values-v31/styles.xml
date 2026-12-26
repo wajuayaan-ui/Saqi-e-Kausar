@@ -8,6 +8,6 @@
         <item name="android:windowBackground">@color/header</item>
         <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:forceDarkAllowed">false</item>
-        <item name="android:windowSplashScreenBackground">@color/header</item>
+        <item name="android:windowSplashScreenBackground">@color/logo</item>
     </style>
 </resources>

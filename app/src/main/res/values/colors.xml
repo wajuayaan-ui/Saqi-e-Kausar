@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="header">#0D4F4A</color>
+    <color name="logo">#0A0A0A</color>
     <color name="accent">#1B8177</color>
 </resources>

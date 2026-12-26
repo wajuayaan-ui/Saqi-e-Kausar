@@ -199,7 +199,7 @@ final class AppUpdate {
                 new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try {
-            nm.notify(NOTE, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_notification).setColor(0xFF0D4F4A)
+            nm.notify(NOTE, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_notification).setColor(0xFF9A6E1F)
                     .setContentTitle("Saqi-e-Kausar " + o.optString("name") + " is ready")
                     .setContentText("Open the app and tap Install.").setAutoCancel(true).setContentIntent(pi).build());
         } catch (SecurityException ignored) { }

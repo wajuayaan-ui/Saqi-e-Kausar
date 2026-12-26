@@ -124,7 +124,7 @@ async function fromOwner(env, m) {
   const to = m.reply_to_message, person = to?.from?.is_bot && /(?:^|\s)#u(\d+)(?:\s|$)/.exec((to.text ?? '').slice(0, 200))?.[1];
   if (!person) {
     if (!(m.text ?? '').startsWith('/start')) {
-      await tell(env, env.TELEGRAM_CHAT_ID, 'To answer someone, swipe their message and reply to it. Feedback written inside the app can only be answered at the contact written in it.');
+      await tell(env, env.TELEGRAM_CHAT_ID, 'To answer someone, swipe their message and reply to it. Feedback written inside the app cannot be answered here.');
     }
     return;
   }
@@ -180,11 +180,11 @@ async function appFeedback(request, env) {
   const o = await body(request, 12000), b = box(env), text = cut(o?.text, 2000);
   if (text.length < 3) return json({ ok: false }, 400);
   if (!await b.allow('f' + address(request), 6, 3600000)) return json({ ok: false }, 429);
-  const f = { via: 'App', text, contact: cut(o.contact, 100) || null, country: place(request), version: cut(o.version, 12), phone: cut(o.phone, 60) };
+  const f = { via: 'App', text, who: cut(o.name, 100) || null, contact: cut(o.contact, 100) || null, country: place(request), version: cut(o.version, 12), phone: cut(o.phone, 60) };
   await b.addFeedback(f);
   const about = [f.country && new Intl.DisplayNames('en', { type: 'region' }).of(f.country), f.version && 'app ' + f.version, f.phone].filter(Boolean).join(' · ');
   // It is already kept above, so a problem at Telegram loses nothing.
-  await tell(env, env.TELEGRAM_CHAT_ID, `Feedback from the app\n${about}\nContact: ${f.contact ?? 'not given'}\n\n${text}`).catch(() => {});
+  await tell(env, env.TELEGRAM_CHAT_ID, `Feedback from the app\n${about}\nName: ${f.who ?? 'not given'}${f.contact ? '\nContact: ' + f.contact : ''}\n\n${text}`).catch(() => {});
   return json({ ok: true });
 }
 

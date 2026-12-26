@@ -24,9 +24,9 @@ const see = p => mf.dispatchFetch(H + p, { headers: { Cookie: cookie }, redirect
 
 test('health', async () => assert.deepEqual(await (await mf.dispatchFetch(H + '/health')).json(), { ok: true }));
 test('feedback from the app reaches the developer', async () => {
-  const r = await post('/api/feedback', { text: 'صبر quote <b>typo</b>', contact: '@me', version: '1.7.0', phone: 'Samsung S26 Ultra' });
+  const r = await post('/api/feedback', { text: 'صبر quote <b>typo</b>', name: 'Ali Raza', version: '1.7.0', phone: 'Samsung S26 Ultra' });
   assert.equal(r.status, 200);
-  const [m, d] = sent.at(-1); assert.equal(m, 'sendMessage'); assert.equal(d.chat_id, '99'); assert.match(d.text, /Saudi Arabia · app 1\.7\.0 · Samsung S26 Ultra\nContact: @me\n\nصبر/);
+  const [m, d] = sent.at(-1); assert.equal(m, 'sendMessage'); assert.equal(d.chat_id, '99'); assert.match(d.text, /Saudi Arabia · app 1\.7\.0 · Samsung S26 Ultra\nName: Ali Raza\n\nصبر/);
   assert.equal((await post('/api/feedback', { text: ' ' })).status, 400); assert.equal((await post('/api/feedback', 'x')).status, 400);
   assert.equal((await post('/api/feedback', { text: 'a'.repeat(20000) })).status, 400);
 });

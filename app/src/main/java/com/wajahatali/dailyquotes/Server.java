@@ -16,14 +16,11 @@ final class Server {
 
     private Server() {}
 
-    static boolean ready(Context c) {
-        return !c.getString(R.string.server_url).isEmpty();
-    }
-
-    /** At most once a day: a random number made on this phone and the app version. Off in Settings means nothing is sent. */
+    /** At most once a day: a random number made on this phone and the app version. */
     static synchronized void count(Context c) {
         Store s = Store.get(c);
-        if (!ready(c) || !s.on("count")) return;
+        // Someone who switched the count off in 1.7.0 stays uncounted.
+        if (!s.on("count")) return;
         long age = System.currentTimeMillis() - s.prefs.getLong("counted", 0);
         if (age >= 0 && age < COUNT_EVERY) return;
         String id = s.prefs.getString("install", null);
@@ -38,9 +35,9 @@ final class Server {
     }
 
     /** 200 when it was received, 0 without a connection. */
-    static int feedback(Context c, String text, String contact) {
+    static int feedback(Context c, String text, String name) {
         try {
-            return post(c, "/api/feedback", new JSONObject().put("text", text).put("contact", contact).put("version", version(c))
+            return post(c, "/api/feedback", new JSONObject().put("text", text).put("name", name).put("version", version(c))
                     .put("phone", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE));
         } catch (Exception e) {
             return 0;

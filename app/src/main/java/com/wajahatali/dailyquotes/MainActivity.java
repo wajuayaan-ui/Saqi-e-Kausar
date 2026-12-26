@@ -312,7 +312,7 @@ public final class MainActivity extends Activity {
                 openSlot = -1;
             }
             o.put("saved", new JSONArray(s.saved()));
-            for (String k : new String[] {"morning", "night", "friday", "arabic", "count"}) o.put(k, s.on(k));
+            for (String k : new String[] {"morning", "night", "friday", "arabic"}) o.put(k, s.on(k));
             o.put("times", new JSONArray().put(s.times()[0]).put(s.times()[1]).put(s.fridayTime()));
             o.put("fridayCard", Store.friday());
             o.put("hijri", s.prefs.getInt("hijri", 2));
@@ -330,7 +330,6 @@ public final class MainActivity extends Activity {
             o.put("exact", Reminders.canBeExact(me));
             o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
             o.put("updates", AppUpdate.SUPPORTED);
-            o.put("server", Server.ready(me));
             o.put("update", AppUpdate.ready(me));
             o.put("checked", s.prefs.getLong("checked", 0));
             o.put("contentVersion", s.version());
@@ -343,7 +342,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void set(String key, boolean on) {
             boolean slot = key.equals("morning") || key.equals("night") || key.equals("friday");
-            if (!slot && !key.equals("arabic") && !key.equals("count")) return;
+            if (!slot && !key.equals("arabic")) return;
             Store.get(me).prefs.edit().putBoolean(key, on).commit();
             if (slot) Reminders.settingsChanged(me);
         }
@@ -442,10 +441,10 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void feedback(final String text, final String contact) {
+        public void feedback(final String text, final String name) {
             new Thread(new Runnable() {
                 @Override public void run() {
-                    final int code = Server.feedback(getApplicationContext(), text, contact);
+                    final int code = Server.feedback(getApplicationContext(), text, name);
                     runOnUiThread(new Runnable() {
                         @Override public void run() { js("window.sent && sent(" + code + ")"); }
                     });
@@ -468,8 +467,6 @@ public final class MainActivity extends Activity {
                 open(appDetails());
             } else if (what.equals("portfolio")) {
                 open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.portfolio_url))));
-            } else if (what.equals("feedback")) {
-                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.feedback_url))));
             } else if (what.equals("friends")) {
                 open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app)), null));
             } else if (what.equals("privacy")) {

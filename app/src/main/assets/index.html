@@ -43,7 +43,7 @@ header,nav{position:fixed;left:0;right:0;z-index:2;background:var(--bar);-webkit
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav{background:var(--solid)}}
 header{top:0;padding-top:var(--top);border-bottom:1px solid var(--rim)}
 header .wrap{display:flex;align-items:center;gap:12px;padding:6px 16px;height:66px}
-header .em{width:38px;height:48px}
+header .em{width:46px;height:46px;border-radius:14px}
 .brand{flex:1;min-width:0}
 h1{font-size:19px;font-weight:700;line-height:1.3}
 h1.ur{font-size:17px;line-height:2.1}
@@ -127,7 +127,9 @@ nav button.on{background:var(--fill);color:var(--on)}
 .up b:last-child{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.22)}
 .empty{padding:56px 24px;text-align:center;color:var(--dim)}
 .about{align-items:center;text-align:center;gap:4px;padding:20px}
-.about .em{width:52px;height:70px}
+.about .em{width:112px;height:112px;border-radius:30px;margin-bottom:6px}
+.lang{display:flex;align-items:center;gap:10px;margin:0 0 8px}.lang .cap{flex:1}.lang .seg{flex:none;width:172px}.lang .seg button:last-child{font-family:NastaliqLight,Nastaliq;line-height:1.7}
+.about.inur{direction:rtl}.about.inur p.lead{font-family:NastaliqLight,Nastaliq;font-size:16px;line-height:2.25;text-align:right;color:var(--ink)}
 .about .word{font-size:27px}
 .about p{font-size:13px;color:var(--dim)}
 #pop{position:fixed;z-index:2;left:14px;right:14px;top:calc(var(--top) + 74px);max-width:612px;margin:0 auto;padding:14px 16px;border-radius:22px;background:var(--solid);border:1px solid var(--gold);box-shadow:0 16px 40px rgba(0,0,0,.36);display:flex;flex-direction:column;gap:10px;animation:drop .28s ease-out}
@@ -158,7 +160,7 @@ nav .new:before{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:
 var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true, later = '';
 var extra = null, deep = 0;
 /* The feedback form. What was typed stays until it is sent. */
-var form = false, sending = false, draft = {text: '', contact: ''};
+var form = false, sending = false, draft = {text: '', name: ''}, inUrdu = false;
 var SLOTS = ['morning', 'night', 'friday'];
 var TABS = [['today', 'Today', 'drop'], ['list', 'Masoomeen', 'book'], ['saved', 'Saved', 'mark'], ['settings', 'Settings', 'gear']];
 var TITLES = {today: 'Saqi-e-Kausar', list: '14 Masoomeen', saved: 'Saved quotes', settings: 'Settings'};
@@ -190,7 +192,7 @@ var ICONS = {
   lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3',
   text: 'M4 7V5h16v2M12 5v14M9 19h6'
 };
-var DROP = 'M54,23C48.5,32 38,42.5 38,52.5C38,61.6 45.2,68.5 54,68.5C62.8,68.5 70,61.6 70,52.5C70,42.5 59.5,32 54,23Z', STAR = 'M54.00,42.00L55.47,46.07L58.56,43.04L58.12,47.34L62.21,45.95L59.95,49.64L64.24,50.16L60.60,52.50L64.24,54.84L59.95,55.36L62.21,59.05L58.12,57.66L58.56,61.96L55.47,58.93L54.00,63.00L52.53,58.93L49.44,61.96L49.88,57.66L45.79,59.05L48.05,55.36L43.76,54.84L47.40,52.50L43.76,50.16L48.05,49.64L45.79,45.95L49.88,47.34L49.44,43.04L52.53,46.07Z', RIPPLE = 'M34,72.5C39,79 69,79 74,72.5';
+var STAR = 'M54.00,42.00L55.47,46.07L58.56,43.04L58.12,47.34L62.21,45.95L59.95,49.64L64.24,50.16L60.60,52.50L64.24,54.84L59.95,55.36L62.21,59.05L58.12,57.66L58.56,61.96L55.47,58.93L54.00,63.00L52.53,58.93L49.44,61.96L49.88,57.66L45.79,59.05L48.05,55.36L43.76,54.84L47.40,52.50L43.76,50.16L48.05,49.64L45.79,45.95L49.88,47.34L49.44,43.04L52.53,46.07Z';
 var $ = function (id) { return document.getElementById(id); };
 
 /* Every word is added as plain text, never as HTML. */
@@ -215,10 +217,7 @@ function svg(cls, box, parts) {
   return s;
 }
 function icon(n) { return svg('ic', '0 0 24 24', [{d: ICONS[n]}]); }
-function emblem() {
-  return svg('em', '32 21 44 60', [{d: DROP, fill: '#DDA544'}, {d: STAR, fill: '#0D4F4A'},
-    {d: RIPPLE, fill: 'none', stroke: 'var(--brand)', 'stroke-width': '3', 'stroke-linecap': 'round'}]);
-}
+function emblem() { var i = el('img', 'em'); i.src = 'logo.webp'; i.alt = ''; return i; }
 function ur(tag, cls, text) { var e = el(tag, 'ur ' + cls, text); e.lang = 'ur'; return e; }
 
 function load() {
@@ -468,19 +467,30 @@ function post() {
   if (sending) return;
   if (draft.text.trim().length < 3) { toast('Please write your feedback first.'); $('fb').focus(); return; }
   sending = true; $('fs').disabled = true; $('fs').textContent = 'Sending…';
-  App.feedback(draft.text.trim(), draft.contact.trim());
+  App.feedback(draft.text.trim(), draft.name.trim());
 }
 function sent(code) {
   sending = false;
   if (code === 200) { draft.text = ''; toast('Thank you! Your feedback was sent.'); if (form) { form = false; draw(); } return; }
   if (form) { $('fs').disabled = false; $('fs').textContent = 'Send'; }
-  toast(code === 0 ? 'No internet. Your text is still here, try again later.' : code === 429 ? 'Too many messages. Please try again in an hour.' : 'Could not send it. Please try again, or write in Telegram.', true);
+  toast(code === 0 ? 'No internet. Your text is still here, try again later.' : code === 429 ? 'Too many messages. Please try again in an hour.' : 'Could not send it. Please try again.', true);
 }
 /* Any quote, but of another Masoom than the last one. */
 function another(last) {
   var a = Q.filter(function (q) { return q.m !== last.m; });
   return a[Math.floor(Math.random() * a.length)];
 }
+var CHECKED = [[
+  'The Arabic was matched by computer with the text of the book named under it: al-Kafi, Nahj al-Balagha, Tuhaf al-Uqul, Nuzhat al-Nazir, al-Ihtijaj, Bihar al-Anwar and others.',
+  '“Graded” is what Allama al-Majlisi wrote about the chain of a hadith in al-Kafi. Many short sayings have no grade, because their books give no chain.',
+  '“Similar in” names a Sunni book with a hadith of the same wording or meaning.',
+  'Volumes written 75/78 are the two numberings of Bihar al-Anwar. The Urdu is our own translation. For religious rulings, please ask a scholar.'
+], [
+  'ہر قول کی عربی عبارت کمپیوٹر کے ذریعے اُس کتاب کے متن سے ملائی گئی ہے جس کا نام اس کے نیچے لکھا ہے: الکافی، نہج البلاغہ، تحف العقول، نزہۃ الناظر، الاحتجاج، بحار الانوار اور دیگر کتابیں۔',
+  '\u2068Graded\u2069 سے مراد وہ درجہ ہے جو علامہ مجلسی نے الکافی کی کسی حدیث کی سند کے بارے میں لکھا ہے۔ بہت سے مختصر اقوال کا درجہ نہیں لکھا، کیونکہ ان کی کتابوں میں سند موجود نہیں۔',
+  '\u2068Similar\u2002in\u2069 کے بعد اہلِ سنت کی اُس کتاب کا نام ہے جس میں انہی الفاظ یا اسی مفہوم کی حدیث موجود ہے۔',
+  'جلد \u206875/78\u2069 سے مراد بحار الانوار کی جلدوں کے دو مختلف نمبر ہیں۔ اردو ترجمہ ہمارا اپنا ہے۔ شرعی مسائل کے لیے کسی عالمِ دین سے رجوع کریں۔'
+]];
 var VIEWS = {
   today: function () {
     var friday = new Date().getDay() === 5 || !!opened && opened.slot === 2;
@@ -512,14 +522,13 @@ var VIEWS = {
   form: function () {
     var text = el('textarea', ''), who = el('input', ''), send = el('button', 'send', sending ? 'Sending…' : 'Send', post);
     text.id = 'fb'; text.value = draft.text; text.maxLength = 2000; text.dir = 'auto'; text.placeholder = 'A mistake in a quote, a problem, or an idea';
-    who.id = 'fc'; who.type = 'text'; who.value = draft.contact; who.maxLength = 100; who.placeholder = 'Email or Telegram name'; who.autocomplete = 'off';
+    who.id = 'fc'; who.type = 'text'; who.value = draft.name; who.maxLength = 100; who.placeholder = 'Full Name'; who.autocomplete = 'name'; who.dir = 'auto';
     text.addEventListener('input', function () { draft.text = text.value; });
-    who.addEventListener('input', function () { draft.contact = who.value; });
+    who.addEventListener('input', function () { draft.name = who.value; });
     send.id = 'fs'; send.disabled = sending;
-    var a = el('label', '', 'Your feedback'), b = el('label', '', 'Contact, if you want an answer'); a.htmlFor = 'fb'; b.htmlFor = 'fc';
+    var a = el('label', '', 'Your feedback'), b = el('label', '', 'Full Name'); a.htmlFor = 'fb'; b.htmlFor = 'fc';
     return [
-      el('div', 'glass card form', [a, text, b, who, send, el('small', '', 'Your country, phone model and app version are sent with it.')]),
-      el('div', 'glass group', [row('chat', 'Write in Telegram instead', 'For screenshots, and to get the answer there', 'Open', function () { App.go('feedback'); })])];
+      el('div', 'glass card form', [a, text, b, who, send, el('small', '', 'Your country, phone model and app version are sent with it.')])];
   },
   settings: function () {
     var time = function (i, ic, name) {
@@ -557,16 +566,11 @@ var VIEWS = {
         S.updates && row('phone', 'App version ' + S.version, S.update ? 'Version ' + S.update.name + ' is ready' : 'Updates by itself from GitHub', S.update ? 'Install' : '', S.update ? install : function () {}),
         row('book', 'Quotes', Q.length + ' on this phone, all work offline'),
         row('share', 'Share the app', 'Send a hadith and the download link', 'Share', function () { App.go('friends'); }),
-        row('chat', 'Send feedback', 'A mistake, a problem or an idea' + (S.server ? '' : '. Opens Telegram'), 'Write', function () { if (S.server) { form = true; draw(); } else App.go('feedback'); }),
+        row('chat', 'Send feedback', 'A mistake, a problem or an idea', 'Write', function () { form = true; draw(); }),
         row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
-        row('lock', 'Privacy policy', 'No ads, no account', 'Open', function () { App.go('privacy'); }),
-        S.server && el('div', 'pair', [row('user', 'Count this phone', 'Anonymous: only country and app version', '', function () { S.count = !S.count; App.set('count', S.count); refresh(); }), sw('count', 'Count this phone')])]),
-      el('p', 'cap', 'How the quotes are checked'),
-      el('div', 'glass card about', [
-        el('p', 'lead', 'The Arabic was matched by computer with the text of the book named under it: al-Kafi, Nahj al-Balagha, Tuhaf al-Uqul, Nuzhat al-Nazir, al-Ihtijaj, Bihar al-Anwar and others.'),
-        el('p', 'lead', '“Graded” is what Allama al-Majlisi wrote about the chain of a hadith in al-Kafi. Many short sayings have no grade, because their books give no chain.'),
-        el('p', 'lead', '“Similar in” names a Sunni book with a hadith of the same wording or meaning.'),
-        el('p', 'lead', 'Volumes written 75/78 are the two numberings of Bihar al-Anwar. The Urdu is our own translation. For religious rulings, please ask a scholar.')]),
+        row('lock', 'Privacy policy', 'No ads, no account', 'Open', function () { App.go('privacy'); })]),
+      el('div', 'lang', [el('p', 'cap', 'How the quotes are checked'), seg('glass seg', ['English', 'اردو'], inUrdu ? 1 : 0, function (i) { inUrdu = i === 1; draw(true); })]),
+      el('div', 'glass card about' + (inUrdu ? ' inur' : ''), CHECKED[inUrdu ? 1 : 0].map(function (t) { return el('p', 'lead', t); })),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
         el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
         el('p', '', 'Found a mistake in a quote or source? Please use Send feedback above.'),

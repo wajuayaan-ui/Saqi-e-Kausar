@@ -25,7 +25,7 @@ export const login = error => shell('Sign in', `<form class="c l" method="post" 
 
 export function feedbackPage({ total, rows }, page) {
   const list = rows.map(f => `<article class="c"><div class="m">${[f.via === 'App' ? 'Inside the app' : 'Telegram', time(f.at), f.country && flag(f.country) + ' ' + esc(country(f.country)), f.version && 'app ' + esc(f.version), f.phone && esc(f.phone)].filter(Boolean).join(' · ')}</div>
-<p class="t">${esc(f.text)}</p><div class="r"><span class="m">${f.via === 'App' ? (f.contact ? 'Contact: ' + esc(f.contact) : 'No contact given') : 'From ' + esc(f.who) + '. Answer in Telegram'}</span>
+<p class="t">${esc(f.text)}</p><div class="r"><span class="m">${f.via === 'App' ? 'Name: ' + esc(f.who || 'not given') + (f.contact ? ' · Contact: ' + esc(f.contact) : '') : 'From ' + esc(f.who) + '. Answer in Telegram'}</span>
 <form method="post" action="/feedback/delete"><input type="hidden" name="id" value="${f.id}"><button aria-label="Delete this feedback">Delete</button></form></div></article>`).join('');
   const more = (page + 1) * 50 < total;
   return frame('Feedback', `<h2>${num(total)} ${total === 1 ? 'message' : 'messages'}</h2>${list || '<div class="c e">No feedback yet. New messages come here and to your Telegram.</div>'}
@@ -45,5 +45,5 @@ export function installsPage(s) {
 <section class="c"><h2>New installs, last 30 days</h2>${chart(s.days)}</section>
 <section class="c"><h2>Countries</h2><table><tr><th>Country</th><th>Installs</th><th>Used in 30 days</th></tr>${s.countries.map(c => `<tr><td>${flag(c.country)} ${esc(country(c.country))}</td><td>${num(c.n)}</td><td>${num(c.active)}</td></tr>`).join('')}</table></section>
 <section class="c"><h2>App versions</h2><table><tr><th>Version</th><th>Installs</th></tr>${s.versions.map(v => `<tr><td>${esc(v.version)}</td><td>${num(v.n)}</td></tr>`).join('')}</table></section>
-<p class="m">“Used” means the app was on a phone with internet, even if it was not opened. Installing again after removing the app counts as a new install. Phones with the count switched off, or with a version older than 1.7.0, are not here. A VPN can show another country.</p>`);
+<p class="m">“Used” means the app was on a phone with internet, even if it was not opened. Installing again after removing the app counts as a new install. Phones with a version older than 1.7.0 are not here. A VPN can show another country.</p>`);
 }

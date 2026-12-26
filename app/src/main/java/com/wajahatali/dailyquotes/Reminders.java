@@ -161,7 +161,7 @@ final class Reminders {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, friday ? FRIDAY_CHANNEL : CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setColor(0xFF0D4F4A)
+                .setColor(0xFF9A6E1F)
                 .setContentTitle(Store.name(q))
                 .setContentText(q.optString("ur"))
                 .setStyle(new Notification.BigTextStyle().bigText(friday ? q.optString("ar") + "\n" + q.optString("ur") : q.optString("ur") + "\n" + src))

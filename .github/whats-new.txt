@@ -1,4 +1,5 @@
-Send feedback right inside the app. It reaches us at once.
+A new logo and app icon, and small improvements.
 
-- Settings > Send feedback: write it and tap Send. Telegram still works too
-- Installs are now counted without your name: only the country and app version. You can switch it off in Settings > Count this phone
+- New icon on your home screen, in notifications and in the app
+- "How the quotes are checked" can now be read in Urdu
+- Send feedback is simpler: write your message and your name
