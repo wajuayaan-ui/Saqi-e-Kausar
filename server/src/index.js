@@ -21,6 +21,13 @@ export class Box extends DurableObject {
         who TEXT, contact TEXT, country TEXT, version TEXT, phone TEXT, text TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS installs(id TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, country TEXT, version TEXT);
       CREATE TABLE IF NOT EXISTS updates(id INTEGER PRIMARY KEY);`);
+    ctx.blockConcurrencyWhile(async () => { if (await ctx.storage.getAlarm() === null) await ctx.storage.setAlarm(Date.now() + DAY); });
+  }
+
+  /** Every day: feedback older than a year is deleted, as the privacy policy says. */
+  async alarm() {
+    this.sql.exec('DELETE FROM feedback WHERE at < ?', Date.now() - 364 * DAY);
+    await this.ctx.storage.setAlarm(Date.now() + DAY);
   }
 
   /** True while `key` was used at most `max` times in the last `ms`. */
@@ -39,7 +46,6 @@ export class Box extends DurableObject {
       ON CONFLICT(id) DO UPDATE SET last = ?2, country = coalesce(?3, country), version = ?4`, id, now, country, version);
   }
   addFeedback(f) {
-    this.sql.exec('DELETE FROM feedback WHERE at < ?', Date.now() - 365 * DAY);
     this.sql.exec('INSERT INTO feedback(at, via, who, contact, country, version, phone, text) VALUES(?,?,?,?,?,?,?,?)',
       Date.now(), f.via, f.who ?? null, f.contact ?? null, f.country ?? null, f.version ?? null, f.phone ?? null, f.text);
   }
