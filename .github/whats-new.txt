@@ -1,8 +1,9 @@
-The lives of the 14 Masoomeen in English and Urdu, and a new More button.
+321 new sayings, a much bigger More, and a faster app.
 
-- 14 Sitary: tap a name to read the full life. Choose English or Urdu and make the text smaller or larger
-- More: 64 verses of the Holy Quran by subject, with Urdu translation, ready to share as pictures
-- Saved quotes: now the bookmark icon at the top, and in Settings
-- Settings: Contact me (WhatsApp, email, Instagram) and Send feedback
-- A new developer card
-- Copy and Download buttons are removed
+- 321 new sayings of the Prophet and Imams Ali, Jawad, Hadi, Askari and Mahdi (a.s.), each with its book. Now 2,044 in total
+- More: 205 pictures. New subjects: hadith and poetry about the Ahlulbayt, what people said about them, life lessons, reminders, wisdom and proverbs
+- Events: matching poetry and sayings on their day
+- 14 Sitary: language and text size are now in a small icon next to the name, so nothing covers the text
+- 8 new nature photos
+- Search also finds everything in More
+- Events, lists and search open faster

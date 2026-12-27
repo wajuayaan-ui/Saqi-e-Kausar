@@ -168,6 +168,13 @@ public class CoreTest {
         org.json.JSONArray events = events();
         Set<String> ids = new HashSet<>();
         for (int i = 0; i < quotes.length(); i++) ids.add(quotes.getJSONObject(i).getString("id"));
+        org.json.JSONArray groups = more();
+        for (int g = 0; g < groups.length(); g++)
+            for (int i = 0; i < groups.getJSONObject(g).getJSONArray("quotes").length(); i++) {
+                JSONObject v = groups.getJSONObject(g).getJSONArray("quotes").getJSONObject(i);
+                ids.add(v.getString("id"));
+                used.add(v.getString("pic"));
+            }
         for (int i = 0; i < events.length(); i++) {
             JSONObject e = events.getJSONObject(i);
             Set<String> own = new HashSet<>();
@@ -193,6 +200,10 @@ public class CoreTest {
             for (String end : new String[] {"", "-s", "-t"}) assertTrue(n + end, new java.io.File(dir, n + end + ".webp").isFile());
         }
         assertEquals(by.getJSONArray(0).getString(0), Core.photo(by.getJSONArray(0), "odd id"));
+    }
+
+    private static org.json.JSONArray more() throws Exception {
+        return new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/more.json")), "UTF-8")).getJSONArray("groups");
     }
 
     private static org.json.JSONArray events() throws Exception {
@@ -264,18 +275,30 @@ public class CoreTest {
             }
             assertTrue("Urdu page " + i, ur.getString("note").matches(".*[\\u0600-\\u06ff].*") && !en.toString().matches(".*[\\u0600-\\u06ff].*"));
         }
-        org.json.JSONArray groups = new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/more.json")), "UTF-8")).getJSONArray("groups");
-        HashSet<String> ids = new HashSet<>();
+        org.json.JSONArray groups = more(), quotes = new JSONObject(text()).getJSONArray("quotes");
+        Set<String> ids = new HashSet<>(), list = new HashSet<>();
+        for (int i = 0; i < quotes.length(); i++) list.add(quotes.getJSONObject(i).getString("id"));
+        int verses = 0;
         for (int g = 0; g < groups.length(); g++) {
-            org.json.JSONArray q = groups.getJSONObject(g).getJSONArray("quotes");
+            JSONObject group = groups.getJSONObject(g);
+            org.json.JSONArray q = group.getJSONArray("quotes"), more = group.optJSONArray("ids");
+            assertFalse(group.getString("title").isEmpty());
+            for (int i = 0; more != null && i < more.length(); i++) assertTrue(more.getString(i), list.contains(more.getString(i)));
             for (int i = 0; i < q.length(); i++) {
                 JSONObject v = q.getJSONObject(i);
-                assertTrue(ids.add(v.getString("id")) && v.getString("id").startsWith("v"));
-                assertTrue(new java.io.File("src/main/assets/themes/" + v.getString("pic") + ".webp").exists());
-                assertTrue(v.getString("ar").length() > 10 && v.getString("ur").length() > 10 && v.getString("src").matches("Quran, Surah .+ \\d+:\\d+(-\\d+)?( \\(part\\))?"));
+                String id = v.getString("id"), arabic = "(?s).*[\\u0600-\\u06ff].*";
+                assertTrue(id, ids.add(id) && id.matches("[a-z]\\d+(-\\d+)?|[a-z]-\\d+"));
+                assertTrue(id, v.getString("name").matches(arabic) && v.getString("ur").matches(arabic) && !v.getString("ur").contains("(ع)"));
+                assertTrue(id, v.getString("src").matches("[\\x20-\\x7e]+"));
+                if (id.startsWith("v")) {
+                    verses++;
+                    assertTrue(id, v.getString("ar").length() > 10 && v.getString("src").matches("Quran, Surah .+ \\d+:\\d+(-\\d+)?( \\(part\\))?"));
+                }
+                if (v.has("en")) assertFalse(id, v.has("ar") || v.getString("en").matches(arabic));
             }
         }
-        assertEquals(64, ids.size());
+        assertEquals(71, verses);
+        assertEquals(182, ids.size());
     }
 
     @Test public void eventReminderTimes() throws Exception {

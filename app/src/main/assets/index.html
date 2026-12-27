@@ -120,8 +120,10 @@ nav button.on{background:var(--fill);color:var(--on)}
 .tile:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.42) 58%,rgba(0,0,0,.05) 88%)}
 .tile>*{position:relative}
 .tile .who{font-size:11.5px;line-height:2.1;margin:0 0 3px;color:#F9DD9C}
-.tile .q{font-size:14px;line-height:2.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;-webkit-user-select:none;user-select:none}
+.tile .q{white-space:pre-line;font-size:14px;line-height:2.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;-webkit-user-select:none;user-select:none}
 .s0 .tile .q{font-size:13px}.s2 .tile .q{font-size:16.5px;-webkit-line-clamp:4}
+/* Pictures outside the screen are not laid out or painted. */
+.tile,.person{content-visibility:auto}.person{contain-intrinsic-size:auto 160px}
 @media (min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.tile{height:300px}}
 .evhead{min-height:250px;gap:3px}.evhead .ur{font-size:23px}.evhead .greet{font-size:14.5px;line-height:2.15;margin:0;color:#fff}.evhead small{margin-top:5px;line-height:1.5;color:#F3D9A2;font-weight:600}
 .todo{display:flex;gap:12px;align-items:flex-start;padding:11px 16px}.todo .ic{width:20px;height:20px;margin-top:1px;color:var(--brand)}.todo b{display:block;font-weight:600;font-size:14px;line-height:1.45}.todo small{display:block;font-size:12px;color:var(--dim)}
@@ -159,9 +161,15 @@ nav button.on{background:var(--fill);color:var(--on)}
 .wide{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 16px 16px;width:calc(100% - 32px);min-height:50px;border-radius:17px;background:var(--soft);color:var(--brand);font-weight:700}
 .wide svg{width:21px;height:21px}.group>.wide{border-top:0}
 /* The reader of the biographies. */
-.tools{position:-webkit-sticky;position:sticky;z-index:1;top:8px;display:flex;gap:8px;padding:6px;border-radius:22px;background:var(--solid);border:1px solid var(--edge);box-shadow:var(--shade)}
-.tools .seg{flex:1;padding:0;border-radius:0}.tools .seg button{font-size:15px;min-height:44px}.tools .seg .ur{text-align:center;line-height:1.9;font-size:16px}
-.tools .aa{flex:none;width:50px;min-height:44px;border-radius:15px;background:var(--soft);color:var(--brand);font-weight:700;font-size:20px}.tools .aa+.aa{margin-left:-2px}.tools .aa.small{font-size:14px}.tools .aa:disabled{opacity:.35}
+#opt{width:42px;height:42px;border-radius:14px}#opt[aria-expanded=true]{background:var(--fill);color:var(--on)}
+#shade{position:fixed;z-index:3;top:0;right:0;bottom:0;left:0}
+#mini{position:absolute;top:calc(var(--top) + 72px);left:12px;width:236px;max-width:calc(100% - 24px);padding:12px;border-radius:22px;background:var(--solid);border:1px solid var(--edge);box-shadow:0 14px 38px rgba(0,0,0,.34);display:flex;flex-direction:column;gap:10px;transform-origin:20px 0;animation:mini .14s ease-out}
+@keyframes mini{from{opacity:0;transform:scale(.92)}}
+@media (min-width:640px){#mini{left:calc(50% - 308px)}}
+#mini .seg{padding:4px;border-radius:17px;background:var(--soft)}#mini .seg button{min-height:42px;border-radius:13px;font-size:14.5px}#mini .seg .ur{text-align:center;line-height:1.9;font-size:16px}
+#mini .size{display:flex;align-items:center;gap:8px}
+#mini .aa{flex:none;width:52px;height:44px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:700;font-size:20px}#mini .aa.small{font-size:14px}#mini .aa:disabled{opacity:.35}
+#mini .dots{flex:1;display:flex;justify-content:center;gap:7px}#mini .dots i{width:7px;height:7px;border-radius:4px;background:var(--off)}#mini .dots .on{background:var(--gold)}
 .lifehead{min-height:190px}
 .life{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;font-size:var(--r);line-height:1.68;-webkit-user-select:text;user-select:text}
 .life h2{display:flex;align-items:flex-start;gap:9px;font-size:1.13em;font-weight:700;line-height:1.4;color:var(--brand);padding-bottom:9px;margin-bottom:2px;border-bottom:1px solid var(--line)}
@@ -183,7 +191,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 .life .remark{font-size:.9em;color:var(--dim)}
 .r0{--r:14px;--ru:15px}.r1{--r:15.5px;--ru:17px}.r2{--r:17.5px;--ru:19.5px}.r3{--r:20px;--ru:22.5px}.r4{--r:23px;--ru:26px}.life.ul{font-size:var(--ru)}
 .morehead{min-height:150px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:42px;padding:0 15px;border-radius:15px;font-size:13.5px;font-weight:600;color:var(--dim);box-shadow:none}.chips .on{background:var(--fill);color:var(--on)}
 .next{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);padding:2px}
 .next .ic{width:17px;height:17px}
@@ -234,7 +242,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 .cog.new:before{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:5px;background:#E0453A;border:1.5px solid var(--solid);z-index:1}
 .ur.greet{font-family:NastaliqLight,Nastaliq;font-size:16px;line-height:2.15;margin-bottom:6px;color:#fff;font-weight:400}
 .scene .date{font-size:12.5px;font-weight:600;color:#F3D9A2}
-.ev{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;text-align:left;min-height:78px}
+.ev{content-visibility:auto;contain-intrinsic-size:auto 82px;display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;text-align:left;min-height:78px}
 .ev i{flex:none;width:60px;height:60px;border-radius:16px;background-size:cover;background-position:center}
 .ev .t{flex:1;min-width:0}.ev .t .ur{display:block;font-size:15px;line-height:2.25;margin-bottom:3px;text-align:left;color:var(--ink)}
 .ev small{display:block;font-size:12.5px;line-height:1.4;color:var(--dim)}
@@ -272,7 +280,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 <body>
 <div id="bg"><svg id="art" aria-hidden="true"><defs><pattern id="girih" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M48 14 58 24H72V38L82 48 72 58V72H58L48 82 38 72H24V58L14 48 24 38V24H38Z"/><path d="M48 14V-14M82 48H110M72 24 96 0M72 72 96 96M24 72 0 96M24 24 0 0M48 82V110M14 48H-14"/><path d="M48 32 53 43 64 48 53 53 48 64 43 53 32 48 43 43Z"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#girih)"/></svg></div>
 <main id="main"><div class="wrap" id="view"></div></main>
-<header><div class="wrap"><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="cog" id="keep" aria-label="Saved quotes"></button><button class="cog" id="cog" aria-label="Settings"></button><button class="back" id="back" hidden>Back</button></div></header>
+<header><div class="wrap"><button class="cog" id="opt" aria-label="Language and text size" aria-haspopup="true" aria-expanded="false" hidden></button><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="cog" id="keep" aria-label="Saved quotes"></button><button class="cog" id="cog" aria-label="Settings"></button><button class="back" id="back" hidden>Back</button></div></header>
 <nav id="nav"></nav>
 <div id="pop" role="alert" hidden></div>
 <div id="full" role="dialog" aria-label="Full picture" hidden></div>
@@ -379,7 +387,9 @@ function load() {
   EVENTS.forEach(function (e) { byId[e.id] = e; });
   if (!FRIDAY) FRIDAY = JSON.parse(App.friday());
   if (!MORE) MORE = JSON.parse(App.more());
+  /* A subject may also show quotes from the list, by their number. */
   MORE.groups.forEach(function (g) { g.quotes.forEach(function (q) { byId[q.id] = q; }); });
+  MORE.groups.forEach(function (g) { g.all = g.quotes.concat((g.ids || []).map(function (i) { return byId[i]; }).filter(Boolean)); });
   S.saved = S.saved.filter(function (id) { return byId[id]; });
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
   if (S.open || S.openEvent) closeFull();
@@ -387,7 +397,7 @@ function load() {
   if (S.openEvent && byId[S.openEvent]) { was = 'today'; tab = 'events'; person = 0; extra = null; form = false; custom = false; life = lifeOf = 0; event = byId[S.openEvent]; }
 }
 function refresh() {
-  try { load(); draw(true); } catch (e) { console.error(String(e)); broken(); }
+  try { load(); draw(true); warm(); } catch (e) { console.error(String(e)); broken(); }
 }
 /* Never an empty screen: if something is wrong with this version, the way to the newest one is here. */
 function broken() {
@@ -423,7 +433,9 @@ function hijri(day, short) {
   var h = moon(day === undefined ? today() : day);
   return h ? h.d + ' ' + MONTHS[h.m - 1] + (short ? '' : ' ' + h.y) : '';
 }
-function gregorian(day, o) { o.timeZone = 'UTC'; return new Date(day * 864e5).toLocaleDateString('en-GB', o); }
+/* Making a date writer is slow, so each kind is made once. */
+var WRITERS = {};
+function gregorian(day, o) { o.timeZone = 'UTC'; var k = JSON.stringify(o); return (WRITERS[k] = WRITERS[k] || new Intl.DateTimeFormat('en-GB', o)).format(new Date(day * 864e5)); }
 /* Every event with the next day it falls on, soonest first. Day 30 stands for the last day of a month. */
 function coming() {
   var now = today(), out = [];
@@ -472,7 +484,7 @@ function nameOf(q) { return q.name || S.names[q.m - 1]; }
 /* Not from the list of quotes: the salawat, the Friday page and the events. They always show their Arabic and cannot be bookmarked. */
 function isFixed(q) { return q.id === 'friday' || !!q.w || q.group !== undefined; }
 /* These always show their Arabic, whatever the switch in Settings says. */
-function needsArabic(q) { return isFixed(q) || String(q.id).charAt(0) === 'v'; }
+function needsArabic(q) { return isFixed(q) || !/^\d/.test(q.id); }
 function actions(q, keep) {
   var wa = act('wa', 'WhatsApp', function () { picture(q, 'whatsapp'); });
   wa.classList.add('wa');
@@ -567,6 +579,8 @@ function wrapText(c, text, width) {
   }
   return best;
 }
+/* A verse keeps its own lines. */
+function lines(c, text, width) { return text.split('\n').reduce(function (a, t) { return a.concat(wrapText(c, t, width)); }, []); }
 /* Long texts need more room than the empty sky: they get most of the picture, on a darker photo. */
 var TALL = {x: 540, w: 930, y: 120, h: 1330};
 /* Draws a quote as a full-screen 1080 x 1920 picture, the size of a WhatsApp status: the photo, and small text in its empty sky.
@@ -575,10 +589,11 @@ function paint(q, scene, signed) {
   var W = 1080, H = 1920, v = document.createElement('canvas'), c = v.getContext('2d'), P = S.themes.pics[photo(q)], B = P, i, k;
   v.width = W; v.height = H;
   c.drawImage(scene, 0, 0, W, H);
-  var ar = (S.arabic || needsArabic(q)) && q.ar ? q.ar : '', a, u, aw, uw, total, NAME = q.occ ? 172 : 84, SRC = 96, n, g2, nw, gw, small = q.w ? .56 : .74, GAP = needsArabic(q) && !isFixed(q) ? 34 : 12;
+  /* Above the Urdu: Arabic, Persian or English. */
+  var ar = q.en || ((S.arabic || needsArabic(q)) && q.ar ? q.ar : ''), TOP = q.en ? 'Inter' : q.fa ? 'NastaliqLight, Nastaliq' : 'Amiri, NastaliqLight', BIG = q.en ? 37 : 45, ROW = q.en ? 1.5 : q.fa ? 2.15 : 1.75, verse = (ar + q.ur).indexOf('\n') > 0, a, u, aw, uw, total, NAME = q.occ ? 172 : 84, SRC = 96, n, g2, nw, gw, small = q.w ? .56 : .74, GAP = needsArabic(q) && !isFixed(q) ? 34 : 12;
   function fit() {
     for (k = 1; k > .4; k -= .02) {
-      aw = 45 * k; uw = 55 * k;
+      aw = BIG * k; uw = 55 * k;
       /* An event starts with its title and a few words in Urdu. */
       if (q.w) {
         nw = 66 * Math.max(k, .72); gw = 40 * Math.max(k, .72); aw = 46 * k; uw = 46 * k;
@@ -586,10 +601,10 @@ function paint(q, scene, signed) {
         c.font = gw + 'px NastaliqLight, Nastaliq, Inter'; g2 = wrapText(c, q.w, B.w);
         NAME = n.length * nw * 1.95 + g2.length * gw * 2 + 14;
       }
-      c.font = aw + 'px Amiri, NastaliqLight'; a = ar ? wrapText(c, ar, B.w) : [];
-      c.font = uw + 'px NastaliqLight, Nastaliq, Inter'; u = wrapText(c, q.ur, B.w);
-      total = NAME + a.length * aw * 1.75 + (ar ? GAP : 0) + u.length * uw * 2.15 + SRC;
-      if (total <= B.h) break;
+      c.font = aw + 'px ' + TOP; a = ar ? lines(c, ar, B.w) : [];
+      c.font = uw + 'px NastaliqLight, Nastaliq, Inter'; u = lines(c, q.ur, B.w);
+      total = NAME + a.length * aw * ROW + (ar ? GAP : 0) + u.length * uw * 2.15 + SRC;
+      if (total <= B.h && (!verse || k < .64 || a.length <= ar.split('\n').length && (q.ur.indexOf('\n') < 0 || u.length === q.ur.split('\n').length))) break;
     }
   }
   fit();
@@ -623,8 +638,9 @@ function paint(q, scene, signed) {
     c.font = '33px NastaliqLight, Nastaliq, Inter'; c.fillStyle = '#F3D9A2'; c.fillText(nameOf(q), B.x, t + NAME - 38);
   }
   t += NAME;
-  c.font = aw + 'px Amiri, NastaliqLight'; c.fillStyle = '#F8E3B4';
-  for (i = 0; i < a.length; i++) { t += aw * 1.75; c.fillText(a[i], B.x, t - aw * .55); }
+  c.font = aw + 'px ' + TOP; c.fillStyle = '#F8E3B4'; if (q.en) c.direction = 'ltr';
+  for (i = 0; i < a.length; i++) { t += aw * ROW; c.fillText(a[i], B.x, t - aw * (q.fa ? .8 : .55)); }
+  c.direction = 'rtl';
   if (ar) t += GAP;
   c.font = uw + 'px NastaliqLight, Nastaliq, Inter'; c.fillStyle = '#fff';
   for (i = 0; i < u.length; i++) { t += uw * 2.15; c.fillText(u[i], B.x, t - uw * .8); }
@@ -694,10 +710,21 @@ function picture(q, to) {
 function plain(t) {
   return t.toLowerCase().replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[يىئ]/g, 'ی').replace(/ك/g, 'ک').replace(/[ةۃھ]/g, 'ہ').replace(/ه/g, 'ہ').replace(/ؤ/g, 'و');
 }
+function everything() { return MORE.groups.reduce(function (a, g) { return a.concat(g.quotes); }, Q); }
+function keyOf(q) { return plain([q.ur, q.ar || '', q.en || '', q.src, q.m ? S.names[q.m - 1] + ' ' + ALIAS[q.m - 1] : q.name].join(' ')); }
+/* The words of a few quotes at a time are made ready for the search while the phone has nothing else to do. */
+function warm() {
+  var all = everything().filter(function (q) { return !q.key; }), n = 0;
+  if (!window.requestIdleCallback) return;
+  requestIdleCallback(function next(d) {
+    while (n < all.length && d.timeRemaining() > 2) { for (var i = 0; i < 20 && n < all.length; i++, n++) if (!all[n].key) all[n].key = keyOf(all[n]); }
+    if (n < all.length) requestIdleCallback(next);
+  });
+}
 function find(text) {
   var words = plain(text).split(/\s+/).filter(Boolean);
-  return Q.filter(function (q) {
-    if (!q.key) q.key = plain([q.ur, q.ar || '', q.src, S.names[q.m - 1], ALIAS[q.m - 1]].join(' '));
+  return everything().filter(function (q) {
+    if (!q.key) q.key = keyOf(q);
     return words.every(function (w) { return q.key.indexOf(w) >= 0; });
   });
 }
@@ -722,7 +749,7 @@ function sections(groups) {
   var box = el('div', 'stack'), tail = el('div', 'tail'), n = 0, eye;
   function add() {
     box.insertBefore(el('p', 'cap', groups[n].title), tail);
-    box.insertBefore(tiles(groups[n].quotes), tail);
+    box.insertBefore(tiles(groups[n].all), tail);
     if (++n === groups.length) { eye.disconnect(); tail.remove(); }
   }
   box.appendChild(tail);
@@ -903,18 +930,12 @@ function biography() {
   var u = S.lang === 1, t = LIFE[life - 1][u ? 'ur' : 'en'], cls = 'glass life' + (u ? ' ul' : ''), n = Q.filter(function (q) { return q.m === life; }).length;
   function box(kids, extra) { var b = el('section', cls + (extra ? ' ' + extra : ''), kids); b.lang = u ? 'ur' : 'en'; return b; }
   function head(h) { return el('h2', '', [svg('', '43 41.5 22 22', [{d: STAR}]), el('span', '', h)]); }
-  function size(by, label) {
-    var b = el('button', 'aa' + (by < 0 ? ' small' : ''), 'A' + (by < 0 ? '−' : '+'), function () { S.read += by; App.choose('read', S.read); reread(); });
-    b.setAttribute('aria-label', label); b.disabled = S.read + by < 0 || S.read + by > 4; return b;
-  }
-  var langs = seg('seg', ['English', 'اردو'], u ? 1 : 0, function (i) { S.lang = i; App.choose('lang', i); reread(); });
-  langs.lastChild.classList.add('ur'); langs.lastChild.lang = 'ur';
   var top = el('div', 'glass day lifehead', [ur('span', '', S.names[life - 1].replace(' ﷺ', 'ؐ')), el('small', '', S.themes.pics[S.themes.by[life - 1][0]].place)]);
   top.style.backgroundImage = 'url(themes/' + S.themes.by[life - 1][0] + '-s.webp)';
   var list = el('ol', '', t.refs.map(function (x) { return rich('li', '', x); })), open = el('button', 'open', [el('span', '', u ? 'حوالہ جات (شیعہ کتب)' : 'References (Shia books)'), icon('next')], function () { refs = !refs; list.hidden = !refs; open.setAttribute('aria-expanded', String(refs)); });
   list.hidden = !refs; open.setAttribute('aria-expanded', String(refs));
   return [
-    el('div', 'tools', [langs, size(-1, 'Smaller text'), size(1, 'Larger text')]), top,
+    top,
     box([head(u ? 'مختصر معلومات' : 'Quick facts'), el('dl', '', t.facts.map(function (f) { return el('div', '', [el('dt', '', f[0]), rich('dd', '', f[1])]); }))])
   ].concat(t.sections.map(function (s) {
     return box([head(s.h)].concat(s.b.map(function (p) { return rich('p', p[0] ? 'li' : '', p[1]); })));
@@ -922,14 +943,34 @@ function biography() {
     box([open, list], 'fold'), box(el('p', 'remark', t.note)),
     el('button', 'glass more', [icon('book'), 'Read ' + n + ' quotes'], function () { person = lifeOf = life; life = 0; tab = 'list'; draw(); })]);
 }
+/* The small settings of the biographies: they open from the icon left of the name, and close with a tap outside or Back. */
+function closeMini() { var m = $('shade'); if (!m) return false; m.remove(); $('opt').setAttribute('aria-expanded', 'false'); return true; }
+function openMini() {
+  if (closeMini()) return;
+  var shade = el('div', '', ''), box = el('div', '', '');
+  shade.id = 'shade'; box.id = 'mini'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Language and text size');
+  function fill() {
+    function size(by, label) {
+      var b = el('button', 'aa' + (by < 0 ? ' small' : ''), 'A' + (by < 0 ? '\u2212' : '+'), function () { S.read += by; App.choose('read', S.read); reread(); fill(); });
+      b.setAttribute('aria-label', label); b.disabled = S.read + by < 0 || S.read + by > 4; return b;
+    }
+    var langs = seg('seg', ['English', 'اردو'], S.lang, function (i) { if (i === S.lang) return; S.lang = i; App.choose('lang', i); reread(); fill(); });
+    langs.lastChild.classList.add('ur'); langs.lastChild.lang = 'ur';
+    box.textContent = '';
+    box.append(langs, el('div', 'size', [size(-1, 'Smaller text'), el('div', 'dots', [0, 1, 2, 3, 4].map(function (n) { return el('i', n === S.read ? 'on' : ''); })), size(1, 'Larger text')]));
+  }
+  fill(); shade.appendChild(box); $('opt').setAttribute('aria-expanded', 'true');
+  shade.addEventListener('click', function (e) { if (e.target === shade) closeMini(); });
+  document.body.appendChild(shade);
+}
 /* Another language or text size: stay at the part that is being read. */
 function reread() {
-  var main = $('main'), line = document.querySelector('.tools').getBoundingClientRect().bottom, at = -1, part = 0;
+  var main = $('main'), line = document.querySelector('header').getBoundingClientRect().bottom, at = -1, part = 0;
   document.querySelectorAll('.life').forEach(function (b, i) { var r = b.getBoundingClientRect(); if (r.top <= line + 40) { at = i; part = Math.max(0, line - r.top) / r.height; } });
   draw(true);
   if (at < 0) return;
   var r = document.querySelectorAll('.life')[at].getBoundingClientRect();
-  main.scrollTop += r.top + part * r.height - document.querySelector('.tools').getBoundingClientRect().bottom;
+  main.scrollTop += r.top + part * r.height - line;
 }
 var VIEWS = {
   events: function () {
@@ -965,9 +1006,9 @@ var VIEWS = {
   },
   more: function () {
     var all = [], names = ['All'], out = [];
-    MORE.groups.forEach(function (g) { all = all.concat(g.quotes); names.push(g.title); });
-    var head = el('button', 'glass day morehead', [el('b', '', 'The Holy Quran'), ur('span', '', 'قرآنِ کریم کی روشنی میں'), el('small', '', all.length + ' verses. Tap here to read one at random.')], function () { openFull(all, Math.floor(Math.random() * all.length)); });
-    head.style.backgroundImage = 'url(themes/quran-t.webp)';
+    MORE.groups.forEach(function (g) { all = all.concat(g.all); names.push(g.title); });
+    var head = el('button', 'glass day morehead', [el('b', '', 'Something beautiful to read'), ur('span', '', 'قرآن، حدیث، شاعری اور زندگی کے سبق'), el('small', '', all.length + ' pictures. Tap here to open one at random.')], function () { openFull(all, Math.floor(Math.random() * all.length)); });
+    head.style.backgroundImage = 'url(themes/stars-t.webp)';
     out.push(head, el('div', 'chips', names.map(function (n, i) {
       var b = el('button', topic === i ? 'on' : 'glass', n, function () { topic = i; draw(true); $('main').scrollTop = 0; });
       b.setAttribute('aria-pressed', String(topic === i)); return b;
@@ -1023,8 +1064,7 @@ var VIEWS = {
   },
   saved: function () {
     if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
-    var all = Q; MORE.groups.forEach(function (g) { all = all.concat(g.quotes); });
-    return [cards(all.filter(function (q) { return isSaved(q.id); }))];
+    return [cards(everything().filter(function (q) { return isSaved(q.id); }))];
   },
   form: function () {
     var text = el('textarea', ''), who = el('input', ''), send = el('button', 'send', sending ? 'Sending…' : 'Send', post);
@@ -1116,7 +1156,7 @@ function draw(keep) {
   $('title').className = person || life ? 'ur' : ''; $('title').textContent = person || life ? S.names[(person || life) - 1] : form ? 'Send feedback' : custom ? 'Customize Today' : event ? KINDS[event.k] : TITLES[tab];
   $('mark').hidden = $('word').hidden = $('sub').hidden = !home;
   if (home) $('sub').textContent = new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + (hijri() ? ' · ' + hijri(undefined, true) : '');
-  $('back').hidden = !deeper && tab !== 'settings' && tab !== 'saved'; $('cog').hidden = $('keep').hidden = !$('back').hidden; $('cog').className = 'cog' + (S.update ? ' new' : '');
+  $('back').hidden = !deeper && tab !== 'settings' && tab !== 'saved'; $('cog').hidden = $('keep').hidden = !$('back').hidden; $('opt').hidden = !life; if (!life) closeMini(); $('cog').className = 'cog' + (S.update ? ' new' : '');
   VIEWS[form ? 'form' : custom ? 'custom' : tab]().forEach(function (e) { if (e) v.appendChild(e); });
   $('view').textContent = ''; $('view').appendChild(v);
   $('nav').textContent = '';
@@ -1125,6 +1165,7 @@ function draw(keep) {
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
+  var chip = document.querySelector('.chips .on'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
   /* Today: stretch the scene so the card fills the screen and its buttons stay above the menu. */
   var gap = document.querySelector('.hero .gap');
   if (gap) {
@@ -1139,7 +1180,7 @@ function draw(keep) {
 }
 /* Called by the phone's Back button. */
 function goBack() {
-  if (closeFull()) return true;
+  if (closeFull() || closeMini()) return true;
   if (form) { form = false; draw(); return true; }
   if (custom) { custom = false; draw(); return true; }
   if (event) { event = null; if (was !== 'events') tab = was; draw(); return true; }
@@ -1157,6 +1198,8 @@ $('mark').appendChild(emblem());
 $('cog').appendChild(icon('gear'));
 $('keep').appendChild(icon('mark'));
 $('keep').addEventListener('click', openSaved);
+$('opt').appendChild(icon('text'));
+$('opt').addEventListener('click', openMini);
 $('cog').addEventListener('click', function () { was = tab; tab = 'settings'; query = ''; draw(); });
 $('back').addEventListener('click', goBack);
 refresh();
