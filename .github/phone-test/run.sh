@@ -11,28 +11,31 @@ has() { # has "words" what
   for _ in 1 2 3 4 5 6 7 8; do if screen | grep -qF "$1"; then echo "ok    $2"; return 0; fi; sleep 3; done
   echo "WRONG $2 ($1 not on the screen)"; screen | grep -oE '(text|content-desc)="[^"]+"' | head -20; cat dump.txt; shot wrong; adb shell dumpsys window | grep mCurrentFocus; BAD=1; return 1; }
 hasnot() { if screen | grep -qF "$1"; then echo "WRONG $2"; BAD=1; else echo "ok    $2"; fi; }
-tap() { local b; b=$(screen | tr '>' '\n' | grep -F "=\"$1\"" | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   ')
+at() { screen | tr '>' '\n' | grep -F "$1" | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '; }
+press() { local b; for _ in 1 2 3 4 5; do b=$(at "$1"); [ -n "$b" ] && break; sleep 3; done
   [ -z "$b" ] && { echo "WRONG cannot tap $1"; BAD=1; return; }; set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
-part() { local b; b=$(screen | tr '>' '\n' | grep -F "$1" | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tail -1 | tr '[],' '   ')
-  [ -z "$b" ] && { echo "WRONG cannot tap a part of $1"; BAD=1; return; }; set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
+tap() { press "=\"$1\""; }
+part() { press "$1"; }
+down() { # scrolls until "words" is in the middle of the screen: the list also names what is still below
+  local b; for _ in $(seq 25); do b=$(at "=\"$1\""); if [ -n "$b" ]; then set -- "$1" $b; [ $((($3 + $5) / 2)) -gt 500 ] && [ $((($3 + $5) / 2)) -lt 2500 ] && [ $(($5 - $3)) -gt 60 ] && return 0; fi; adb shell input swipe 700 2000 700 1200 400; sleep 2; done; echo "WRONG cannot scroll to $1"; BAD=1; }
 mkdir -p shots; N=0; shot() { N=$((N + 1)); adb exec-out screencap -p > "shots/$(printf %02d $N)-$1.png"; }
 start() { adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
 stop() { adb shell am force-stop $P; sleep 1; }
 perm() { adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2> /dev/null; adb shell appops set $P SCHEDULE_EXACT_ALARM allow 2> /dev/null; }
 echo "== the version that is on the phones now"
-adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; for _ in 1 2 3; do adb shell input swipe 700 1800 700 1300 400; sleep 2; tap Save; adb shell "grep -A2 '\"saved\"' $X" | grep -q "<string>" && break; done; stop; adb shell "grep -A2 '\"saved\"' $X"
+adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; tap Masoomeen; part "امام علی علیہ السلام"; part "ہر شخص کی قیمت"; tap Save; stop; adb shell "grep -A2 '\"saved\"' $X"
 echo "== update to the new version"
 adb install -r new.apk; perm; start 8
 shot today; has "Morning" "Today opens after the update"; has "Rajab" "Islamic month"; has "14 Sitary" "menu"
 for i in 1 2 3; do stop; start 12; done; shot again; has "Morning" "still opens after checking for announcements, 3 times"
 tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Masoomeen; has "quotes" "Masoomeen"; adb shell input keyevent 4; sleep 1; tap "Saved quotes"; hasnot "No saved quotes" "the quote saved in the old version is still there"; shot saved; adb shell input keyevent 4; sleep 1
 tap "14 Sitary"; part "امام علی علیہ السلام"; has "مختصر معلومات" "a biography in Urdu"; shot life-ur; tap English; has "Quick facts" "and in English"; tap "Larger text"; adb shell input swipe 700 1800 700 700 300; sleep 2; shot life-en; adb shell "grep -E 'lang|read' $X" | grep -q '"read" value="2"' && echo "ok    text size is kept" || { echo "WRONG text size not kept"; BAD=1; }; adb shell input keyevent 4; sleep 1; has "Fourteen stars" "Back to the list"
-tap More; has "64 verses" "More"; shot more; part "سورۂ زمر"; has "2 of 8" "a verse"; sleep 2; shot verse; adb shell input keyevent 4; sleep 1
-tap Masoomeen; part "امام علی علیہ السلام"; has "Tap one to read and share" "small pictures"; shot small; part "ہر شخص کی قیمت"; has "1 of" "the full picture"; shot full
-tap Save; sleep 1; has '"Saved"' "bookmarked from the full picture"; adb shell "grep -A4 '\"saved\"' $X" | grep -q ">3-1<" && echo "ok    and kept" || { echo "WRONG not kept"; BAD=1; }
+tap More; has "64 verses" "More"; shot more; part "جنہوں نے (گناہ پر گناہ"; has "2 of 8" "a verse"; sleep 2; shot verse; adb shell input keyevent 4; sleep 1
+tap Masoomeen; part "امام علی علیہ السلام"; has "Tap one to read and share" "small pictures"; shot small; part "یہ نہ دیکھو کہ کس نے کہا"; has "2 of" "the full picture"; shot full
+tap Save; sleep 1; has '"Saved"' "bookmarked from the full picture"; adb shell "grep -A4 '\"saved\"' $X" | grep -c "<string>" | grep -q 2 && echo "ok    and kept" || { echo "WRONG not kept"; BAD=1; }
 tap WhatsApp; sleep 6; adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    the picture goes to other apps" || { echo "WRONG no share window for WhatsApp"; adb shell dumpsys window | grep mCurrentFocus; BAD=1; }
-adb shell input keyevent 4; sleep 2; has "1 of" "back to the picture"; adb shell input keyevent 4; sleep 1; has "Tap one to read" "Back closes the picture"; tap Back
-tap Settings; part "android.widget.EditText"; for c in W a j a h a t %s A l i; do adb shell input text "$c"; done; for _ in 1 2 3 4 5 6; do sleep 2; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && break; done; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; for _ in 1 2 3 4 5 6 7 8 9; do if screen | grep -qF "Instagram"; then break; fi; adb shell input swipe 700 2200 700 900 300; sleep 2; done; adb shell input swipe 700 1500 700 1100 300; sleep 2; shot contact; tap Instagram; sleep 5; adb shell dumpsys window | grep mCurrentFocus | grep -q "$P" && { echo "WRONG Instagram did not open"; BAD=1; } || echo "ok    the Instagram button opens another app"; adb shell am start -W -n $A > /dev/null; sleep 4; has "Send feedback" "back in the app"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
+adb shell input keyevent 4; sleep 2; has "2 of" "back to the picture"; adb shell input keyevent 4; sleep 1; has "Tap one to read" "Back closes the picture"; tap Back
+tap Settings; part "android.widget.EditText"; for c in W a j a h a t %s A l i; do adb shell input text "$c"; done; for _ in 1 2 3 4 5 6; do sleep 2; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && break; done; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; down Instagram; shot contact; tap Instagram; sleep 5; adb shell dumpsys window | grep mCurrentFocus | grep -q "$P" && { echo "WRONG Instagram did not open"; BAD=1; } || echo "ok    the Instagram button opens another app"; adb shell am start -W -n $A > /dev/null; sleep 4; has "Send feedback" "back in the app"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
 stop
 echo "== a phone without any older version, with an announcement on a test server"
 adb uninstall $P > /dev/null; adb install -r test.apk > /dev/null; perm; start 12; shot dua; has "Phone test dua" "announcement on the Today screen"
