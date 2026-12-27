@@ -11,18 +11,26 @@ has() { # has "words" what
 hasnot() { if screen | grep -qF "$1"; then echo "WRONG $2"; BAD=1; else echo "ok    $2"; fi; }
 tap() { local b; b=$(screen | tr '>' '\n' | grep -F "=\"$1\"" | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   ')
   [ -z "$b" ] && { echo "WRONG cannot tap $1"; BAD=1; return; }; set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
+part() { local b; b=$(screen | tr '>' '\n' | grep -F "$1" | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tail -1 | tr '[],' '   ')
+  [ -z "$b" ] && { echo "WRONG cannot tap a part of $1"; BAD=1; return; }; set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
 mkdir -p shots; N=0; shot() { N=$((N + 1)); adb exec-out screencap -p > "shots/$(printf %02d $N)-$1.png"; }
 start() { adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
 stop() { adb shell am force-stop $P; sleep 1; }
 perm() { adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2> /dev/null; adb shell appops set $P SCHEDULE_EXACT_ALARM allow 2> /dev/null; }
-echo "== the broken version, as on the phones now"
-adb install -r old.apk > /dev/null; perm; start 25; stop; start 8; shot old; hasnot "Morning" "1.9.0 shows the empty screen, the mistake is the same here"; stop
+echo "== the version that is on the phones now"
+adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; tap Save; stop
 echo "== update to the new version"
 adb install -r new.apk; perm; start 8
 shot today; has "Morning" "Today opens after the update"; has "Rajab" "Islamic month"; has "14 Sitary" "menu"
 for i in 1 2 3; do stop; start 12; done; shot again; has "Morning" "still opens after checking for announcements, 3 times"
-tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Masoomeen; has "quotes" "Masoomeen"; tap Saved; has "No saved quotes" "Saved"
-tap Settings; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
+tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Masoomeen; has "quotes" "Masoomeen"; tap Saved; hasnot "No saved quotes" "the quote saved in the old version is still there"
+tap Masoomeen; part "امام علی علیہ السلام"; has "Tap one to read and share" "small pictures"; shot small; part "ہر شخص کی قیمت"; has "1 of" "the full picture"; shot full
+tap Download; sleep 6
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 29 ]; then adb shell ls -l /sdcard/Pictures/Saqi-e-Kausar | grep -q jpg && echo "ok    saved in the gallery" || { echo "WRONG not in the gallery"; BAD=1; }
+else adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    share window on an old Android" || { echo "WRONG no share window"; BAD=1; }; adb shell input keyevent 4; sleep 2; fi
+tap WhatsApp; sleep 6; adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    the picture goes to other apps" || { echo "WRONG no share window for WhatsApp"; adb shell dumpsys window | grep mCurrentFocus; BAD=1; }
+adb shell input keyevent 4; sleep 2; has "1 of" "back to the picture"; adb shell input keyevent 4; sleep 1; has "Tap one to read" "Back closes the picture"; tap Back
+tap Settings; part "Your full name"; adb shell input text "Wajahat%sAli"; sleep 2; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
 stop
 echo "== a phone without any older version, with an announcement on a test server"
 adb uninstall $P > /dev/null; adb install -r test.apk > /dev/null; perm; start 12; shot dua; has "Phone test dua" "announcement on the Today screen"
@@ -36,8 +44,20 @@ adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezon
 adb shell date 010307592027.30 > /dev/null; adb shell date; start 3; adb shell input keyevent 3
 sleep 50; adb shell dumpsys notification --noredact > n.txt; grep -q "شہادتِ امام موسیٰ کاظم" n.txt && echo "ok    event reminder at 8 AM" || { echo "WRONG no event reminder"; BAD=1; grep -c saqiekausar n.txt; adb shell dumpsys alarm | grep -A4 saqiekausar | head -20; }
 adb shell cmd statusbar expand-notifications; sleep 2; shot notifications; adb shell cmd statusbar collapse; stop; start 8; shot event-day; has "25 Rajab" "the date changes with the day"; has "Today · Shahadat" "the event of today"
+echo "== the Friday button, from Thursday 3 PM"
+stop; adb shell date 010714582027.00 > /dev/null; start 8; hasnot '"Friday"' "no Friday button on Thursday 2:58 PM"; stop
+adb shell date 010715012027.00 > /dev/null; start 8; has '"Friday"' "Friday button on Thursday 3:01 PM"; tap Friday; shot friday; adb shell input swipe 700 2400 700 900 300; sleep 2; shot friday2; has "Why Friday matters" "the Friday page"
 echo "== problems in the log"
 adb logcat -d | grep -E "FATAL EXCEPTION|chromium.*(Uncaught|ERROR:CONSOLE)|ClassCast" | tail -20 | tee l.txt
 grep -E "saqiekausar|dailyquotes|appassets" l.txt | grep -v "ClassCast" > /dev/null && echo "(from the old version, or see above)"
+pip -q install pillow > /dev/null 2>&1 || pip -q install --break-system-packages pillow > /dev/null 2>&1
+python3 - <<'P'
+import glob, io, base64
+from PIL import Image
+f = [x for x in sorted(glob.glob('shots/*.png')) if any(k in x for k in ('today', 'small', 'full', 'name', 'event-day', 'friday'))]
+w = Image.new('RGB', (300 * len(f), 650))
+for i, x in enumerate(f): w.paste(Image.open(x).convert('RGB').resize((296, 640)), (300 * i, 0))
+b = io.BytesIO(); w.save(b, 'JPEG', quality=62); print('PICTURE ' + base64.b64encode(b.getvalue()).decode())
+P
 [ $BAD = 0 ] && echo "ALL GOOD" || echo "NOT GOOD"
 exit $BAD

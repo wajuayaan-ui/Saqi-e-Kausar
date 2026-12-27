@@ -80,7 +80,8 @@ nav button.on{background:var(--fill);color:var(--on)}
 .orn svg{width:16px;height:16px;fill:var(--gold)}
 .src{padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding-top:4px}
-.acts button{min-height:54px;border-radius:16px;background:var(--soft);color:var(--brand);font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.scene .acts{margin:0 -8px}
+.acts button{min-width:0;min-height:54px;border-radius:16px;background:var(--soft);color:var(--brand);font-weight:600;font-size:12px;font-size:clamp(9px,2.75vw,12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .acts .on{background:var(--fill);color:var(--on)}
 .acts .on .ic{fill:currentColor}
 .scene{position:relative;color:#fff;background-size:cover;background-position:center bottom;border-color:rgba(255,255,255,.32);text-shadow:0 1px 6px rgba(0,0,0,.6);overflow:hidden}
@@ -109,6 +110,38 @@ nav button.on{background:var(--fill);color:var(--on)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:20px}
 .seg button{min-height:46px;border-radius:15px;font-weight:600;font-size:14px;color:var(--dim)}
 .seg .on{background:var(--fill);color:var(--on)}
+.seg .fri{color:#fff;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.5)),url(themes/friday-t.webp) center/cover;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.seg .fri.on{color:#FBE3AE;box-shadow:inset 0 0 0 2px var(--gold)}
+.seg.three button{font-size:12.5px;font-size:clamp(9.5px,3.05vw,13.5px)}
+/* Small portrait pictures, two in a row. One tap opens the full picture. */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;overflow:hidden;min-width:0;height:72vw;max-height:330px;border-radius:20px;border:1px solid rgba(255,255,255,.34);box-shadow:var(--shade);background-size:cover;background-position:center bottom;color:#fff;padding:9px 12px;display:flex;flex-direction:column;text-shadow:0 1px 5px rgba(0,0,0,.75)}
+.tile:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.42) 58%,rgba(0,0,0,.05) 88%)}
+.tile>*{position:relative}
+.tile .who{font-size:11.5px;line-height:2.1;margin:0 0 3px;color:#F9DD9C}
+.tile .q{font-size:14px;line-height:2.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;-webkit-user-select:none;user-select:none}
+.s0 .tile .q{font-size:13px}.s2 .tile .q{font-size:16.5px;-webkit-line-clamp:4}
+@media (min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.tile{height:300px}}
+.evhead{min-height:250px;gap:3px}.evhead .ur{font-size:23px}.evhead .greet{font-size:14.5px;line-height:2.15;margin:0;color:#fff}.evhead small{margin-top:5px;line-height:1.5;color:#F3D9A2;font-weight:600}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:11px 16px}.todo .ic{width:20px;height:20px;margin-top:1px;color:var(--brand)}.todo b{display:block;font-weight:600;font-size:14px;line-height:1.45}.todo small{display:block;font-size:12px;color:var(--dim)}
+/* The full picture, above everything. */
+#full{position:fixed;z-index:4;top:0;right:0;bottom:0;left:0;padding:calc(var(--top) + 6px) 12px calc(var(--bot) + 12px);background:#06110f;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fade .16s ease-out}
+@keyframes fade{from{opacity:0}}
+#full .hd{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.8)}
+#full .hd button{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center}
+#full .hd .two{display:flex;gap:8px}#full .hd button:disabled{opacity:.3}
+#full .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#full canvas{border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.6);background:#0b1d1b center/cover}
+#full .chk{font-size:11.5px;line-height:1.4;color:#F3D9A2;text-align:center}
+#full .acts{width:100%;max-width:560px;margin:0;padding:0}
+#full .acts button{background:rgba(255,255,255,.13);color:#fff}#full .acts .wa{background:#128C4B}#full .acts .on{background:linear-gradient(135deg,#F3D48E,#CE9535);color:#2A1C02}
+.sign{position:relative;overflow:hidden;margin:2px 0 12px;height:120px;border-radius:16px;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.6)),url(themes/karbala3-t.webp) center/cover;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.sign .ur{color:#F6D58E;font-family:NastaliqLight,Nastaliq;font-size:19px;line-height:2;text-align:center;font-weight:400}
+.sign p:last-child{max-width:94%;font-size:11px;font-weight:500;letter-spacing:.32em;margin-right:-.32em;color:rgba(255,255,255,.78);overflow-wrap:anywhere}
+.sign p.ur:last-child{letter-spacing:0;margin:0;font-size:15px;color:rgba(255,255,255,.85)}
+.opt input{display:block;width:100%;height:50px;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:0 14px;outline:0}.opt input:focus{border-color:var(--gold)}.opt input::placeholder{color:var(--dim)}
+.bio{gap:12px;padding:20px}.bio .hd{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;color:var(--brand)}.bio .hd .ic{width:42px;height:42px;padding:9px;border-radius:14px;background:var(--fill);color:var(--on)}.bio p{font-size:14.5px;line-height:1.7}
+.bio .more{background:var(--soft);min-height:46px}
 .next{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);padding:2px}
 .next .ic{width:17px;height:17px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -144,8 +177,6 @@ nav button.on{background:var(--fill);color:var(--on)}
 .empty{padding:56px 24px;text-align:center;color:var(--dim)}
 .about{align-items:center;text-align:center;gap:4px;padding:20px}
 .about .em{width:112px;height:112px;border-radius:30px;margin-bottom:6px}
-.lang{display:flex;align-items:center;gap:10px;margin:0 0 8px}.lang .cap{flex:1}.lang .seg{flex:none;width:172px}.lang .seg button:last-child{font-family:NastaliqLight,Nastaliq;line-height:1.7}
-.about.inur{direction:rtl}.about.inur p.lead{font-family:NastaliqLight,Nastaliq;font-size:16px;line-height:2.25;text-align:right;color:var(--ink)}
 .about .word{font-size:27px}
 .about p{font-size:13px;color:var(--dim)}
 #pop{position:fixed;z-index:2;left:14px;right:14px;top:calc(var(--top) + 74px);max-width:612px;margin:0 auto;padding:14px 16px;border-radius:22px;background:var(--solid);border:1px solid var(--gold);box-shadow:0 16px 40px rgba(0,0,0,.36);display:flex;flex-direction:column;gap:10px;animation:drop .28s ease-out}
@@ -190,7 +221,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 .star{flex:none;width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--on)}
 .star svg{position:absolute;top:0;left:0;width:52px;height:52px}.star span{position:relative}
 .seg.four button{font-size:13px}
-#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(var(--bot) + 92px);max-width:608px;margin:0 auto;padding:13px 18px;border-radius:18px;background:#17201F;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.3);font-size:14px;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s}
+#toast{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(var(--bot) + 92px);max-width:608px;margin:0 auto;padding:13px 18px;border-radius:18px;background:#17201F;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.3);font-size:14px;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s}
 #toast.show{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -201,16 +232,17 @@ nav button.on{background:var(--fill);color:var(--on)}
 <header><div class="wrap"><div id="mark"></div><div class="brand"><h1 id="title"></h1><p id="sub"></p></div><div class="word" id="word" lang="ur">ساقیِ کوثر</div><button class="cog" id="cog" aria-label="Settings"></button><button class="back" id="back" hidden>Back</button></div></header>
 <nav id="nav"></nav>
 <div id="pop" role="alert" hidden></div>
+<div id="full" role="dialog" aria-label="Full picture" hidden></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
 var S = null, Q = [], byId = {}, have = -1, tab = 'today', slot = 0, person = 0, opened = null, query = '', timer = 0, first = true, later = '';
 var extra = null, deep = 0;
 /* The feedback form. What was typed stays until it is sent. */
-var form = false, sending = false, draft = {text: '', name: ''}, inUrdu = false;
+var form = false, sending = false, draft = {text: '', name: ''};
 var SLOTS = ['morning', 'night', 'friday', 'events'];
 /* Events: the one that is open, the filter, and the screen to return to from Settings. */
-var EVENTS = [], event = null, kind = 0, was = 'today', custom = false;
+var EVENTS = [], FRIDAY = null, event = null, kind = 0, was = 'today', custom = false, jump = false;
 var MONTHS = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Thani', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'];
 var KINDS = {w: 'Wiladat', s: 'Shahadat', e: 'Eid', d: 'Special day'};
 var DESIGNS = ['Kausar', 'Najaf', 'Karbala', 'Madina', 'Mashhad', 'Sahar'];
@@ -242,6 +274,10 @@ var ICONS = {
   star: 'M12 3.500l2.300 4 4.300-1.600-.700 4.600 3.600 2.500-3.600 2.500.700 4.600-4.300-1.600-2.300 4-2.300-4-4.300 1.600.700-4.600L2.500 13l3.600-2.500-.700-4.600 4.300 1.600z',
   hands: 'M8.500 20.500V17L4.500 12.500V7a1.300 1.300 0 0 1 2.600 0v4l3 3v6.500M15.500 20.500V17l4-4.500V7a1.300 1.300 0 0 0-2.600 0v4l-3 3v6.500',
   close: 'M6 6l12 12M18 6L6 18',
+  down: 'M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M5 19.500h14',
+  prev: 'M14.500 5.500L8 12l6.500 6.500',
+  next: 'M9.500 5.500L16 12l-6.500 6.500',
+  check: 'M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zM8.500 12.300l2.400 2.400 4.600-5',
   brush: 'M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-.9 1.600-2-.5-1.500.4-2.500 1.900-2.500h2a3 3 0 0 0 3-3c0-5.300-4-9.500-8.500-9.500zM7.500 12h.01M10 8h.01M14.500 8h.01',
   find: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
   sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v1.500M12 19.500V21M3 12h1.500M19.5 12H21M5.6 5.600l1.1 1.100M17.3 17.300l1.1 1.100M5.6 18.400l1.1-1.100M17.3 6.700l1.1-1.1',
@@ -295,9 +331,11 @@ function load() {
   byId.friday = S.fridayCard;
   if (!EVENTS.length) { EVENTS = JSON.parse(App.events()); }
   EVENTS.forEach(function (e) { byId[e.id] = e; });
+  if (!FRIDAY) FRIDAY = JSON.parse(App.friday());
   S.saved = S.saved.filter(function (id) { return byId[id]; });
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
-  if (S.open) { opened = S.open; slot = S.open.slot; tab = 'today'; person = 0; extra = null; form = false; query = ''; event = null; custom = false; }
+  if (S.open || S.openEvent) closeFull();
+  if (S.open) { opened = S.open; slot = S.open.slot; jump = true; tab = 'today'; person = 0; extra = null; form = false; query = ''; event = null; custom = false; }
   if (S.openEvent && byId[S.openEvent]) { was = 'today'; tab = 'events'; person = 0; extra = null; form = false; custom = false; event = byId[S.openEvent]; }
 }
 function refresh() {
@@ -383,22 +421,77 @@ function proof(q) {
   return t && el('p', 'chk', t);
 }
 function nameOf(q) { return q.name || S.names[q.m - 1]; }
+/* Not from the list of quotes: the salawat, the Friday page and the events. They always show their Arabic and cannot be bookmarked. */
+function isFixed(q) { return q.id === 'friday' || !!q.w || q.group !== undefined; }
+function actions(q, keep) {
+  var wa = act('wa', 'WhatsApp', function () { picture(q, 'whatsapp'); });
+  wa.classList.add('wa');
+  return el('div', 'acts', [
+    !isFixed(q) && act('mark', isSaved(q.id) ? 'Saved' : 'Save', keep || function (e) { toggle(q.id, e); }, isSaved(q.id)),
+    act('copy', 'Copy', function () { App.copy(q.id); toast('Copied'); }), wa,
+    act('share', 'Share', function () { picture(q, 'share'); }),
+    act('down', 'Download', function () { picture(q, 'gallery'); })]);
+}
 function card(q, hero) {
-  var ar = null, fixed = q.id === 'friday' || !!q.w;
-  if ((S.arabic || fixed) && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
+  var ar = null;
+  if ((S.arabic || isFixed(q)) && q.ar) { ar = el('p', 'ar', q.ar); ar.lang = 'ar'; }
   var c = el('article', 'glass card scene' + (hero === true ? ' hero' : ''), [
-    el('div', 'top', [el('span', 'place', S.themes.pics[photo(q)].place), !q.w && ur('h2', 'who', nameOf(q))]),
-    q.w && ur('h2', 'who big', nameOf(q)), q.w && el('p', 'date', q.en + (q.when ? ' · ' + q.when : '')), q.w && ur('p', 'greet', q.w),
+    el('div', 'top', [el('span', 'place', S.themes.pics[photo(q)].place), ur('h2', 'who', nameOf(q))]),
     ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
-    ur('p', 'q', q.ur), el('p', 'src', q.src), proof(q), el('div', 'gap', ''),
-    el('div', 'acts', [
-      !fixed && act('mark', isSaved(q.id) ? 'Saved' : 'Save', function (e) { toggle(q.id, e); }, isSaved(q.id)),
-      act('copy', 'Copy', function () { App.copy(q.id); toast('Copied'); }),
-      act('wa', 'WhatsApp', function () { picture(q, true); }),
-      act('image', 'Picture', function () { picture(q, false); })])]);
+    ur('p', 'q', q.ur), el('p', 'src', q.src), proof(q), el('div', 'gap', ''), actions(q)]);
   c.style.backgroundImage = 'url(themes/' + photo(q) + '-s.webp)';
-  c.querySelectorAll('.acts button')[fixed ? 1 : 2].classList.add('wa');
   return c;
+}
+/* A small portrait picture. The full one opens with a tap. */
+function tile(list, i) {
+  var q = list[i], t = el('button', 'tile', [ur('p', 'who', q.w ? q.name : nameOf(q)), ur('p', 'q', q.w || q.ur)], function () { openFull(list, i); });
+  t.style.backgroundImage = 'url(themes/' + photo(q) + '-s.webp)';
+  return t;
+}
+function tiles(list) { return el('div', 'tiles', list.map(function (q, i) { return tile(list, i); })); }
+
+/* ---- the full picture ---- */
+var full = null;
+function openFull(list, i) {
+  full = {list: list, i: i};
+  var box = $('full'), start = null;
+  box.textContent = ''; box.hidden = false;
+  var stage = el('div', 'stage', '');
+  stage.addEventListener('touchstart', function (e) { start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!start) return;
+    var x = e.changedTouches[0].clientX - start[0], y = e.changedTouches[0].clientY - start[1];
+    if (Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y)) step(x < 0 ? 1 : -1);
+    start = null;
+  }, {passive: true});
+  box.append(el('div', 'hd', ''), stage, el('p', 'chk', ''), el('div', 'acts', ''));
+  step(0);
+}
+function closeFull() { if (!full) return false; full = null; $('full').hidden = true; $('full').textContent = ''; return true; }
+function arrow(name, label, by, off) { var b = el('button', '', icon(name), function () { step(by); }); b.setAttribute('aria-label', label); b.disabled = off; return b; }
+function step(by) {
+  var f = full, n = f.i + by;
+  if (n < 0 || n >= f.list.length) return;
+  f.i = n;
+  var q = f.list[n], box = $('full'), k = box.childNodes, c = el('canvas', ''), x = el('button', '', icon('close'), closeFull);
+  x.setAttribute('aria-label', 'Close');
+  box.replaceChild(el('div', 'hd', [x, el('span', '', f.list.length > 1 ? n + 1 + ' of ' + f.list.length : ''), el('div', 'two', [arrow('prev', 'Previous', -1, !n), arrow('next', 'Next', 1, n + 1 === f.list.length)])]), k[0]);
+  box.replaceChild(proof(q) || el('p', 'chk', ''), k[2]);
+  box.replaceChild(actions(q, function (e) {
+    var b = e.currentTarget, on = !isSaved(q.id);
+    App.save(q.id);
+    if (on) S.saved.push(q.id); else S.saved.splice(S.saved.indexOf(q.id), 1);
+    b.className = on ? 'on' : ''; b.lastChild.textContent = on ? 'Saved' : 'Save'; b.setAttribute('aria-pressed', String(on));
+    if (tab === 'saved') draw(true);
+  }), k[3]);
+  /* The place of the picture is kept while it is being drawn, so nothing jumps. */
+  k[1].textContent = '';
+  var h = k[1].clientHeight, w = Math.min(k[1].clientWidth, h * 9 / 16);
+  c.width = 1080; c.height = 1920; c.style.width = w + 'px'; c.style.height = w * 16 / 9 + 'px';
+  c.style.backgroundImage = 'url(themes/' + photo(q) + '-s.webp)';
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', nameOf(q) + '. ' + q.ur);
+  k[1].appendChild(c);
+  scene(q, function (im) { if (full === f && f.i === n) c.getContext('2d').drawImage(paint(q, im), 0, 0); }, function () { toast('Could not open the picture. Please try again.'); });
 }
 function split(c, words, width) {
   var lines = [], line = '';
@@ -425,31 +518,45 @@ function wrapText(c, text, width) {
   }
   return best;
 }
-/* Draws a quote as a full-screen 1080 x 1920 picture, the size of a WhatsApp status: the photo, and small text in its empty sky. */
-function paint(q, scene) {
-  var W = 1080, H = 1920, v = document.createElement('canvas'), c = v.getContext('2d'), B = S.themes.pics[photo(q)], i, k;
+/* Long texts need more room than the empty sky: they get most of the picture, on a darker photo. */
+var TALL = {x: 540, w: 930, y: 120, h: 1330};
+/* Draws a quote as a full-screen 1080 x 1920 picture, the size of a WhatsApp status: the photo, and small text in its empty sky.
+   signed: with the user's own name at the bottom, for WhatsApp only. */
+function paint(q, scene, signed) {
+  var W = 1080, H = 1920, v = document.createElement('canvas'), c = v.getContext('2d'), P = S.themes.pics[photo(q)], B = P, i, k;
   v.width = W; v.height = H;
   c.drawImage(scene, 0, 0, W, H);
-  var ar = (S.arabic || q.w || q.id === 'friday') && q.ar ? q.ar : '', a, u, aw, uw, total, NAME = 84, SRC = 96, n, g2, nw, gw;
-  for (k = 1; k > .4; k -= .02) {
-    aw = 45 * k; uw = 55 * k;
-    /* An event starts with its title and a few words in Urdu. */
-    if (q.w) {
-      nw = 66 * Math.max(k, .72); gw = 40 * Math.max(k, .72); aw = 46 * k; uw = 46 * k;
-      c.font = nw + 'px NastaliqLight, Nastaliq'; n = wrapText(c, q.name, B.w);
-      c.font = gw + 'px NastaliqLight, Nastaliq'; g2 = wrapText(c, q.w, B.w);
-      NAME = n.length * nw * 1.95 + g2.length * gw * 2 + 14;
+  var ar = (S.arabic || isFixed(q)) && q.ar ? q.ar : '', a, u, aw, uw, total, NAME = q.occ ? 172 : 84, SRC = 96, n, g2, nw, gw, small = q.w ? .56 : .74;
+  function fit() {
+    for (k = 1; k > .4; k -= .02) {
+      aw = 45 * k; uw = 55 * k;
+      /* An event starts with its title and a few words in Urdu. */
+      if (q.w) {
+        nw = 66 * Math.max(k, .72); gw = 40 * Math.max(k, .72); aw = 46 * k; uw = 46 * k;
+        c.font = nw + 'px NastaliqLight, Nastaliq'; n = wrapText(c, q.name, B.w);
+        c.font = gw + 'px NastaliqLight, Nastaliq'; g2 = wrapText(c, q.w, B.w);
+        NAME = n.length * nw * 1.95 + g2.length * gw * 2 + 14;
+      }
+      c.font = aw + 'px Amiri, NastaliqLight'; a = ar ? wrapText(c, ar, B.w) : [];
+      c.font = uw + 'px NastaliqLight, Nastaliq'; u = wrapText(c, q.ur, B.w);
+      total = NAME + a.length * aw * 1.75 + (ar ? 12 : 0) + u.length * uw * 2.15 + SRC;
+      if (total <= B.h) break;
     }
-    c.font = aw + 'px Amiri, NastaliqLight'; a = ar ? wrapText(c, ar, B.w) : [];
-    c.font = uw + 'px NastaliqLight, Nastaliq'; u = wrapText(c, q.ur, B.w);
-    total = NAME + a.length * aw * 1.75 + (ar ? 12 : 0) + u.length * uw * 2.15 + SRC;
-    if (total <= B.h) break;
   }
-  var t = B.y + Math.max(0, B.h - total) * .3;
-  /* The sky is a little darker behind the text, so it is easy to read. */
-  var end = Math.min(H, t + total + 420), g = c.createLinearGradient(0, 0, 0, end);
-  [[0, .34], [.45, .3], [.7, .17], [.88, .05], [1, 0]].forEach(function (p) { g.addColorStop(p[0], 'rgba(0,0,0,' + p[1] + ')'); });
-  c.fillStyle = g; c.fillRect(0, 0, W, end);
+  fit();
+  if (k < small) { B = TALL; fit(); }
+  var t = B.y + Math.max(0, B.h - total) * .3, g;
+  if (B === TALL) {
+    g = c.createLinearGradient(0, 0, 0, H);
+    [[0, .62], [Math.min(.85, (t + total) / H), .56], [1, .12]].forEach(function (p) { g.addColorStop(p[0], 'rgba(0,0,0,' + p[1] + ')'); });
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  } else {
+    /* The sky is a little darker behind the text, so it is easy to read. */
+    var end = Math.min(H, t + total + 420);
+    g = c.createLinearGradient(0, 0, 0, end);
+    [[0, .34], [.45, .3], [.7, .17], [.88, .05], [1, 0]].forEach(function (p) { g.addColorStop(p[0], 'rgba(0,0,0,' + p[1] + ')'); });
+    c.fillStyle = g; c.fillRect(0, 0, W, end);
+  }
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.direction = 'rtl';
   c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.shadowOffsetY = 2;
   if (q.w) {
@@ -458,7 +565,14 @@ function paint(q, scene) {
     for (i = 0; i < n.length; i++) { y += nw * 1.95; c.fillText(n[i], B.x, y - nw * .72); }
     c.font = gw + 'px NastaliqLight, Nastaliq'; c.fillStyle = '#fff';
     for (i = 0; i < g2.length; i++) { y += gw * 2; c.fillText(g2[i], B.x, y - gw * .72); }
-  } else { c.font = '33px NastaliqLight, Nastaliq'; c.fillStyle = '#F3D9A2'; c.fillText(nameOf(q), B.x, t + 46); }
+  } else {
+    /* A saying for an event: the event first, then who said it. */
+    if (q.occ) {
+      for (nw = 46; nw > 26; nw -= 2) { c.font = nw + 'px NastaliqLight, Nastaliq'; if (c.measureText(q.occ).width <= B.w) break; }
+      c.fillStyle = '#F6D58E'; c.fillText(q.occ, B.x, t + 56);
+    }
+    c.font = '33px NastaliqLight, Nastaliq'; c.fillStyle = '#F3D9A2'; c.fillText(nameOf(q), B.x, t + NAME - 38);
+  }
   t += NAME;
   c.font = aw + 'px Amiri, NastaliqLight'; c.fillStyle = '#F8E3B4';
   for (i = 0; i < a.length; i++) { t += aw * 1.75; c.fillText(a[i], B.x, t - aw * .55); }
@@ -468,23 +582,68 @@ function paint(q, scene) {
   c.direction = 'ltr';
   c.font = '400 23px Inter'; c.fillStyle = 'rgba(255,255,255,.86)'; c.fillText(q.src, B.x, t + 40, B.w);
   c.font = '500 16px Inter'; c.fillStyle = 'rgba(255,255,255,.66)';
-  var name = 'SAQI-E-KAUSAR'.split(''), gap = 7, wide = name.reduce(function (n, l) { return n + c.measureText(l).width + gap; }, -gap), x = B.x - wide / 2;
-  c.textAlign = 'left';
-  name.forEach(function (l) { c.fillText(l, x, t + 84); x += c.measureText(l).width + gap; });
-  if (B.by) { c.font = '400 15px Inter'; c.fillStyle = 'rgba(255,255,255,.6)'; c.textAlign = 'center'; c.fillText(B.by, W / 2, H - 26); }
+  spaced(c, 'SAQI-E-KAUSAR', B.x, t + 84, 7);
+  if (signed && S.fullName) sign(c, W, H);
+  if (P.by) { c.font = '400 15px Inter'; c.fillStyle = 'rgba(255,255,255,.6)'; c.textAlign = 'center'; c.fillText(P.by, W / 2, H - 26); }
   return v;
 }
-function picture(q, whatsapp) {
-  toast(whatsapp ? 'Opening WhatsApp…' : 'Making the picture…');
-  var fail = function () { toast('Could not make the picture. Please try again.'); };
-  var scene = new Image();
-  scene.onerror = fail;
-  scene.onload = function () {
-    Promise.all([document.fonts.load('42px Amiri', 'ا'), document.fonts.load('54px NastaliqLight', 'ا'), document.fonts.load('500 15px Inter', 'S')]).then(function () {
-      if (App.image(paint(q, scene).toDataURL('image/jpeg', .94).split(',')[1], whatsapp) === false) fail();
-    }).catch(fail);
+function spaced(c, text, x, y, gap) {
+  var a = Array.from(text), w = a.reduce(function (n, l) { return n + c.measureText(l).width + gap; }, -gap);
+  x -= w / 2; c.textAlign = 'left';
+  a.forEach(function (l) { c.fillText(l, x, y); x += c.measureText(l).width + gap; });
+  c.textAlign = 'center';
+  return w;
+}
+/* Letters that join (Urdu, Arabic) must not be spaced out. */
+function joined(t) { return /[\u0590-\u08FF\u0900-\u0DFF\uFB50-\uFEFF]/.test(t); }
+/* At the bottom, in the middle: a request for dua and the name of the one who shares. */
+function sign(c, W, H) {
+  var g = c.createLinearGradient(0, H - 380, 0, H), y = H - 138, name = S.fullName, size, wide;
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.55, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,.68)');
+  c.shadowColor = 'transparent'; c.fillStyle = g; c.fillRect(0, H - 380, W, 380);
+  c.shadowColor = 'rgba(0,0,0,.6)';
+  c.textAlign = 'center'; c.direction = 'rtl'; c.font = '44px NastaliqLight, Nastaliq'; c.fillStyle = '#F6D58E'; c.fillText('التماسِ دعا', W / 2, y);
+  [-1, 1].forEach(function (d) {
+    var l = c.createLinearGradient(W / 2 + d * 130, 0, W / 2 + d * 300, 0);
+    l.addColorStop(0, 'rgba(246,213,142,.75)'); l.addColorStop(1, 'rgba(246,213,142,0)');
+    c.fillStyle = l; c.fillRect(d < 0 ? W / 2 - 300 : W / 2 + 130, y - 13, 170, 2);
+  });
+  c.fillStyle = 'rgba(255,255,255,.76)';
+  if (joined(name)) {
+    for (size = 34; size > 16; size -= 2) { c.font = size + 'px NastaliqLight, Nastaliq'; if (c.measureText(name).width < 880) break; }
+    c.fillText(name, W / 2, y + 66);
+  } else {
+    c.direction = 'ltr'; name = name.toUpperCase();
+    for (size = 25; size > 12; size--) {
+      c.font = '500 ' + size + 'px Inter';
+      wide = Array.from(name).reduce(function (n, l) { return n + c.measureText(l).width + size * .42; }, 0);
+      if (wide < 900) break;
+    }
+    spaced(c, name, W / 2, y + 62, size * .42);
+  }
+}
+/* The photo of a quote and the fonts, ready to paint. */
+function scene(q, ready, fail) {
+  var im = new Image();
+  im.onerror = fail;
+  im.onload = function () {
+    Promise.all([document.fonts.load('42px Amiri', 'ا'), document.fonts.load('54px NastaliqLight', 'ا'), document.fonts.load('500 15px Inter', 'S')]).then(function () { ready(im); }).catch(fail);
   };
-  scene.src = 'themes/' + photo(q) + '.webp';
+  im.src = 'themes/' + photo(q) + '.webp';
+}
+/* to: 'whatsapp' (with the user's name), 'share' (any app) or 'gallery'. */
+function picture(q, to) {
+  toast(to === 'whatsapp' ? 'Opening WhatsApp…' : 'Making the picture…');
+  var fail = function () { toast('Could not make the picture. Please try again.'); };
+  scene(q, function (im) {
+    var data = paint(q, im, to === 'whatsapp').toDataURL('image/jpeg', .94).split(',')[1], r;
+    if (to === 'gallery') {
+      r = App.gallery(data);
+      if (r === 1) { toast('Saved in your gallery'); return; }
+      if (r === 0) { fail(); return; }
+    }
+    if (App.image(data, to === 'whatsapp') === false) fail();
+  }, fail);
 }
 
 /* ---- search ---- */
@@ -500,19 +659,19 @@ function find(text) {
 }
 
 /* ---- screens ---- */
-/* Long lists: a few cards at once, the next ones when the reader gets near the end. */
+/* Long lists: a few pictures at once, the next ones when the reader gets near the end. */
 function cards(list) {
-  var box = el('div', ''), tail = el('div', 'tail'), n = 0, eye;
+  var box = el('div', 'tiles'), wrap, tail = el('div', 'tail'), n = 0, eye;
   function add() {
-    list.slice(n, n + 12).forEach(function (q) { box.insertBefore(card(q), tail); });
-    n += 12;
+    list.slice(n, n + 24).forEach(function (q, i) { box.appendChild(tile(list, n + i)); });
+    n += 24;
     if (n >= list.length) { eye.disconnect(); tail.remove(); }
   }
-  box.appendChild(tail);
+  wrap = el('div', '', [box, tail]);
   eye = new IntersectionObserver(function (e) { if (e[0].isIntersecting) add(); }, {root: $('main'), rootMargin: '1500px'});
   do add(); while (n < deep && n < list.length);
   if (n < list.length) eye.observe(tail);
-  return box;
+  return wrap;
 }
 function row(ic, title, info, action, click) {
   return el('button', 'row', [icon(ic), el('span', 't', [el('b', '', title), info && el('small', '', info)]), action && el('em', '', action)], click);
@@ -592,17 +751,9 @@ function another(last) {
   var a = Q.filter(function (q) { return q.m !== last.m; });
   return a[Math.floor(Math.random() * a.length)];
 }
-var CHECKED = [[
-  'The Arabic was matched by computer with the text of the book named under it: al-Kafi, Nahj al-Balagha, Tuhaf al-Uqul, Nuzhat al-Nazir, al-Ihtijaj, Bihar al-Anwar and others.',
-  '“Graded” is what Allama al-Majlisi wrote about the chain of a hadith in al-Kafi. Many short sayings have no grade, because their books give no chain.',
-  '“Similar in” names a Sunni book with a hadith of the same wording or meaning.',
-  'Volumes written 75/78 are the two numberings of Bihar al-Anwar. The Urdu is our own translation. For religious rulings, please ask a scholar.'
-], [
-  'ہر قول کی عربی عبارت کمپیوٹر کے ذریعے اُس کتاب کے متن سے ملائی گئی ہے جس کا نام اس کے نیچے لکھا ہے: الکافی، نہج البلاغہ، تحف العقول، نزہۃ الناظر، الاحتجاج، بحار الانوار اور دیگر کتابیں۔',
-  '\u2068Graded\u2069 سے مراد وہ درجہ ہے جو علامہ مجلسی نے الکافی کی کسی حدیث کی سند کے بارے میں لکھا ہے۔ بہت سے مختصر اقوال کا درجہ نہیں لکھا، کیونکہ ان کی کتابوں میں سند موجود نہیں۔',
-  '\u2068Similar\u2002in\u2069 کے بعد اہلِ سنت کی اُس کتاب کا نام ہے جس میں انہی الفاظ یا اسی مفہوم کی حدیث موجود ہے۔',
-  'جلد \u206875/78\u2069 سے مراد بحار الانوار کی جلدوں کے دو مختلف نمبر ہیں۔ اردو ترجمہ ہمارا اپنا ہے۔ شرعی مسائل کے لیے کسی عالمِ دین سے رجوع کریں۔'
-]];
+var BIO = [
+  'Assalamu Alaikum! I’m Wajahat Ali, a Data Scientist from Skardu (the land of the Ahlulbayt (a.s.)). I built this app with a simple hope: to keep the timeless guidance of the 14 Masoomeen (a.s.) close to our hearts every day. Through daily aqwal notifications and timely reminders for important Shia Islamic events, my goal is to make staying connected to the Ahlulbayt (a.s.) effortless in our busy lives.',
+  'Please keep me and my family in your prayers (Iltemas-e-Dua), and remember to recite Surah-e-Fatiha for my beloved late father. May Allah grant him the highest rank in Jannah in the proximity of the Ahlulbayt (a.s.).'];
 function thumb(pic) { var i = el('i', ''); i.style.backgroundImage = 'url(themes/' + pic + '-t.webp)'; return i; }
 function eventRow(x) {
   var e = x.e, n = x.day - today();
@@ -661,12 +812,24 @@ function tasbihCard() {
 function pairOf(key, ic, title, info) {
   return el('div', 'pair', [row(ic, title, info, '', function () { S[key] = !S[key]; App.set(key, S[key]); refresh(); }), sw(key, title)]);
 }
+function isFriday() { var d = new Date(), h = d.getHours(); return d.getDay() === 4 && h >= 15 || d.getDay() === 5 && h < 18; }
+function fridayPage(salawat) {
+  var out = [card(salawat, true)];
+  ['Why Friday matters', 'The Masoomeen (a.s.) about Friday', 'Short duas for Friday'].forEach(function (name, g) {
+    out.push(el('p', 'cap', name), tiles(FRIDAY.quotes.filter(function (q) { return q.group === g; })));
+  });
+  out.push(el('p', 'cap', 'Good deeds for Friday'), el('div', 'glass group', FRIDAY.todo.map(function (t) { return el('div', 'todo', [icon('check'), el('div', '', [el('b', '', t[0]), el('small', '', t[1])])]); })));
+  return out;
+}
 var VIEWS = {
   events: function () {
     if (event) {
       var x = coming().filter(function (c) { return c.e === event; })[0];
-      event.when = x ? hijri(x.day, true) + ', ' + gregorian(x.day, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
-      return [card(event, true)];
+      var date = x ? hijri(x.day, true) + ', ' + gregorian(x.day, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+      var list = [event].concat(event.more.filter(function (a) { return byId[a[0]]; }).map(function (a) { return Object.assign({}, byId[a[0]], {pic: a[1], occ: event.name}); }));
+      var head = el('button', 'glass day evhead', [el('b', '', KINDS[event.k] + (x && x.day === today() ? ' · Today' : '')), ur('span', '', event.name), el('small', '', event.en + (date ? ' · ' + date : '')), ur('p', 'greet', event.w)], function () { openFull(list, 0); });
+      head.style.backgroundImage = 'url(themes/' + event.pic + '-s.webp)';
+      return [head, el('p', 'cap', list.length + ' pictures for this day. Tap one to read and share.'), tiles(list)];
     }
     var all = coming().filter(function (c) { return !kind || c.e.k === ' wse'.charAt(kind) || kind === 3 && c.e.k === 'd'; }), out = [], group = null, month = '';
     out.push(seg('glass seg four', ['All', 'Wiladat', 'Shahadat', 'Eid & days'], kind, function (i) { kind = i; draw(); }));
@@ -693,35 +856,40 @@ var VIEWS = {
     return [
       el('p', 'cap', 'Show on the Today screen'),
       el('div', 'glass group', [
-        pairOf('showDate', 'cal', 'Date and next event', 'Islamic date and what is coming'),
+        pairOf('showDate', 'cal', 'Date and next events', 'Islamic date and what is coming'),
         pairOf('showDhikr', 'hands', 'Dhikr of the day', 'With a counter to 100'),
         pairOf('showTasbih', 'star', 'Tasbih of Bibi Fatima (s.a.)', 'Counter: 34, 33 and 33'),
         pairOf('arabic', 'text', 'Arabic text', 'Above the Urdu of every quote')]),
       el('p', 'next', 'Today\'s event and announcements always show.')];
   },
   today: function () {
-    var friday = new Date().getDay() === 5 || !!opened && opened.slot === 2;
+    /* The Friday page is there from Thursday 3 PM until Friday 6 PM, and after a tap on its reminder. */
+    var friday = isFriday() || !!opened && opened.slot === 2;
     if (slot === 2 && !friday) slot = 0;
     var q = slot === 2 ? S.fridayCard : opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
     var soon = coming(), now = today();
+    var tabs = seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; extra = null; draw(); });
+  if (friday) { tabs.classList.add('three'); tabs.lastChild.classList.add('fri'); }
     return [
       updateBar(),
       !S.allowed ? warning('Notifications are off', 'You will not get the daily quotes.', 'allowed')
         : !S.exact && warning('Quotes may come late', 'Allow alarms so they come on time.', 'exact'),
       el('div', 'stack', S.announcements.map(announcement).concat(soon.filter(function (c) { return c.day === now; }).map(eventBanner))),
-      seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; extra = null; draw(); }),
-      card(extra || q, true),
-      el('button', 'glass more', [icon('book'), extra ? 'Another quote' : 'Read another quote'], function () { extra = another(extra || q); draw(); }),
-      extra && el('button', 'glass more', [icon(slot === 1 ? 'moon' : 'sun'), 'Back to today\'s quote'], function () { extra = null; draw(); }),
       S.showDate && el('div', 'glass group', [
         row('cal', hijri(), gregorian(now, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), 'Events', function () { was = 'today'; tab = 'events'; draw(); })
-      ].concat(soon.filter(function (c) { return c.day > now; }).slice(0, 1).map(eventRow))),
+      ].concat(soon.filter(function (c) { return c.day > now; }).slice(0, 2).map(eventRow))),
+      tabs
+    ].concat(slot === 2 ? fridayPage(q) : [
+      card(extra || q, true),
+      el('button', 'glass more', [icon('book'), extra ? 'Another quote' : 'Read another quote'], function () { extra = another(extra || q); draw(true); }),
+      extra && el('button', 'glass more', [icon(slot === 1 ? 'moon' : 'sun'), 'Back to today\'s quote'], function () { extra = null; draw(true); })
+    ], [
       S.showDhikr && dhikrCard(), S.showTasbih && tasbihCard(),
       el('button', 'glass more', [icon('gear'), 'Customize Today'], function () { custom = true; draw(); }),
-      el('p', 'next', [icon('clock'), nextText()])];
+      el('p', 'next', [icon('clock'), nextText()])]);
   },
   list: function () {
-    if (person) return [cards(Q.filter(function (q) { return q.m === person; }))];
+    if (person) { var own = Q.filter(function (q) { return q.m === person; }); return [el('p', 'cap', own.length + ' quotes. Tap one to read and share.'), cards(own)]; }
     var i = el('input', '');
     i.type = 'text'; i.value = query; i.placeholder = 'Search quotes, names or books'; i.setAttribute('aria-label', 'Search quotes'); i.setAttribute('enterkeyhint', 'search'); i.autocomplete = 'off';
     i.addEventListener('input', function () { query = i.value; results(); });
@@ -748,7 +916,18 @@ var VIEWS = {
     var time = function (i, ic, name) {
       return el('div', 'pair', [row(ic, name, S[SLOTS[i]] ? (i === 2 ? 'Every Friday, ' : i === 3 ? 'On the day, ' : '') + clock(S.times[i]) + ', tap to change' : 'Off', '', function () { App.time(i); }), sw(SLOTS[i], name)]);
     };
+    var name = el('input', ''), shown = el('div', 'sign', '');
+    var showName = function () {
+      var t = S.fullName || 'Your full name'; shown.textContent = '';
+      shown.append(ur('p', '', 'التماسِ دعا'), joined(t) ? ur('p', '', t) : el('p', '', t.toUpperCase()));
+    };
+    name.id = 'un'; name.type = 'text'; name.value = S.fullName; name.maxLength = 40; name.placeholder = 'Write your full name'; name.dir = 'auto'; name.autocomplete = 'name'; name.setAttribute('aria-label', 'Your full name'); name.setAttribute('enterkeyhint', 'done');
+    name.addEventListener('input', function () { S.fullName = name.value.replace(/\s+/g, ' ').trim(); App.name(S.fullName); showName(); });
+    name.addEventListener('keydown', function (e) { if (e.key === 'Enter') name.blur(); });
+    showName();
     return [
+      el('p', 'cap', 'Your name on pictures'),
+      el('div', 'glass group', [el('div', 'opt', [el('b', '', 'Full name'), el('small', '', 'It appears at the bottom of every picture you send to WhatsApp. Leave it empty for no name. It stays on this phone.'), shown, name])]),
       el('p', 'cap', 'Appearance'),
       el('div', 'glass group', [
         el('div', 'opt', [el('b', '', 'Design'), el('div', 'looks', DESIGNS.map(function (n, i) {
@@ -790,19 +969,17 @@ var VIEWS = {
         row('book', 'Quotes', Q.length + ' on this phone, all work offline'),
         row('share', 'Share the app', 'Send a hadith and the download link', 'Share', function () { App.go('friends'); }),
         row('chat', 'Send feedback', 'A mistake, a problem or an idea', 'Write', function () { form = true; draw(); }),
-        row('user', 'Developer', 'Wajahat Ali', 'Portfolio', function () { App.go('portfolio'); }),
         row('lock', 'Privacy policy', 'No ads, no account', 'Open', function () { App.go('privacy'); })]),
-      el('div', 'lang', [el('p', 'cap', 'How the quotes are checked'), seg('glass seg', ['English', 'اردو'], inUrdu ? 1 : 0, function (i) { inUrdu = i === 1; draw(true); })]),
-      el('div', 'glass card about' + (inUrdu ? ' inur' : ''), CHECKED[inUrdu ? 1 : 0].map(function (t) { return el('p', 'lead', t); })),
+      el('div', 'glass card bio', [el('div', 'hd', [icon('hands'), 'From the developer'])].concat(BIO.map(function (t) { return el('p', '', t); }), [el('button', 'more', [icon('user'), 'My portfolio'], function () { App.go('portfolio'); })])),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
         el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
-        el('p', '', 'Found a mistake in a quote or source? Please use Send feedback above.'),
-        el('p', '', 'Photos by photographers on Unsplash and Pexels. Shrine of Hazrat Masuma: Amir Pashaei, CC BY-SA 4.0. Shrine of Hazrat Zaynab: James Gordon, CC BY 2.0. Both from Wikimedia Commons, cropped and darkened.')])];
+        el('p', '', 'Found a mistake in a quote or source? Please use Send feedback above. For religious rulings, please ask a scholar.'),
+        el('p', '', 'Photos by photographers on Unsplash and Pexels. Shrine of Hazrat Masuma: Amir Pashaei, CC BY-SA 4.0. Shrine of Hazrat Zaynab: James Gordon, CC BY 2.0. Jannat al-Baqi by day: Saleh Al Hussain, CC BY 4.0. These three are from Wikimedia Commons, cropped and darkened.')])];
   }
 };
 function draw(keep) {
-  if (form && keep && $('fb')) return;
-  deep = keep ? document.querySelectorAll('#view article').length : 0;
+  if (form && keep && $('fb') || keep && $('un') && document.activeElement === $('un')) return;
+  deep = keep ? document.querySelectorAll('#view .tile').length : 0;
   var top = $('main').scrollTop, v = document.createDocumentFragment(), deeper = !!person || form || custom || !!event, home = tab === 'today' && !deeper;
   document.documentElement.className = 'd' + S.design + (S.dark ? ' dark' : '') + ' s' + S.size;
   $('art').style.display = S.pattern ? '' : 'none';
@@ -822,14 +999,17 @@ function draw(keep) {
   var gap = document.querySelector('.hero .gap');
   if (gap) {
     var space = $('nav').getBoundingClientRect().top - 12 - (gap.parentNode.getBoundingClientRect().bottom + $('main').scrollTop);
-    gap.style.height = Math.max(event ? 120 : 172, Math.min(320, 226 + space)) + 'px';
+    gap.style.height = Math.max(172, Math.min(300, 226 + space)) + 'px';
   }
   if (tab === 'list' && !person) results();
   popup();
   $('main').scrollTop = keep ? top : 0;
+  /* A tap on a notification: show that quote at once, below its buttons. */
+  if (jump) { jump = false; var at = document.querySelector('.hero'); if (at) $('main').scrollTop = Math.max(0, at.previousSibling.offsetTop - $('main').offsetTop - document.querySelector('header').offsetHeight - 12); }
 }
 /* Called by the phone's Back button. */
 function goBack() {
+  if (closeFull()) return true;
   if (form) { form = false; draw(); return true; }
   if (custom) { custom = false; draw(); return true; }
   if (event) { event = null; if (was !== 'events') tab = was; draw(); return true; }

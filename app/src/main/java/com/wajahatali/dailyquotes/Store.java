@@ -43,6 +43,7 @@ final class Store {
     private JSONObject data;
     private JSONObject themes;
     private JSONArray events;
+    private JSONObject fridayPage;
     private long[][] moons;
     private long moonsOf;
 
@@ -133,6 +134,11 @@ final class Store {
 
     synchronized JSONObject byId(String id) {
         if (FRIDAY.equals(id)) return friday();
+        if (id != null && id.startsWith("j")) {
+            JSONArray f = fridayPage().optJSONArray("quotes");
+            for (int i = 0; i < f.length(); i++) if (id.equals(f.optJSONObject(i).optString("id"))) return f.optJSONObject(i);
+            return null;
+        }
         if (id != null && id.startsWith("e")) {
             for (int i = 0; i < events().length(); i++) if (id.equals(events().optJSONObject(i).optString("id"))) return events().optJSONObject(i);
             return null;
@@ -257,6 +263,27 @@ final class Store {
             }
         }
         return events;
+    }
+
+    /** What the Friday page shows: sayings about Friday, short duas and good deeds. */
+    synchronized JSONObject fridayPage() {
+        if (fridayPage == null) {
+            InputStream in = null;
+            try {
+                in = app.getAssets().open("friday.json");
+                fridayPage = new JSONObject(read(in, Integer.MAX_VALUE));
+            } catch (Exception e) {
+                throw new IllegalStateException("the friday page is damaged", e);
+            } finally {
+                close(in);
+            }
+        }
+        return fridayPage;
+    }
+
+    /** The user's own name for WhatsApp pictures. It never leaves the phone. */
+    String fullName() {
+        return prefs.getString("fullName", "");
     }
 
     /** Days added to the Islamic date in Settings, -2 to +2. */

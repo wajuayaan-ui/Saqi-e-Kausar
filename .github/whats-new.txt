@@ -1,4 +1,8 @@
-Fixes the empty screen of version 1.9.0.
+Your name on WhatsApp pictures, a Friday page, and 1,048 new quotes.
 
-- The app opens normally again. Your settings and saved quotes are kept
-- Announcements now come as a notification
+- Settings: write your full name. It appears with "Iltemas-e-Dua" on every picture you send to WhatsApp
+- Friday page from Thursday 3 PM to Friday 6 PM: why Friday matters, sayings, short duas and good deeds
+- Every event now has seven pictures
+- Masoomeen: small pictures, two in a row. Tap one for the full picture, Copy, WhatsApp, Share and Download
+- Today: upcoming events come first
+- 1,048 new quotes of eight Masoomeen, and 24 new photos of the holy places

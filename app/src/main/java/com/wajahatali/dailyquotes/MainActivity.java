@@ -345,6 +345,7 @@ public final class MainActivity extends Activity {
             o.put("design", s.design());
             o.put("dhikr", new JSONArray(s.prefs.getString("dhikr", "[0,0,0]")));
             o.put("fridayCard", Store.friday());
+            o.put("fullName", s.fullName());
             o.put("hijri", s.prefs.getInt("hijri", 2));
             o.put("widget", canAddWidget());
             o.put("h24", DateFormat.is24HourFormat(me));
@@ -403,6 +404,29 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public String events() {
             return Store.get(me).events().toString();
+        }
+
+        @JavascriptInterface
+        public String friday() {
+            return Store.get(me).fridayPage().toString();
+        }
+
+        /** The name for WhatsApp pictures. Kept only on this phone. */
+        @JavascriptInterface
+        public void name(String name) {
+            String n = name.replaceAll("\\s+", " ").trim();
+            Store.get(me).prefs.edit().putString("fullName", n.length() > 40 ? n.substring(0, 40).trim() : n).commit();
+        }
+
+        /** Puts the picture in the gallery. Returns 1 = done, 0 = failed, 2 = this Android needs the share window instead. */
+        @JavascriptInterface
+        public int gallery(String base64) {
+            if (Build.VERSION.SDK_INT < 29) return 2;
+            try {
+                return ImageProvider.gallery(me, Base64.decode(base64, Base64.DEFAULT)) ? 1 : 0;
+            } catch (IOException | RuntimeException e) {
+                return 0;
+            }
         }
 
         /** The user closed an announcement on the first screen. */

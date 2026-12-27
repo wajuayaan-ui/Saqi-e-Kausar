@@ -17,7 +17,7 @@ jobs:
       matrix:
         include:
           - { api: 34, target: google_apis, arch: x86_64 }
-          - { api: 36, target: google_apis, arch: x86_64 }
+          - { api: 35, target: google_apis, arch: x86_64 }
           - { api: 28, target: google_apis, arch: x86_64 }
     steps:
       - uses: actions/checkout@v7
@@ -37,7 +37,7 @@ jobs:
           sed -i "s#<string name=\"server_url\"[^<]*#<string name=\"server_url\" translatable=\"false\">https://raw.githubusercontent.com/$GITHUB_REPOSITORY/phone-test/.github/phone-test#" app/src/main/res/values/strings.xml
           gradle --no-daemon -q assembleGithubRelease
           cp app/build/outputs/apk/github/release/app-github-release.apk test.apk
-          curl -sfL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.9.0/Saqi-e-Kausar.apk"
+          curl -sfL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.9.1/Saqi-e-Kausar.apk"
           ls -l ./*.apk
       - name: Allow the fast virtual phone
         run: |

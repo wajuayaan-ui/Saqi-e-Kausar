@@ -166,7 +166,26 @@ public class CoreTest {
         Set<String> used = new HashSet<>();
         used.add("friday");
         org.json.JSONArray events = events();
-        for (int i = 0; i < events.length(); i++) used.add(events.getJSONObject(i).getString("pic"));
+        Set<String> ids = new HashSet<>();
+        for (int i = 0; i < quotes.length(); i++) ids.add(quotes.getJSONObject(i).getString("id"));
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject e = events.getJSONObject(i);
+            Set<String> own = new HashSet<>();
+            own.add(e.getString("pic"));
+            for (int k = 0; k < e.getJSONArray("more").length(); k++) {
+                assertTrue(e.getString("id"), ids.contains(e.getJSONArray("more").getJSONArray(k).getString(0)));
+                own.add(e.getJSONArray("more").getJSONArray(k).getString(1));
+            }
+            assertEquals("seven different pictures for " + e.getString("id"), 7, own.size());
+            used.addAll(own);
+        }
+        org.json.JSONArray friday = new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/friday.json")), "UTF-8")).getJSONArray("quotes");
+        for (int i = 0; i < friday.length(); i++) {
+            JSONObject q = friday.getJSONObject(i);
+            assertTrue(q.getString("id").startsWith("j"));
+            assertTrue(q.getInt("m") >= 1 && q.getInt("m") <= 14 && !q.getString("ur").isEmpty() && !q.getString("ar").isEmpty() && !q.getString("src").isEmpty());
+            used.add(q.getString("pic"));
+        }
         for (int i = 0; i < quotes.length(); i++) used.add(Core.photo(by.getJSONArray(quotes.getJSONObject(i).getInt("m") - 1), quotes.getJSONObject(i).getString("id")));
         assertEquals("no photo is wasted", t.getJSONObject("pics").length(), used.size());
         for (String n : used) {
