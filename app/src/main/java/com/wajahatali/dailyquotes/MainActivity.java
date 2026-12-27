@@ -415,7 +415,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void name(String name) {
             String n = name.replaceAll("\\s+", " ").trim();
-            Store.get(me).prefs.edit().putString("fullName", n.length() > 40 ? n.substring(0, 40).trim() : n).commit();
+            Store.get(me).prefs.edit().putString("fullName", n.length() > 40 ? n.substring(0, 40).trim() : n).apply();
         }
 
         /** Puts the picture in the gallery. Returns 1 = done, 0 = failed, 2 = this Android needs the share window instead. */

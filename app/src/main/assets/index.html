@@ -921,7 +921,7 @@ var VIEWS = {
       var t = S.fullName || 'Your full name'; shown.textContent = '';
       shown.append(ur('p', '', 'التماسِ دعا'), joined(t) ? ur('p', '', t) : el('p', '', t.toUpperCase()));
     };
-    name.id = 'un'; name.type = 'text'; name.value = S.fullName; name.maxLength = 40; name.placeholder = 'Write your full name'; name.dir = 'auto'; name.autocomplete = 'name'; name.setAttribute('aria-label', 'Your full name'); name.setAttribute('enterkeyhint', 'done');
+    name.id = 'un'; name.type = 'text'; name.value = S.fullName; name.maxLength = 40; name.placeholder = 'Write your full name'; name.dir = 'auto'; name.autocomplete = 'name'; name.spellcheck = false; name.setAttribute('autocorrect', 'off'); name.setAttribute('autocapitalize', 'words'); name.setAttribute('aria-label', 'Your full name'); name.setAttribute('enterkeyhint', 'done');
     name.addEventListener('input', function () { S.fullName = name.value.replace(/\s+/g, ' ').trim(); App.name(S.fullName); showName(); });
     name.addEventListener('keydown', function (e) { if (e.key === 'Enter') name.blur(); });
     showName();
