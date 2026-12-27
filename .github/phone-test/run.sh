@@ -2,6 +2,7 @@
 # Runs on a virtual phone: the update from an older version, every screen, the announcement and the event reminder.
 set -u
 P=com.wajahatali.saqiekausar; A=$P/com.wajahatali.dailyquotes.MainActivity; X=/data/data/$P/shared_prefs/app.xml; BAD=0
+ADB=$(command -v adb); adb() { timeout 100 "$ADB" "$@"; } # a command that hangs must not stop the whole test
 adb root > /dev/null; sleep 4; adb wait-for-device
 adb shell settings put global window_animation_scale 0; adb shell settings put system accelerometer_rotation 0
 screen() { adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml > dump.txt 2>&1; adb shell cat /sdcard/u.xml 2> /dev/null; }
@@ -31,7 +32,7 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 29 ]; then adb
 else adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    share window on an old Android" || { echo "WRONG no share window"; BAD=1; }; adb shell input keyevent 4; sleep 2; fi
 tap WhatsApp; sleep 6; adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    the picture goes to other apps" || { echo "WRONG no share window for WhatsApp"; adb shell dumpsys window | grep mCurrentFocus; BAD=1; }
 adb shell input keyevent 4; sleep 2; has "1 of" "back to the picture"; adb shell input keyevent 4; sleep 1; has "Tap one to read" "Back closes the picture"; tap Back
-tap Settings; part "android.widget.EditText"; adb shell input text "Wajahat%sAli"; sleep 2; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
+tap Settings; part "android.widget.EditText"; adb shell input text "Wajahat%sAli"; for _ in 1 2 3 4 5 6; do sleep 2; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && break; done; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
 stop
 echo "== a phone without any older version, with an announcement on a test server"
 adb uninstall $P > /dev/null; adb install -r test.apk > /dev/null; perm; start 12; shot dua; has "Phone test dua" "announcement on the Today screen"
