@@ -717,6 +717,20 @@ function cards(list) {
   if (n < list.length) eye.observe(tail);
   return wrap;
 }
+/* The subjects of More: one at a time, the next one when the reader gets near the end. */
+function sections(groups) {
+  var box = el('div', 'stack'), tail = el('div', 'tail'), n = 0, eye;
+  function add() {
+    box.insertBefore(el('p', 'cap', groups[n].title), tail);
+    box.insertBefore(tiles(groups[n].quotes), tail);
+    if (++n === groups.length) { eye.disconnect(); tail.remove(); }
+  }
+  box.appendChild(tail);
+  eye = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { add(); eye.unobserve(tail); if (tail.parentNode) eye.observe(tail); } }, {root: $('main'), rootMargin: '1000px'});
+  do add(); while (n < groups.length && box.querySelectorAll('.tile').length < deep);
+  if (n < groups.length) eye.observe(tail);
+  return box;
+}
 function row(ic, title, info, action, click) {
   return el('button', 'row', [icon(ic), el('span', 't', [el('b', '', title), info && el('small', '', info)]), action && el('em', '', action)], click);
 }
@@ -955,10 +969,10 @@ var VIEWS = {
     var head = el('button', 'glass day morehead', [el('b', '', 'The Holy Quran'), ur('span', '', 'قرآنِ کریم کی روشنی میں'), el('small', '', all.length + ' verses. Tap here to read one at random.')], function () { openFull(all, Math.floor(Math.random() * all.length)); });
     head.style.backgroundImage = 'url(themes/quran-t.webp)';
     out.push(head, el('div', 'chips', names.map(function (n, i) {
-      var b = el('button', topic === i ? 'on' : 'glass', n, function () { topic = i; draw(true); });
+      var b = el('button', topic === i ? 'on' : 'glass', n, function () { topic = i; draw(true); $('main').scrollTop = 0; });
       b.setAttribute('aria-pressed', String(topic === i)); return b;
     })));
-    MORE.groups.forEach(function (g, i) { if (!topic || topic === i + 1) out.push(el('p', 'cap', g.title), tiles(g.quotes)); });
+    out.push(sections(MORE.groups.filter(function (g, i) { return !topic || topic === i + 1; })));
     out.push(el('p', 'next', MORE.credit));
     return out;
   },
