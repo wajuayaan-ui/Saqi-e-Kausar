@@ -18,13 +18,14 @@ start() { adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
 stop() { adb shell am force-stop $P; sleep 1; }
 perm() { adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2> /dev/null; adb shell appops set $P SCHEDULE_EXACT_ALARM allow 2> /dev/null; }
 echo "== the version that is on the phones now"
-adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; for _ in 1 2 3; do tap Save; adb shell "grep -A2 '\"saved\"' $X" | grep -q "<string>" && break; done; stop; adb shell "grep -A2 '\"saved\"' $X"
+adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; for _ in 1 2 3; do adb shell input swipe 700 1800 700 1300 400; sleep 2; tap Save; adb shell "grep -A2 '\"saved\"' $X" | grep -q "<string>" && break; done; stop; adb shell "grep -A2 '\"saved\"' $X"
 echo "== update to the new version"
 adb install -r new.apk; perm; start 8
 shot today; has "Morning" "Today opens after the update"; has "Rajab" "Islamic month"; has "14 Sitary" "menu"
 for i in 1 2 3; do stop; start 12; done; shot again; has "Morning" "still opens after checking for announcements, 3 times"
 tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Masoomeen; has "quotes" "Masoomeen"; tap Saved; hasnot "No saved quotes" "the quote saved in the old version is still there"
 tap Masoomeen; part "امام علی علیہ السلام"; has "Tap one to read and share" "small pictures"; shot small; part "ہر شخص کی قیمت"; has "1 of" "the full picture"; shot full
+tap Save; sleep 1; has '"Saved"' "bookmarked from the full picture"; adb shell "grep -A4 '\"saved\"' $X" | grep -q ">3-1<" && echo "ok    and kept" || { echo "WRONG not kept"; BAD=1; }
 tap Download; sleep 6
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 29 ]; then adb shell ls -l /sdcard/Pictures/Saqi-e-Kausar | grep -q jpg && echo "ok    saved in the gallery" || { echo "WRONG not in the gallery"; BAD=1; }
 else adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    share window on an old Android" || { echo "WRONG no share window"; BAD=1; }; adb shell input keyevent 4; sleep 2; fi
