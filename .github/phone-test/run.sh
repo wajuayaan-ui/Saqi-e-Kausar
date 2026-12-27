@@ -18,7 +18,7 @@ start() { adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
 stop() { adb shell am force-stop $P; sleep 1; }
 perm() { adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2> /dev/null; adb shell appops set $P SCHEDULE_EXACT_ALARM allow 2> /dev/null; }
 echo "== the version that is on the phones now"
-adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; tap Save; stop
+adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; for _ in 1 2 3; do tap Save; adb shell "grep -A2 '\"saved\"' $X" | grep -q "<string>" && break; done; stop; adb shell "grep -A2 '\"saved\"' $X"
 echo "== update to the new version"
 adb install -r new.apk; perm; start 8
 shot today; has "Morning" "Today opens after the update"; has "Rajab" "Islamic month"; has "14 Sitary" "menu"
@@ -30,7 +30,7 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 29 ]; then adb
 else adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    share window on an old Android" || { echo "WRONG no share window"; BAD=1; }; adb shell input keyevent 4; sleep 2; fi
 tap WhatsApp; sleep 6; adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    the picture goes to other apps" || { echo "WRONG no share window for WhatsApp"; adb shell dumpsys window | grep mCurrentFocus; BAD=1; }
 adb shell input keyevent 4; sleep 2; has "1 of" "back to the picture"; adb shell input keyevent 4; sleep 1; has "Tap one to read" "Back closes the picture"; tap Back
-tap Settings; part "Your full name"; adb shell input text "Wajahat%sAli"; sleep 2; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
+tap Settings; part "android.widget.EditText"; adb shell input text "Wajahat%sAli"; sleep 2; shot name; adb shell input keyevent 66; sleep 1; adb shell "grep fullName $X" | grep -q "Wajahat Ali" && echo "ok    the name is kept" || { echo "WRONG name not kept"; BAD=1; }; shot settings; has "Appearance" "Settings"; tap Karbala; has "Karbala" "design changed"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; has "Morning" "Back button"
 stop
 echo "== a phone without any older version, with an announcement on a test server"
 adb uninstall $P > /dev/null; adb install -r test.apk > /dev/null; perm; start 12; shot dua; has "Phone test dua" "announcement on the Today screen"
