@@ -1,9 +1,6 @@
-321 new sayings, a much bigger More, and a faster app.
+Every name now with its honour, and a tidier developer card.
 
-- 321 new sayings of the Prophet and Imams Ali, Jawad, Hadi, Askari and Mahdi (a.s.), each with its book. Now 2,044 in total
-- More: 205 pictures. New subjects: hadith and poetry about the Ahlulbayt, what people said about them, life lessons, reminders, wisdom and proverbs
-- Events: matching poetry and sayings on their day
-- 14 Sitary: language and text size are now in a small icon next to the name, so nothing covers the text
-- 8 new nature photos
-- Search also finds everything in More
-- Events, lists and search open faster
+- 14 Sitary: "Hazrat", "Imam" and the honour signs (ؐ and ؑ) added on every name, in Urdu and English
+- The same signs added in 55 quotes and in More. No other word was changed
+- The developer card is short now: tap the arrow to read the full message. My portfolio is always visible
+- Contact me moved below the developer card

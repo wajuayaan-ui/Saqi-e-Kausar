@@ -144,7 +144,9 @@ nav button.on{background:var(--fill);color:var(--on)}
 .sign p.ur:last-child{letter-spacing:0;margin:0;font-size:15px;color:rgba(255,255,255,.85)}
 .opt input{display:block;width:100%;height:50px;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:0 14px;outline:0}.opt input:focus{border-color:var(--gold)}.opt input::placeholder{color:var(--dim)}
 .bio{gap:14px;padding:22px 20px 20px}
-.bio .hd{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.bio .hd{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:inherit}.bio .hd>div{flex:1;min-width:0}
+.bio .hd .ic.turn{width:40px;height:40px;padding:10px;border-radius:14px;background:var(--soft);color:var(--brand);transform:rotate(90deg);transition:transform .18s}.bio .hd[aria-expanded=true] .ic.turn{transform:rotate(-90deg)}
+.bio .full{display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--line)}.bio .full[hidden]{display:none}
 .bio .hd .ic{width:56px;height:56px;padding:13px;border-radius:19px;background:var(--fill);color:var(--on)}
 .bio .hd small{display:block;font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);line-height:1.5}
 .bio .hd h2{font-size:23px;font-weight:800;line-height:1.3;color:var(--word)}
@@ -845,11 +847,15 @@ function rich(tag, cls, text) {
     return t.slice(0, 2) === '**' ? el('b', '', t.slice(2, -2)) : t.charAt(0) === '*' && t.length > 2 ? el('i', '', t.slice(1, -1)) : t;
   }));
 }
+/* The name is always there; the message opens and closes with a tap. The buttons stay in both. */
+var told = false;
 function bio() {
+  var full = el('div', 'full', [rich('p', '', BIO[0]), el('div', 'dua', [el('h3', '', 'Iltemas-e-Dua'), rich('p', '', BIO[1])])]), turn = icon('next');
+  function show() { full.hidden = !told; hd.setAttribute('aria-expanded', String(told)); hd.setAttribute('aria-label', 'From the developer, Wajahat Ali, Data Scientist, Skardu. ' + (told ? 'Show less' : 'Read more')); }
+  var hd = el('button', 'hd', [icon('user'), el('div', '', [el('small', '', 'From the developer'), el('h2', '', 'Wajahat Ali'), el('p', '', 'Data Scientist · Skardu')]), turn], function () { told = !told; show(); });
+  turn.setAttribute('class', 'ic turn'); show();
   return el('div', 'glass card bio', [
-    el('div', 'hd', [icon('user'), el('div', '', [el('small', '', 'From the developer'), el('h2', '', 'Wajahat Ali'), el('p', '', 'Data Scientist · Skardu')])]),
-    rich('p', '', BIO[0]),
-    el('div', 'dua', [el('h3', '', 'Iltemas-e-Dua'), rich('p', '', BIO[1])]),
+    hd, full,
     el('button', 'more', [icon('globe'), 'My portfolio'], function () { App.go('portfolio'); })]);
 }
 /* Only pictures: the number and the address are not written on the screen. */
@@ -1128,10 +1134,6 @@ var VIEWS = {
         row('bell', 'Notifications', S.allowed ? 'Allowed' : 'Blocked, quotes will not show', S.allowed ? '' : 'Fix', function () { App.go('allowed'); }),
         row('clock', 'Exact time', S.exact ? 'Allowed' : 'Off, quotes may come up to an hour late', S.exact ? '' : 'Fix', function () { App.go('exact'); }),
         row('power', 'Battery', S.battery ? 'Unrestricted' : 'Open Battery and choose Unrestricted', S.battery ? '' : 'Open', function () { App.go('battery'); })]),
-      el('p', 'cap', 'Contact me'),
-      el('div', 'glass group', [
-        el('div', 'ways', [way('wa', 'wa', 'WhatsApp', 'whatsapp'), way('mail', 'mail', 'Email', 'mail'), way('insta', 'insta', 'Instagram', 'instagram')]),
-        el('button', 'wide', [icon('chat'), 'Send feedback'], function () { form = true; draw(); })]),
       el('p', 'cap', 'About'),
       el('div', 'glass group', [
         row('sync', S.updates ? 'Updates' : 'New quotes', 'Automatic, ' + when(S.checked), 'Check', function () { toast('Checking…'); App.check(); }),
@@ -1140,6 +1142,10 @@ var VIEWS = {
         row('share', 'Share the app', 'Send a hadith and the download link', 'Share', function () { App.go('friends'); }),
         row('lock', 'Privacy policy', 'No ads, no account', 'Open', function () { App.go('privacy'); })]),
       bio(),
+      el('p', 'cap', 'Contact me'),
+      el('div', 'glass group', [
+        el('div', 'ways', [way('wa', 'wa', 'WhatsApp', 'whatsapp'), way('mail', 'mail', 'Email', 'mail'), way('insta', 'insta', 'Instagram', 'instagram')]),
+        el('button', 'wide', [icon('chat'), 'Send feedback'], function () { form = true; draw(); })]),
       el('div', 'glass card about', [emblem(), el('div', 'word', 'ساقیِ کوثر'), el('b', '', 'Saqi-e-Kausar'),
         el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
         el('p', '', 'Found a mistake in a quote or source? Please use Send feedback above. For religious rulings, please ask a scholar.'),
