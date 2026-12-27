@@ -1,8 +1,8 @@
-Your name on WhatsApp pictures, a Friday page, and 1,048 new quotes.
+The lives of the 14 Masoomeen in English and Urdu, and a new More button.
 
-- Settings: write your full name. It appears with "Iltemas-e-Dua" on every picture you send to WhatsApp
-- Friday page from Thursday 3 PM to Friday 6 PM: why Friday matters, sayings, short duas and good deeds
-- Every event now has seven pictures
-- Masoomeen: small pictures, two in a row. Tap one for the full picture, Copy, WhatsApp, Share and Download
-- Today: upcoming events come first
-- 1,048 new quotes of eight Masoomeen, and 24 new photos of the holy places
+- 14 Sitary: tap a name to read the full life. Choose English or Urdu and make the text smaller or larger
+- More: 64 verses of the Holy Quran by subject, with Urdu translation, ready to share as pictures
+- Saved quotes: now the bookmark icon at the top, and in Settings
+- Settings: Contact me (WhatsApp, email, Instagram) and Send feedback
+- A new developer card
+- Copy and Download buttons are removed

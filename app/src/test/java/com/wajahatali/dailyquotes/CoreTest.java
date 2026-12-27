@@ -253,6 +253,31 @@ public class CoreTest {
         }
     }
 
+    @Test public void biographiesAndVersesAreComplete() throws Exception {
+        org.json.JSONArray all = new org.json.JSONArray(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/sitary.json")), "UTF-8"));
+        assertEquals(14, all.length());
+        for (int i = 0; i < 14; i++) {
+            JSONObject en = all.getJSONObject(i).getJSONObject("en"), ur = all.getJSONObject(i).getJSONObject("ur");
+            for (String k : new String[] {"facts", "sections", "refs"}) {
+                assertTrue(en.getJSONArray(k).length() > 2);
+                assertEquals(en.getJSONArray(k).length(), ur.getJSONArray(k).length());
+            }
+            assertTrue("Urdu page " + i, ur.getString("note").matches(".*[\\u0600-\\u06ff].*") && !en.toString().matches(".*[\\u0600-\\u06ff].*"));
+        }
+        org.json.JSONArray groups = new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/more.json")), "UTF-8")).getJSONArray("groups");
+        HashSet<String> ids = new HashSet<>();
+        for (int g = 0; g < groups.length(); g++) {
+            org.json.JSONArray q = groups.getJSONObject(g).getJSONArray("quotes");
+            for (int i = 0; i < q.length(); i++) {
+                JSONObject v = q.getJSONObject(i);
+                assertTrue(ids.add(v.getString("id")) && v.getString("id").startsWith("v"));
+                assertTrue(new java.io.File("src/main/assets/themes/" + v.getString("pic") + ".webp").exists());
+                assertTrue(v.getString("ar").length() > 10 && v.getString("ur").length() > 10 && v.getString("src").matches("Quran, Surah .+ \\d+:\\d+(-\\d+)?( \\(part\\))?"));
+            }
+        }
+        assertEquals(64, ids.size());
+    }
+
     @Test public void eventReminderTimes() throws Exception {
         LocalDate d = LocalDate.of(2026, 12, 26);
         // 25 Rajab, martyrdom of Imam al-Kazim, is 3 January 2027.

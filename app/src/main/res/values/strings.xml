@@ -12,6 +12,10 @@
     <string name="widget_name">Daily quote</string>
     <string name="share_app">Share good words with others.\n\nProphet Muhammad (s.a.w.w.) said: “The one who guides others to good is like the one who does it.”\n\nرسول اللہؐ نے فرمایا: ”نیکی کی راہ دکھانے والا، نیکی کرنے والے کی طرح ہے۔“\n\nAl-Kafi, vol. 4 · Jami at-Tirmidhi 2670\n\nساقیِ کوثر · Saqi-e-Kausar\nhttps://wajuayaan-ui.github.io/Saqi-e-Kausar/</string>
     <string name="portfolio_url" translatable="false">https://wajahatayaan56.github.io/</string>
+    <!-- "Contact me" in Settings. -->
+    <string name="whatsapp_url" formatted="false" translatable="false">https://wa.me/923555656156?text=Assalamu%20Alaikum%2C%20Wajahat%20bhai.%20I%20am%20writing%20to%20you%20from%20the%20Saqi-e-Kausar%20app.</string>
+    <string name="mail_url" formatted="false" translatable="false">mailto:wajahatayaann@gmail.com?subject=Saqi-e-Kausar%20app</string>
+    <string name="instagram_url" translatable="false">https://www.instagram.com/waju_ayaan/</string>
     <!-- The Cloudflare server in the folder "server": receives feedback and counts installs. -->
     <string name="server_url" translatable="false">https://saqi-e-kausar.wajuayaan.workers.dev</string>
     <string name="site_url" translatable="false">https://wajuayaan-ui.github.io/Saqi-e-Kausar/</string>

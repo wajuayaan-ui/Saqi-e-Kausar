@@ -33,35 +33,6 @@ public final class ImageProvider extends ContentProvider {
         return Uri.parse("content://" + c.getPackageName() + ".images/" + f.getName());
     }
 
-    /** Android 10 and newer: adds the picture to the gallery, in Pictures/Saqi-e-Kausar. No permission is needed. */
-    static boolean gallery(Context c, byte[] picture) throws IOException {
-        ContentValues v = new ContentValues();
-        v.put("_display_name", "Saqi-e-Kausar-" + System.currentTimeMillis() + ".jpg");
-        v.put("mime_type", "image/jpeg");
-        v.put("relative_path", "Pictures/Saqi-e-Kausar");
-        v.put("is_pending", 1);
-        android.content.ContentResolver r = c.getContentResolver();
-        Uri uri = r.insert(android.provider.MediaStore.Images.Media.getContentUri("external_primary"), v);
-        if (uri == null) return false;
-        java.io.OutputStream out = null;
-        try {
-            out = r.openOutputStream(uri);
-            if (out == null) throw new IOException("no file");
-            out.write(picture);
-            out.close();
-            out = null;
-            v.clear();
-            v.put("is_pending", 0);
-            r.update(uri, v, null, null);
-            return true;
-        } catch (IOException e) {
-            r.delete(uri, null, null);
-            throw e;
-        } finally {
-            if (out != null) try { out.close(); } catch (IOException ignored) { }
-        }
-    }
-
     private static File dir(Context c) {
         return new File(c.getCacheDir(), "shared");
     }

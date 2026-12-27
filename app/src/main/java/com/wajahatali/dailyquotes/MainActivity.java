@@ -6,7 +6,6 @@ import android.app.TimePickerDialog;
 import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -53,6 +52,8 @@ public final class MainActivity extends Activity {
             {0xFFE3F1E3, 0xFF05200F}, {0xFFE1ECF7, 0xFF061529}, {0xFFF6ECDD, 0xFF1F130A}};
     /** On/off switches that the page may change. */
     private static final java.util.List<String> SWITCHES = java.util.Arrays.asList("arabic", "news", "showDate", "showDhikr", "showTasbih", "pattern");
+    /** Choices with a number: "lang" and "read" are the language (0 English, 1 Urdu) and text size of the biographies. */
+    private static final java.util.List<String> CHOICES = java.util.Arrays.asList("theme", "size", "hijri", "design", "lang", "read");
     private static final java.util.List<String> ALARMS = java.util.Arrays.asList("morning", "night", "friday", "events");
 
     /** True while the user is looking at the app. */
@@ -266,13 +267,15 @@ public final class MainActivity extends Activity {
         }, "quotes-check").start();
     }
 
-    private void open(Intent... choices) {
+    /** Opens the first one that this phone can open. Returns false if it can open none. */
+    private boolean open(Intent... choices) {
         for (Intent i : choices) {
             try {
                 startActivity(i);
-                return;
+                return true;
             } catch (ActivityNotFoundException | SecurityException ignored) { }
         }
+        return false;
     }
 
     private boolean canAddWidget() {
@@ -346,6 +349,8 @@ public final class MainActivity extends Activity {
             o.put("dhikr", new JSONArray(s.prefs.getString("dhikr", "[0,0,0]")));
             o.put("fridayCard", Store.friday());
             o.put("fullName", s.fullName());
+            o.put("lang", s.prefs.getInt("lang", 1));
+            o.put("read", s.prefs.getInt("read", 1));
             o.put("hijri", s.prefs.getInt("hijri", 2));
             o.put("widget", canAddWidget());
             o.put("h24", DateFormat.is24HourFormat(me));
@@ -380,8 +385,8 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void choose(String key, int value) {
-            int most = key.equals("hijri") ? 4 : key.equals("design") ? PAPER.length - 1 : 2;
-            if (value < 0 || value > most || !(key.equals("theme") || key.equals("size") || key.equals("hijri") || key.equals("design"))) return;
+            int most = key.equals("hijri") || key.equals("read") ? 4 : key.equals("design") ? PAPER.length - 1 : key.equals("lang") ? 1 : 2;
+            if (value < 0 || value > most || !CHOICES.contains(key)) return;
             Store.get(me).prefs.edit().putInt(key, value).commit();
             if (key.equals("hijri")) Reminders.schedule(me);
             if (key.equals("theme") || key.equals("design")) runOnUiThread(new Runnable() {
@@ -411,22 +416,23 @@ public final class MainActivity extends Activity {
             return Store.get(me).fridayPage().toString();
         }
 
+        /** The biographies of the 14 Masoomeen. */
+        @JavascriptInterface
+        public String sitary() {
+            return Store.get(me).asset("sitary.json");
+        }
+
+        /** The verses of the More screen. */
+        @JavascriptInterface
+        public String more() {
+            return Store.get(me).asset("more.json");
+        }
+
         /** The name for WhatsApp pictures. Kept only on this phone. */
         @JavascriptInterface
         public void name(String name) {
             String n = name.replaceAll("\\s+", " ").trim();
             Store.get(me).prefs.edit().putString("fullName", n.length() > 40 ? n.substring(0, 40).trim() : n).apply();
-        }
-
-        /** Puts the picture in the gallery. Returns 1 = done, 0 = failed, 2 = this Android needs the share window instead. */
-        @JavascriptInterface
-        public int gallery(String base64) {
-            if (Build.VERSION.SDK_INT < 29) return 2;
-            try {
-                return ImageProvider.gallery(me, Base64.decode(base64, Base64.DEFAULT)) ? 1 : 0;
-            } catch (IOException | RuntimeException e) {
-                return 0;
-            }
         }
 
         /** The user closed an announcement on the first screen. */
@@ -448,34 +454,9 @@ public final class MainActivity extends Activity {
             });
         }
 
-        /** Copies an announcement. */
-        @JavascriptInterface
-        public void copyText(final String t) {
-            runOnUiThread(new Runnable() {
-                @Override public void run() { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Text", t)); }
-            });
-        }
-
         @JavascriptInterface
         public void save(String id) {
             Store.get(me).toggleSaved(id);
-        }
-
-        private String text(String id) {
-            JSONObject q = Store.get(me).byId(id);
-            if (q == null) return null;
-            String ar = q.optString("ar");
-            return Store.name(q) + "\n\n" + (q.has("w") ? q.optString("w") + "\n\n" : "") + (ar.isEmpty() ? "" : ar + "\n\n") + q.optString("ur") + "\n\n" + q.optString("src");
-        }
-
-        @JavascriptInterface
-        public void copy(final String id) {
-            runOnUiThread(new Runnable() {
-                @Override public void run() {
-                    String t = text(id);
-                    if (t != null) getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Quote", t));
-                }
-            });
         }
 
         /** Sends the picture straight to WhatsApp, or to any app the user picks. */
@@ -540,28 +521,38 @@ public final class MainActivity extends Activity {
             }, "feedback").start();
         }
 
+        /** Opens a screen of the phone or another app. Returns false if nothing could open it. */
         @JavascriptInterface
-        public void go(String what) {
+        public boolean go(String what) {
             String pkg = getPackageName();
             Intent notifications = new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", pkg);
             if (what.equals("allowed")) {
-                open(notifications, appDetails());
+                return open(notifications, appDetails());
             } else if (what.equals("sound")) {
-                open(new Intent("android.settings.CHANNEL_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", pkg)
+                return open(new Intent("android.settings.CHANNEL_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", pkg)
                         .putExtra("android.provider.extra.CHANNEL_ID", Reminders.CHANNEL), notifications, appDetails());
             } else if (what.equals("exact")) {
-                open(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", Uri.parse("package:" + pkg)), appDetails());
+                return open(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", Uri.parse("package:" + pkg)), appDetails());
             } else if (what.equals("battery")) {
-                open(appDetails());
+                return open(appDetails());
             } else if (what.equals("portfolio")) {
-                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.portfolio_url))));
+                return open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.portfolio_url))));
             } else if (what.equals("download")) {
-                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.site_url))));
+                return open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.site_url))));
             } else if (what.equals("friends")) {
-                open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app)), null));
+                return open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app)), null));
             } else if (what.equals("privacy")) {
-                open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url))));
+                return open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url))));
+            } else if (what.equals("whatsapp")) {
+                Intent chat = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.whatsapp_url)));
+                return open(new Intent(chat).setPackage("com.whatsapp"), new Intent(chat).setPackage("com.whatsapp.w4b"), chat);
+            } else if (what.equals("mail")) {
+                return open(new Intent(Intent.ACTION_SENDTO, Uri.parse(getString(R.string.mail_url))));
+            } else if (what.equals("instagram")) {
+                Intent profile = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.instagram_url)));
+                return open(new Intent(profile).setPackage("com.instagram.android"), profile);
             }
+            return false;
         }
     }
 }

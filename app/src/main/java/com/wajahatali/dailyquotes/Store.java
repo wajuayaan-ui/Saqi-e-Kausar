@@ -281,6 +281,19 @@ final class Store {
         return fridayPage;
     }
 
+    /** A text file that is only shown, not used by this class. */
+    String asset(String name) {
+        InputStream in = null;
+        try {
+            in = app.getAssets().open(name);
+            return read(in, Integer.MAX_VALUE);
+        } catch (IOException e) {
+            throw new IllegalStateException(name + " is damaged", e);
+        } finally {
+            close(in);
+        }
+    }
+
     /** The user's own name for WhatsApp pictures. It never leaves the phone. */
     String fullName() {
         return prefs.getString("fullName", "");
