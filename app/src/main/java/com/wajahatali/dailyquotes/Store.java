@@ -299,6 +299,11 @@ final class Store {
         return prefs.getString("fullName", "");
     }
 
+    /** Where a friend can get the app: our page now, and the Play Store as soon as the server says so. */
+    String link() {
+        return Core.link(AppUpdate.SUPPORTED ? prefs.getString("link", "") : Core.STORE_LINK, app.getString(R.string.site_url));
+    }
+
     /** Days added to the Islamic date in Settings, -2 to +2. */
     int adjust() {
         return prefs.getInt("hijri", 2) - 2;

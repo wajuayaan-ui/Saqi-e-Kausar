@@ -62,13 +62,13 @@ header .em{width:46px;height:46px;border-radius:14px}
 .brand{flex:1;min-width:0}
 h1{font-size:19px;font-weight:700;line-height:1.3}
 h1.ur{font-size:17px;line-height:2.1}
-#sub{font-size:12px;color:var(--dim);white-space:nowrap}
+#sub{display:flex;align-items:center;gap:7px;margin-top:1px;font-size:12px;color:var(--dim);white-space:nowrap}#sub b{flex:none;padding:2px 9px;border-radius:9px;background:rgba(214,160,52,.17);border:1px solid rgba(214,160,52,.42);font-size:12.5px;font-weight:700;line-height:1.4;color:var(--word)}#sub span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .word{flex:none;font-family:Nastaliq,serif;font-size:21px;line-height:2.1;color:var(--word);direction:rtl}
 .back{flex:none;min-height:44px;padding:0 16px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
 main{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--top) + 66px) 0 calc(var(--bot) + 92px)}
 main .wrap{padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
-nav{left:12px;right:12px;bottom:calc(var(--bot) + 10px);max-width:616px;margin:0 auto;border-radius:26px;border:1px solid var(--edge);box-shadow:var(--shade);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px}
-nav button{min-height:54px;min-width:0;border-radius:20px;font-size:10.5px;font-size:clamp(9.4px,2.75vw,11.5px);font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav{left:12px;right:12px;bottom:calc(var(--bot) + 10px);max-width:616px;margin:0 auto;border-radius:26px;border:1px solid var(--edge);box-shadow:var(--shade);display:grid;grid-template-columns:.95fr 1fr 1fr 1.08fr 1.3fr .92fr;gap:1px;padding:6px 5px}
+nav button{min-height:54px;min-width:0;border-radius:20px;font-size:10px;font-size:clamp(7.9px,2.5vw,11.5px);font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button.on{background:var(--fill);color:var(--on)}
 .glass{background:var(--card);border:1px solid var(--edge);border-right-color:var(--rim);border-bottom-color:var(--rim);border-radius:24px;box-shadow:var(--shade)}
 .card{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
@@ -259,6 +259,7 @@ nav button.on{background:var(--fill);color:var(--on)}
 .note .hd{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--brand)}.note .hd span{flex:1}.note .hd small{font-weight:500;color:var(--dim)}
 .note h2{font-size:17px;line-height:1.75;font-weight:700;unicode-bidi:plaintext;overflow-wrap:anywhere}.note p{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;font-size:15px;line-height:1.9;-webkit-user-select:text;user-select:text}
 .note .shut{width:100%;min-height:44px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:600;font-size:14px}
+.duo .cap{padding:4px 8px 8px}
 .zikr{display:flex;align-items:center;gap:14px;padding:14px 16px}
 .zikr .t{flex:1;min-width:0}.zikr b{display:block;font-size:14px;font-weight:700;color:var(--brand)}.zikr small{display:block;font-size:12.5px;color:var(--dim)}.zikr small .ur{display:block;font-size:13.5px;line-height:2.1;text-align:left;color:var(--ink)}
 .zikr .ar{font-size:23px;line-height:1.8;text-align:left}
@@ -266,6 +267,26 @@ nav button.on{background:var(--fill);color:var(--on)}
 .ring{flex:none;width:98px;height:98px;border-radius:50%;padding:7px;touch-action:manipulation}
 .ring span{width:100%;height:100%;border-radius:50%;background:var(--solid);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
 .ring small{font-size:11px;font-weight:600;color:var(--dim)}
+.ring3{--t1:#23955F;--t2:#CF9423;--t3:#3E82CC}.dark .ring3{--t1:#46CB91;--t2:#F0BE55;--t3:#74B1F7}
+.arcs{position:absolute;top:0;left:0;width:100%;height:100%;fill:none;stroke-width:7;stroke-linecap:round}
+.arcs path{transition:stroke-dasharray .22s ease-out,opacity .22s}.arcs .bed{opacity:.2}.arcs .p1{stroke:var(--t1)}.arcs .p2{stroke:var(--t2)}.arcs .p3{stroke:var(--t3)}
+.zikr .ring{position:relative;padding:0}.zikr .ring .arcs+span{background:none}
+.beads{padding:20px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.beads .tapme{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:24px;touch-action:manipulation}.beads .tapme:active{opacity:1}.beads .tapme:active .big{transform:scale(.975)}
+.beads .ar{font-size:37px;line-height:1.75;text-align:center;transition:color .22s}.beads .say{font-size:15px;font-weight:600;color:var(--dim)}
+.beads .big{position:relative;width:70vw;height:70vw;max-width:290px;max-height:290px;width:min(70vw,40vh);height:min(70vw,40vh);margin:4px 0;transition:transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.beads .big b{font-size:74px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}.beads .big small{font-size:15px;font-weight:600;color:var(--dim)}.beads .big .ic{width:64px;height:64px;color:var(--t1)}
+.beads .big:after{content:"";position:absolute;z-index:-1;top:9%;left:9%;right:9%;bottom:9%;border-radius:50%;background:var(--soft)}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.parts div{min-width:0;padding:9px 4px;border-radius:16px;background:var(--soft);border:1.5px solid transparent;font-size:11.5px;font-size:clamp(10px,2.95vw,13px);font-weight:600;line-height:1.4;color:var(--dim)}.parts div i{display:block;width:26px;height:5px;margin:0 auto 5px;border-radius:3px}.parts .p1 i{background:var(--t1)}.parts .p2 i{background:var(--t2)}.parts .p3 i{background:var(--t3)}
+.parts .now{color:var(--ink)}.parts .p1.now{border-color:var(--t1)}.parts .p2.now{border-color:var(--t2)}.parts .p3.now{border-color:var(--t3)}.parts small{display:block;font-size:11px;font-weight:600;color:var(--dim)}
+.beads .two{display:grid;grid-template-columns:1fr 1.5fr;gap:9px;width:100%}.beads .two button{min-height:50px;border-radius:17px;background:var(--soft);color:var(--brand);font-weight:700;font-size:14.5px}.beads .two button:disabled{opacity:.4}.beads .two .go{background:var(--fill);color:var(--on)}
+.pray{overflow:hidden}.pray .row em{padding:0}.pray .row small b{display:inline;font-weight:700;color:var(--word)}
+.salah{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 12px 13px}.group>.salah{border-top:0}
+.salah div{min-width:0;padding:11px 6px 10px;border-radius:17px;background:var(--soft);border:1.5px solid transparent;text-align:center}
+.salah .ic{width:21px;height:21px;margin:0 auto 5px;color:var(--brand)}.salah small{display:block;font-size:11.5px;font-size:clamp(9.5px,2.95vw,13px);font-weight:600;line-height:1.4;color:var(--dim);white-space:nowrap}
+.salah b{display:block;font-size:15.5px;font-size:clamp(13px,4vw,17px);font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.salah .now{border-color:var(--gold);background:rgba(214,160,52,.17)}.salah .now .ic{color:var(--word)}.salah .now small{color:var(--word)}
 .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .looks button{min-width:0;padding:5px 5px 6px;border-radius:19px;border:2px solid transparent;background:var(--soft);font-size:12.5px;font-weight:600}
 .looks button.on{border-color:var(--gold)}
@@ -296,6 +317,8 @@ var form = false, sending = false, draft = {text: '', name: ''};
 var SLOTS = ['morning', 'night', 'friday', 'events'];
 /* Events: the one that is open, the filter, and the screen to return to from Settings. */
 var EVENTS = [], FRIDAY = null, event = null, kind = 0, was = 'today', custom = false, jump = false;
+/* The screen for the city of the prayer times: open or not, and the search. */
+var placing = false, cityWords = '', looking = false;
 /* The biographies: the open one, and the one a list of quotes was opened from. More: verses by subject. Saved: where to go back to. */
 var LIFE = null, life = 0, lifeOf = 0, refs = false, MORE = null, topic = 0, before = 'today';
 var MONTHS = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Thani', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'];
@@ -310,12 +333,18 @@ var WEEK = [
   ['لَا إِلٰهَ إِلَّا اللّٰهُ الْمَلِكُ الْحَقُّ الْمُبِينُ', 'امام حسن عسکری علیہ السلام'],
   ['اَللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ', 'امام مہدی عجل اللہ فرجہ'],
   ['يَا رَبَّ الْعَالَمِينَ', 'حضرت محمد مصطفیٰؐ']];
-var TASBIH = [['اَللّٰهُ أَكْبَرُ', 34], ['اَلْحَمْدُ لِلّٰهِ', 33], ['سُبْحَانَ اللّٰهِ', 33]];
-var TABS = [['today', 'Today', 'drop'], ['events', 'Events', 'cal'], ['sitary', '14 Sitary', 'star'], ['list', 'Masoomeen', 'book'], ['more', 'More', 'dots']];
-var TITLES = {today: 'Saqi-e-Kausar', events: 'Islamic events', sitary: '14 Sitary', list: '14 Masoomeen', more: 'More', saved: 'Saved quotes', settings: 'Settings'};
+var TASBIH = [['اَللّٰهُ أَكْبَرُ', 34, 'Allahu Akbar'], ['اَلْحَمْدُ لِلّٰهِ', 33, 'Alhamdulillah'], ['سُبْحَانَ اللّٰهِ', 33, 'SubhanAllah']];
+/* The three prayer times of the day. Only the first of each pair is shown. */
+var SALAH = [['Fajr', 'rise', 'Fajr'], ['Zuhr / Asr', 'sun', 'Zuhr'], ['Maghrib / Isha', 'moon', 'Maghrib']];
+var TABS = [['today', 'Today', 'drop'], ['events', 'Events', 'cal'], ['tasbih', 'Tasbih', 'beads'], ['sitary', '14 Sitary', 'star'], ['list', 'Masoomeen', 'book'], ['more', 'More', 'dots']];
+var TITLES = {today: 'Saqi-e-Kausar', events: 'Islamic events', tasbih: 'Tasbih', sitary: '14 Sitary', list: '14 Masoomeen', more: 'More', saved: 'Saved quotes', settings: 'Settings'};
 /* English spellings, for search only. */
 var ALIAS = ['prophet muhammad mohammad rasool', 'fatima fatema zahra bibi', 'ali maula', 'hasan mujtaba', 'husayn hussain hussein', 'zain zayn abidin sajjad', 'baqir muhammad', 'jafar jaffar sadiq', 'musa kazim', 'ali raza reza rida', 'taqi jawad muhammad', 'naqi hadi ali', 'hasan askari', 'mahdi mehdi'];
 var ICONS = {
+  beads: 'M12 3.200a1.900 1.900 0 1 1 0 .01M17.700 5.600a1.900 1.900 0 1 1 0 .01M20 11.200a1.900 1.900 0 1 1 0 .01M17.200 16.600a1.900 1.900 0 1 1 0 .01M6.300 5.600a1.900 1.900 0 1 1 0 .01M4 11.200a1.900 1.900 0 1 1 0 .01M6.800 16.600a1.900 1.900 0 1 1 0 .01M12 17.500v4.300',
+  rise: 'M3 18.500h18M6.500 18.500a5.500 5.500 0 0 1 11 0M12 9.500V4M9.300 6.500L12 3.800l2.700 2.700M4.200 11.200l1.800 1.600M19.800 11.200L18 12.800M7 21.500h10',
+  dome: 'M4.500 21v-7.500h15V21zM6 13.500c0-3.800 3.200-4.700 6-8 2.800 3.300 6 4.200 6 8M12 5.500V2.800M10 21v-3a2 2 0 0 1 4 0v3',
+  pin: 'M12 21.500c4.500-4.600 6.700-8 6.700-11.200a6.700 6.700 0 0 0-13.400 0c0 3.200 2.200 6.600 6.700 11.200zM12 7.800a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z',
   drop: 'M12 3C9.5 7 6 10.5 6 14.500a6 6 0 0 0 12 0C18 10.5 14.5 7 12 3z',
   book: 'M12 6.500C10 5 7 4.5 3.5 4.800v13.700c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.700V4.800C17 4.5 14 5 12 6.500zm0 0V20',
   mark: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4.300L6 20V5a1 1 0 0 1 1-1z',
@@ -395,8 +424,8 @@ function load() {
   S.saved = S.saved.filter(function (id) { return byId[id]; });
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
   if (S.open || S.openEvent) closeFull();
-  if (S.open) { opened = S.open; slot = S.open.slot; jump = true; tab = 'today'; person = 0; extra = null; form = false; query = ''; event = null; custom = false; life = lifeOf = 0; }
-  if (S.openEvent && byId[S.openEvent]) { was = 'today'; tab = 'events'; person = 0; extra = null; form = false; custom = false; life = lifeOf = 0; event = byId[S.openEvent]; }
+  if (S.open) { opened = S.open; slot = S.open.slot; jump = true; tab = 'today'; person = 0; extra = null; form = false; query = ''; event = null; custom = placing = false; life = lifeOf = 0; }
+  if (S.openEvent && byId[S.openEvent]) { was = 'today'; tab = 'events'; person = 0; extra = null; form = false; custom = placing = false; life = lifeOf = 0; event = byId[S.openEvent]; }
 }
 function refresh() {
   try { load(); draw(true); warm(); } catch (e) { console.error(String(e)); broken(); }
@@ -886,15 +915,16 @@ function announcement(n) {
     el('button', 'shut', 'Close', function () { App.closeNews(String(n.id)); S.announcements = S.announcements.filter(function (x) { return x.id !== n.id; }); draw(true); })]);
 }
 /* Two counters for today. They start again on a new day. */
-function counts() { if (S.dhikr[0] !== today()) S.dhikr = [today(), 0, 0]; return S.dhikr; }
+function counts() { if (S.dhikr[0] !== today()) S.dhikr = [today(), 0, 0, 0]; S.dhikr[3] = S.dhikr[3] || 0; return S.dhikr; }
+/* feel: 0 nothing, 1 a tap, 2 a part of the tasbih is complete, 3 everything is complete. */
+function keepCount(feel) { App.count(S.dhikr[0], S.dhikr[1], S.dhikr[2], S.dhikr[3], feel); }
 function counter(at, title, info, words) {
   var box = el('div', 'glass zikr');
   function paintIt() {
     var n = counts()[at], w = words(n), done = n >= 100;
     var ring = el('button', 'ring', el('span', '', [String(w.n), el('small', '', 'of ' + w.of)]), function () {
       if (counts()[at] >= 100) { toast('Completed. Tap Start again to repeat.'); return; }
-      var old = words(S.dhikr[at]).ar; S.dhikr[at]++;
-      App.count(S.dhikr[0], S.dhikr[1], S.dhikr[2], S.dhikr[at] === 100 || words(S.dhikr[at]).ar !== old);
+      S.dhikr[at]++; keepCount(S.dhikr[at] === 100 ? 3 : 1);
       paintIt();
     });
     ring.style.background = 'conic-gradient(var(--gold) ' + n * 3.6 + 'deg,var(--soft) 0)';
@@ -902,7 +932,7 @@ function counter(at, title, info, words) {
     var ar = el('p', 'ar', w.ar); ar.lang = 'ar';
     box.textContent = '';
     box.append(el('div', 't', [el('b', '', title), ar, el('small', '', done ? 'Completed. May Allah accept it.' : info),
-      n > 0 && el('button', 'again', 'Start again', function () { S.dhikr[at] = 0; App.count(S.dhikr[0], S.dhikr[1], S.dhikr[2], false); paintIt(); })]), ring);
+      n > 0 && el('button', 'again', 'Start again', function () { S.dhikr[at] = 0; keepCount(0); paintIt(); })]), ring);
   }
   paintIt();
   return box;
@@ -911,11 +941,127 @@ function dhikrCard() {
   var d = new Date().getDay(), w = WEEK[d], name = new Date().toLocaleDateString('en-GB', {weekday: 'long'});
   return counter(1, 'Dhikr of ' + name, [name + ' is the day of ', ur('span', '', w[1])], function (n) { return {ar: w[0], n: n, of: 100}; });
 }
+/* The tasbih of Bibi Fatima: a circle in three parts of its own colours, 34, 33 and 33. */
+function partOf(n) { return n < 34 ? 0 : n < 67 ? 1 : 2; }
+function inPart(n, i) { return Math.max(0, Math.min(TASBIH[i][1], n - [0, 34, 67][i])); }
+function arcs() {
+  /* Three equal parts with a gap between them. pathLength makes each one 100 long. */
+  var at = function (deg) { var a = (deg - 90) * Math.PI / 180; return (50 + 45.5 * Math.cos(a)).toFixed(2) + ' ' + (50 + 45.5 * Math.sin(a)).toFixed(2); };
+  var ways = [0, 1, 2].map(function (i) { return 'M' + at(i * 120 + 8) + 'A45.5 45.5 0 0 1 ' + at(i * 120 + 112); });
+  var e = svg('arcs', '0 0 100 100', ways.concat(ways).map(function (d, i) { return {d: d, pathLength: 100, 'class': 'p' + (i % 3 + 1) + (i < 3 ? ' bed' : '')}; }));
+  e.paint = function (n) {
+    [0, 1, 2].forEach(function (i) { var c = inPart(n, i), p = e.childNodes[i + 3]; p.setAttribute('stroke-dasharray', c / TASBIH[i][1] * 100 + ' 300'); p.style.opacity = c ? 1 : 0; });
+  };
+  return e;
+}
+/* One more. Says what the phone should do: a small tap, a part is complete, or all three. */
+function bead() {
+  var n = counts()[2];
+  if (n >= 100) { toast('Completed. Tap Start again for another one.'); return; }
+  n = ++S.dhikr[2];
+  if (n === 100) S.dhikr[3]++;
+  keepCount(n === 100 ? 3 : n === 34 || n === 67 ? 2 : 1);
+}
+function beadAgain() { counts(); S.dhikr[2] = 0; keepCount(0); }
 function tasbihCard() {
-  return counter(2, 'Tasbih of Bibi Fatima (s.a.)', 'Al-Faqih, vol. 1, p. 320', function (n) {
-    /* 34, 33 and 33. A finished part stays until the next tap. */
-    for (var i = 0, c = n; i < 3; i++) { if (c < TASBIH[i][1] || i === 2) return {ar: TASBIH[i][0], n: Math.min(c, TASBIH[i][1]), of: TASBIH[i][1]}; c -= TASBIH[i][1]; }
-  });
+  var ring = arcs(), num = el('span', ''), ar = el('p', 'ar', ''), info = el('small', ''), again = el('button', 'again', 'Start again', function () { beadAgain(); show(); });
+  var b = el('button', 'ring', [ring, num], function () { bead(); show(); });
+  ar.lang = 'ar';
+  function show() {
+    var n = counts()[2], i = partOf(n), c = inPart(n, i);
+    ring.paint(n); num.textContent = ''; num.append(String(c), el('small', '', 'of ' + TASBIH[i][1]));
+    ar.textContent = TASBIH[i][0]; info.textContent = n >= 100 ? 'Completed. May Allah accept it.' : 'Part ' + (i + 1) + ' of 3 · Al-Faqih, vol. 1, p. 320'; again.hidden = !n;
+    b.setAttribute('aria-label', TASBIH[i][2] + ', ' + c + ' of ' + TASBIH[i][1]);
+  }
+  show();
+  return el('div', 'glass zikr ring3', [el('div', 't', [el('b', '', 'Tasbih of Bibi Fatima (s.a.)'), ar, info, again]), b]);
+}
+/* The Tasbih tab. Nothing is built again on a tap, only the numbers and the circle change. */
+function tasbihPage() {
+  var ring = arcs(), num = el('b', ''), of = el('small', ''), tick = icon('check'), ar = el('p', 'ar', ''), say = el('p', 'say', ''), told = el('p', 'next', '');
+  var parts = TASBIH.map(function (t, i) { return el('div', '', [el('i', ''), t[2], el('small', '')]); });
+  var tap = el('button', 'tapme', [ar, say, el('div', 'big', [ring, num, tick, of])], function () { bead(); show(); });
+  var back = el('button', '', 'Undo', function () { var n = counts()[2]; if (!n) return; if (n === 100) S.dhikr[3] = Math.max(0, S.dhikr[3] - 1); S.dhikr[2]--; keepCount(0); show(); });
+  var again = el('button', '', 'Start again', function () { beadAgain(); show(); });
+  ar.lang = 'ar';
+  function show() {
+    var n = counts()[2], i = partOf(n), c = inPart(n, i), done = n >= 100;
+    ring.paint(n);
+    ar.textContent = TASBIH[i][0]; ar.style.color = 'var(--t' + (i + 1) + ')';
+    say.textContent = done ? 'Completed. May Allah accept it.' : TASBIH[i][2];
+    num.textContent = String(c); num.style.display = done ? 'none' : ''; tick.style.display = done ? '' : 'none'; of.textContent = done ? '34 + 33 + 33' : 'of ' + TASBIH[i][1];
+    parts.forEach(function (p, k) { p.className = 'p' + (k + 1) + (k === i && !done ? ' now' : ''); p.lastChild.textContent = inPart(n, k) === TASBIH[k][1] ? 'Complete' : inPart(n, k) + ' of ' + TASBIH[k][1]; });
+    back.disabled = !n; again.disabled = !n; again.className = done ? 'go' : '';
+    told.textContent = S.dhikr[3] ? 'Completed today: ' + S.dhikr[3] : 'Tap the circle to count';
+    tap.setAttribute('aria-label', done ? 'Completed' : TASBIH[i][2] + ', ' + c + ' of ' + TASBIH[i][1]);
+  }
+  show();
+  return [el('div', 'glass beads ring3', [tap, el('div', 'parts', parts), el('div', 'two', [back, again]), told]),
+    el('div', 'glass group', [pairOf('vibrate', 'bell', 'Vibration', 'A light touch on every tap, a long one after each part')]),
+    el('p', 'next', 'Tasbih of Bibi Fatima (s.a.) · Al-Faqih, vol. 1, p. 320')];
+}
+/* ---- prayer times ---- */
+/* The day it is in that city, and the prayer that comes next. After Maghrib that is Fajr of tomorrow. */
+function salah() {
+  var p = S.prayer, now = Date.now(), at = -1;
+  if (!p) return null;
+  p.days.forEach(function (d, i) { if (d.start <= now) at = i; });
+  var day = p.days[at];
+  if (!day || now - day.start > 90000000) return null;
+  for (var i = 0; i < 3; i++) if (day.ms[i] > now) return {day: day, i: i, left: day.ms[i] - now};
+  var next = p.days[at + 1];
+  return {day: day, i: 0, left: next ? next.ms[0] - now : 0, tomorrow: true};
+}
+function howLong(ms) { var m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return (h ? h + ' h ' : '') + (m % 60 || !h ? m % 60 + ' min' : ''); }
+function openPlace() { placing = true; cityWords = ''; draw(); }
+function prayerCard() {
+  var t = salah(), p = S.prayer;
+  if (!p) return el('div', 'glass group pray', [row('dome', 'Prayer times', 'Choose your city once. Then they work without internet.', 'Set city', openPlace)]);
+  var head = row('dome', 'Prayer times', [el('b', '', p.name), !t ? '' : ' · ' + SALAH[t.i][2] + ' in ' + howLong(t.left) + (p.same ? '' : ' · local time there')], 'Change', openPlace);
+  if (!t) return el('div', 'glass group pray', [head, el('p', 'next', 'No times for this place today. Please ask a scholar.')]);
+  return el('div', 'glass group pray', [head, el('div', 'salah', SALAH.map(function (s, i) {
+    var min = t.day.at[i];
+    /* After Maghrib the next Fajr is tomorrow's. */
+    if (t.tomorrow && i === 0) { var n = p.days[p.days.indexOf(t.day) + 1]; if (n) min = n.at[0]; }
+    return el('div', i === t.i ? 'now' : '', [icon(s[1]), el('small', '', s[0]), el('b', '', clock(min))]);
+  }))]);
+}
+/* Once in a while the card is made again, so "in 20 min" stays right. */
+setInterval(function () {
+  var old = document.querySelector('.pray'); if (!old || document.hidden) return;
+  try { var e = prayerCard(); if (e.textContent !== old.textContent) old.parentNode.replaceChild(e, old); } catch (x) { console.error(String(x)); }
+}, 15000);
+/* The answer to "Use my location" and "Find by internet". */
+function placed(how) {
+  looking = false;
+  var ok = how === 'ok', words = {ok: '', denied: 'Location is not allowed. You can search your city instead.', off: 'Location is off on this phone. Turn it on, or search your city.', failed: 'Could not find your location. Please search your city.', offline: 'Could not find it by internet. Please search your city.'}[how];
+  if (ok) placing = false;
+  refresh();
+  if (ok) draw();
+  toast(ok ? 'Prayer times for ' + S.prayer.name : words, !ok);
+}
+function placePage() {
+  var i = el('input', ''), list = el('div', 'glass group'), wait = 0;
+  i.id = 'ct'; i.type = 'text'; i.value = cityWords; i.placeholder = 'Search your city'; i.setAttribute('aria-label', 'Search your city'); i.setAttribute('enterkeyhint', 'search'); i.autocomplete = 'off'; i.spellcheck = false;
+  function show() {
+    list.textContent = ''; list.hidden = !cityWords.trim();
+    if (list.hidden) return;
+    var found = JSON.parse(App.cities(cityWords));
+    found.forEach(function (c) { list.appendChild(row('pin', c[1], c[2], '', function () { if (App.city(c[0]) !== false) placed('ok'); })); });
+    if (!found.length) list.appendChild(el('p', 'empty', 'No city found. Try the nearest big city.'));
+  }
+  i.addEventListener('input', function () { cityWords = i.value; clearTimeout(wait); wait = setTimeout(show, 160); });
+  i.addEventListener('keydown', function (e) { if (e.key === 'Enter') i.blur(); });
+  show();
+  function go(what) { return function () { if (looking) return; looking = true; toast('Looking for your city…', true); App[what](); }; }
+  var p = S.prayer, from = p && {pick: 'You chose this city', phone: 'From the location of your phone', net: 'Found by your internet connection. If it is wrong, choose your city below.'}[p.from];
+  return [
+    p && el('div', 'glass group', [el('div', 'row', [icon('dome'), el('span', 't', [el('b', '', p.name + (p.country ? ', ' + p.country : '')), el('small', '', from)])])]),
+    el('label', 'glass find', [icon('find'), i]), list,
+    el('div', 'glass group', [
+      row('pin', 'Use my location', 'The most exact. It changes when you travel, and stays on this phone.', S.placeMode === 'phone' ? 'On' : '', go('locate')),
+      row('globe', 'Find by internet', 'Changes by itself. In small cities it can be wrong.', S.placeMode === 'net' && p ? 'On' : '', go('online'))]),
+    el('p', 'next', 'Jafari (Shia) times: Fajr at 16°, Zuhr at noon of the sun, Maghrib after the redness of the east has gone. Your local calendar can differ by some minutes. For fasting, please follow your local scholars.')];
 }
 function pairOf(key, ic, title, info) {
   return el('div', 'pair', [row(ic, title, info, '', function () { S[key] = !S[key]; App.set(key, S[key]); refresh(); }), sw(key, title)]);
@@ -1010,6 +1156,8 @@ var VIEWS = {
           function () { life = i + 1; refs = false; draw(); });
       }))];
   },
+  tasbih: tasbihPage,
+  place: placePage,
   more: function () {
     var all = [], names = ['All'], out = [];
     MORE.groups.forEach(function (g) { all = all.concat(g.all); names.push(g.title); });
@@ -1028,8 +1176,9 @@ var VIEWS = {
       el('p', 'cap', 'Show on the Today screen'),
       el('div', 'glass group', [
         pairOf('showDate', 'cal', 'Date and next events', 'Islamic date and what is coming'),
+        pairOf('showPrayer', 'dome', 'Prayer times', 'Fajr, Zuhr and Maghrib in your city'),
         pairOf('showDhikr', 'hands', 'Dhikr of the day', 'With a counter to 100'),
-        pairOf('showTasbih', 'star', 'Tasbih of Bibi Fatima (s.a.)', 'Counter: 34, 33 and 33'),
+        pairOf('showTasbih', 'star', 'Tasbih of Bibi Fatima (s.a.)', 'The counter is also in its own tab'),
         pairOf('arabic', 'text', 'Arabic text', 'Above the Urdu of every quote')]),
       el('p', 'next', 'Today\'s event and announcements always show.')];
   },
@@ -1039,7 +1188,7 @@ var VIEWS = {
     if (slot === 2 && !friday) slot = 0;
     var q = slot === 2 ? S.fridayCard : opened && opened.slot === slot && byId[opened.id] || byId[S.today[slot]];
     var soon = coming(), now = today();
-    var tabs = seg('glass seg', ['Morning ' + clock(S.times[0]), 'Night ' + clock(S.times[1])].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; extra = null; draw(); });
+    var tabs = seg('glass seg', ['First quote', 'Second quote'].concat(friday ? ['Friday'] : []), slot, function (i) { slot = i; opened = null; extra = null; draw(); });
   if (friday) { tabs.classList.add('three'); tabs.lastChild.classList.add('fri'); }
     return [
       updateBar(),
@@ -1049,7 +1198,8 @@ var VIEWS = {
       S.showDate && el('div', 'glass group', [
         row('cal', hijri(), gregorian(now, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), 'Events', function () { was = 'today'; tab = 'events'; draw(); })
       ].concat(soon.filter(function (c) { return c.day > now; }).slice(0, 2).map(eventRow))),
-      tabs
+      S.showPrayer && prayerCard(),
+      el('div', 'duo', [el('p', 'cap', 'Today\'s 2 quotes'), tabs])
     ].concat(slot === 2 ? fridayPage(q) : [
       card(extra || q, true),
       el('button', 'glass more', [icon('book'), extra ? 'Another quote' : 'Read another quote'], function () { extra = another(extra || q); draw(true); }),
@@ -1111,6 +1261,8 @@ var VIEWS = {
         pairOf('pattern', 'star', 'Islamic pattern', 'Soft stars behind the cards'),
         pairOf('arabic', 'text', 'Arabic text', 'Show it above the Urdu'),
         row('brush', 'Customize Today', 'Choose what the first screen shows', 'Open', function () { custom = true; draw(); })]),
+      el('p', 'cap', 'Prayer times'),
+      el('div', 'glass group', [row('dome', S.prayer ? S.prayer.name : 'Your city', S.prayer ? 'City of the prayer times' : 'Not chosen yet', S.prayer ? 'Change' : 'Set city', openPlace)]),
       el('p', 'cap', 'Notifications'),
       el('div', 'glass group', [
         time(0, 'sun', 'Morning quote'), time(1, 'moon', 'Night quote'),
@@ -1150,24 +1302,25 @@ var VIEWS = {
         el('p', '', 'Quotes of the 14 Masoomeen (a.s.)'), el('p', '', 'Version ' + S.version + ' · Quotes ' + S.contentVersion),
         el('p', '', 'Found a mistake in a quote or source? Please use Send feedback above. For religious rulings, please ask a scholar.'),
         el('p', '', MORE.credit + '.'),
-        el('p', '', 'Photos by photographers on Unsplash and Pexels. Shrine of Hazrat Masuma: Amir Pashaei, CC BY-SA 4.0. Shrine of Hazrat Zaynab: James Gordon, CC BY 2.0. Jannat al-Baqi by day: Saleh Al Hussain, CC BY 4.0. These three are from Wikimedia Commons, cropped and darkened.')])];
+        el('p', '', 'Photos by photographers on Unsplash and Pexels. Shrine of Hazrat Masuma: Amir Pashaei, CC BY-SA 4.0. Shrine of Hazrat Zaynab: James Gordon, CC BY 2.0. Jannat al-Baqi by day: Saleh Al Hussain, CC BY 4.0. These three are from Wikimedia Commons, cropped and darkened.'),
+        el('p', '', 'City list: GeoNames, CC BY 4.0.')])];
   }
 };
 function draw(keep) {
-  if (form && keep && $('fb') || keep && $('un') && document.activeElement === $('un')) return;
+  if (form && keep && $('fb') || keep && $('un') && document.activeElement === $('un') || keep && placing && $('ct') && document.activeElement === $('ct')) return;
   deep = keep ? document.querySelectorAll('#view .tile').length : 0;
-  var top = $('main').scrollTop, v = document.createDocumentFragment(), deeper = !!person || form || custom || !!event || !!life, home = tab === 'today' && !deeper;
+  var top = $('main').scrollTop, v = document.createDocumentFragment(), deeper = !!person || form || custom || placing || !!event || !!life, home = tab === 'today' && !deeper;
   document.documentElement.className = 'd' + S.design + (S.dark ? ' dark' : '') + ' s' + S.size + ' r' + S.read;
   $('art').style.display = S.pattern ? '' : 'none';
-  $('title').className = person || life ? 'ur' : ''; $('title').textContent = person || life ? S.names[(person || life) - 1] : form ? 'Send feedback' : custom ? 'Customize Today' : event ? KINDS[event.k] : TITLES[tab];
+  $('title').className = person || life ? 'ur' : ''; $('title').textContent = person || life ? S.names[(person || life) - 1] : form ? 'Send feedback' : custom ? 'Customize Today' : placing ? 'Your city' : event ? KINDS[event.k] : TITLES[tab];
   $('mark').hidden = $('word').hidden = $('sub').hidden = !home;
-  if (home) $('sub').textContent = new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + (hijri() ? ' · ' + hijri(undefined, true) : '');
+  if (home) { $('sub').textContent = ''; $('sub').append(hijri() ? el('b', '', hijri(undefined, true)) : '', el('span', '', new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}))); }
   $('back').hidden = !deeper && tab !== 'settings' && tab !== 'saved'; $('cog').hidden = $('keep').hidden = !$('back').hidden; $('opt').hidden = !life; if (!life) closeMini(); $('cog').className = 'cog' + (S.update ? ' new' : '');
-  VIEWS[form ? 'form' : custom ? 'custom' : tab]().forEach(function (e) { if (e) v.appendChild(e); });
+  VIEWS[form ? 'form' : custom ? 'custom' : placing ? 'place' : tab]().forEach(function (e) { if (e) v.appendChild(e); });
   $('view').textContent = ''; $('view').appendChild(v);
   $('nav').textContent = '';
   TABS.forEach(function (t) {
-    var b = el('button', tab === t[0] ? 'on' : '', [icon(t[2]), el('span', '', t[1])], function () { tab = was = t[0]; person = life = lifeOf = topic = 0; event = null; custom = false; kind = 0; form = false; opened = null; extra = null; query = ''; draw(); });
+    var b = el('button', tab === t[0] ? 'on' : '', [icon(t[2]), el('span', '', t[1])], function () { tab = was = t[0]; person = life = lifeOf = topic = 0; event = null; custom = placing = false; kind = 0; form = false; opened = null; extra = null; query = ''; draw(); });
     if (tab === t[0]) b.setAttribute('aria-current', 'page');
     $('nav').appendChild(b);
   });
@@ -1189,6 +1342,7 @@ function goBack() {
   if (closeFull() || closeMini()) return true;
   if (form) { form = false; draw(); return true; }
   if (custom) { custom = false; draw(); return true; }
+  if (placing) { placing = false; draw(); return true; }
   if (event) { event = null; if (was !== 'events') tab = was; draw(); return true; }
   if (tab === 'settings' && was !== 'settings') { tab = was; draw(); return true; }
   if (extra) { extra = null; draw(); return true; }

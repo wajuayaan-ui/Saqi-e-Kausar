@@ -171,6 +171,13 @@ final class Core {
 
     static final int NEWS_MINUTES = 30;
 
+    static final String STORE_LINK = "https://play.google.com/store/apps/details?id=com.wajahatali.saqiekausar";
+
+    /** The link that goes with shared pictures. Only our own page in the Play Store can replace the first one. */
+    static String link(String fromServer, String first) {
+        return STORE_LINK.equals(fromServer) ? STORE_LINK : first;
+    }
+
     static int newsMinutes(int n) {
         return Math.max(15, Math.min(24 * 60, n));
     }

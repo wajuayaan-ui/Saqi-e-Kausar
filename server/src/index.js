@@ -211,11 +211,19 @@ async function appFeedback(request, env) {
 let kept = { at: 0, rows: [] };
 /** How often the app asks, in minutes. The free plan allows 100,000 requests a day: about 2,000 phones at 30 minutes. Raise it when there are more. */
 const EVERY = 30;
+/** When the app is in the Play Store, write its address here: https://play.google.com/store/apps/details?id=com.wajahatali.saqiekausar
+ *  From then on every phone shares that link with its pictures, without an update of the app. */
+const STORE = '';
+/** Roughly where this connection is, for the prayer times. It only goes back to the phone that asked and is not kept. */
+function where(r) {
+  const lat = Number(r.cf?.latitude), lon = Number(r.cf?.longitude);
+  return r.cf?.latitude && r.cf?.longitude && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
 async function news(request, env) {
   const now = Date.now();
   if (now - kept.at > 60000 || now < kept.at) kept = { at: now, rows: await box(env).activeNews() };
   const here = place(request);
-  return json({ every: EVERY, news: kept.rows.filter(n => n.end > now && (!n.country || n.country === here)).map(({ country, ...n }) => n) });
+  return json({ every: EVERY, link: STORE, here: where(request), news: kept.rows.filter(n => n.end > now && (!n.country || n.country === here)).map(({ country, ...n }) => n) });
 }
 /** What was typed in the form, or a sentence that says what is missing. */
 function readNews(f, countries) {

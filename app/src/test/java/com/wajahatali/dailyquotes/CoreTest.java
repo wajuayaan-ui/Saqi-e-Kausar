@@ -225,7 +225,7 @@ public class CoreTest {
                 all.append(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:SWITCHES|ALARMS) = java.util.Arrays.asList\\(([^)]*)\\)").matcher(all);
         while (m.find()) for (String k : m.group(1).split(",")) kinds.put(k.trim().replace("\"", ""), "Boolean");
-        assertEquals(10, kinds.size());
+        assertEquals(12, kinds.size());
         m = java.util.regex.Pattern.compile("(?:prefs\\.get|\\.put)(Boolean|String|StringSet|Int|Long)\\(\"(\\w+)\"").matcher(all);
         int n = 0;
         while (m.find()) {
@@ -317,5 +317,51 @@ public class CoreTest {
         assertEquals(0, Core.news(a, 2000).length());
         assertEquals(15, Core.newsMinutes(1));
         assertEquals(1440, Core.newsMinutes(99999));
+    }
+
+    private static final String[][] PLACES = {{"24.7136", "46.6753", "Asia/Riyadh", "2026-12-28", "05:24 11:55 17:29"}, {"35.2979", "75.6337", "Asia/Karachi", "2026-12-28", "05:44 11:59 17:10"},
+            {"24.8608", "67.0104", "Asia/Karachi", "2026-06-21", "04:25 12:34 19:40"}, {"51.5085", "-0.1257", "Europe/London", "2026-06-21", "02:45 13:02 21:50"}};
+
+    /** Compared with api.aladhan.com, method 0 (Leva Institute, Qum). Ours are rounded up, so they may be one minute later, never earlier than the minute shown there. */
+    @Test
+    public void prayerTimes() {
+        for (String[] p : PLACES) {
+            java.time.ZoneId z = java.time.ZoneId.of(p[2]);
+            long[] t = Prayer.times(Double.parseDouble(p[0]), Double.parseDouble(p[1]), java.time.LocalDate.parse(p[3]));
+            String[] want = p[4].split(" ");
+            for (int i = 0; i < 3; i++) {
+                java.time.LocalTime is = java.time.Instant.ofEpochMilli(t[i]).atZone(z).toLocalTime(), w = java.time.LocalTime.parse(want[i]);
+                long late = java.time.Duration.between(w, is).toMinutes();
+                assertTrue(p[2] + " " + i + ": " + is + " instead of " + w, late == 0 || late == 1);
+            }
+        }
+        assertNull(Prayer.times(78.2, 15.6, java.time.LocalDate.parse("2026-12-28")));
+        for (double lat = -65; lat <= 65; lat += 5) for (double lon = -180; lon <= 180; lon += 30) for (int d = 0; d < 366; d += 7) {
+            long[] t = Prayer.times(lat, lon, java.time.LocalDate.of(2027, 1, 1).plusDays(d));
+            assertTrue(lat + " " + lon + " " + d, t == null || t[0] < t[1] && t[1] < t[2] && t[2] - t[0] < 86400000L);
+        }
+    }
+
+    @Test
+    public void onlyOurOwnStorePageCanReplaceTheLink() {
+        String ours = "https://play.google.com/store/apps/details?id=com.wajahatali.saqiekausar";
+        assertEquals(ours, Core.link(ours, "page"));
+        for (String bad : new String[] {"", null, "https://evil.test", ours + ".x", "http://play.google.com/store/apps/details?id=com.wajahatali.saqiekausar"}) assertEquals("page", Core.link(bad, "page"));
+    }
+
+    @Test
+    public void cities() throws Exception {
+        Cities c = new Cities(new String(Files.readAllBytes(Paths.get("src/main/assets/cities.txt")), "UTF-8"));
+        for (int i = 1; c.get(i) != null; i++) java.time.ZoneId.of(c.get(i).zone);
+        String[][] near = {{"35.30", "75.62", "Skardu"}, {"35.424", "75.739", "Shigar"}, {"24.93", "67.12", "Karachi"}, {"31.47", "74.41", "Lahore"}, {"24.80", "46.60", "Riyadh"}, {"24.57", "46.80", "Riyadh"},
+                {"33.60", "73.05", "Rawalpindi"}, {"33.70", "73.05", "Islamabad"}, {"33.38", "44.34", "Baghdad"}, {"51.55", "-0.20", "London"}, {"35.92", "74.31", "Gilgit"}, {"26.42", "50.08", "Dammam"}};
+        for (String[] n : near) assertEquals(n[2], c.near(Double.parseDouble(n[0]), Double.parseDouble(n[1])).name);
+        assertNull(c.near(0, -30));
+        String[][] find = {{"skar", "Skardu"}, {"SKARDU ", "Skardu"}, {"lahore", "Lahore"}, {"karachi", "Karachi"}, {"riyadh", "Riyadh"}, {"mecca", "Makkah"}, {"madina", "Madinah"}, {"سکردو", "Skardu"}, {"لاہور", "Lahore"},
+                {"اسلام آباد", "Islamabad"}, {"qatif", "Al Qatif"}, {"Al-Qatif", "Al Qatif"}, {"hunza", "Karimabad"}, {"new york", "New York City"}, {"qum", "Qom"}, {"najaf", "Najaf"}, {"mashhad", "Mashhad"}};
+        for (String[] f : find) assertEquals(f[0], f[1], c.find(f[0], 20).get(0).name);
+        assertEquals("IQ", c.find("najaf", 20).get(0).country);
+        assertTrue(c.find("a", 20).size() <= 20);
+        assertTrue(c.find(" ,|", 20).isEmpty());
     }
 }

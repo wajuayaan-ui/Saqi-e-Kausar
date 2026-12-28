@@ -69,9 +69,9 @@ test('the dashboard is private and has two separate sections', async () => {
 });
 
 test('announcements: checked first, sent once, only to the right country, and deleted', async () => {
-  const form = { 'Content-Type': 'application/x-www-form-urlencoded', Origin: H, Cookie: cookie }, news = async c => (await (await mf.dispatchFetch(H + '/api/news', { cf: { country: c } })).json());
+  const form = { 'Content-Type': 'application/x-www-form-urlencoded', Origin: H, Cookie: cookie }, news = async c => (await (await mf.dispatchFetch(H + '/api/news', { cf: { country: c, latitude: '', longitude: '' } })).json());
   const send = o => post('/announcements', new URLSearchParams({ once: id(900), kind: 'dua', days: '3', country: '', title: 'زلزلہ <b>دعا</b>', text: 'سب دعا کریں', ...o }).toString(), form);
-  assert.deepEqual(await news('SA'), { every: 30, news: [] });
+  assert.deepEqual(await news('SA'), { every: 30, link: '', here: null, news: [] });
   assert.equal((await post('/announcements', 'title=x&step=send', { ...form, Cookie: '' })).status, 303, 'only after signing in');
   assert.equal((await post('/announcements', 'title=x&step=send', { ...form, Origin: 'https://evil.test' })).status, 403);
   assert.equal((await mf.dispatchFetch(H + '/announcements', { redirect: 'manual' })).status, 303);
@@ -84,4 +84,9 @@ test('announcements: checked first, sent once, only to the right country, and de
   assert.equal((await news('PK')).news.length, 2); assert.equal((await news('SA')).news.length, 1);
   if (process.env.SHOW) { const fs = await import('node:fs'); fs.writeFileSync('/tmp/n.html', await (await see('/announcements')).text()); fs.writeFileSync('/tmp/c.html', html); }
   await post('/announcements/delete', 'id=' + n[0].id, form); assert.equal((await news('SA')).news.length, 0); assert.equal((await news('PK')).news.length, 1);
+});
+test('the place of the connection goes back to the phone, for the prayer times', async () => {
+  const here = async cf => (await (await mf.dispatchFetch(H + '/api/news', { cf })).json()).here;
+  assert.deepEqual(await here({ country: 'PK', latitude: '35.29787', longitude: '75.63372' }), { lat: 35.29787, lon: 75.63372 });
+  assert.equal(await here({ country: 'PK', latitude: '', longitude: '' }), null); assert.equal(await here({ latitude: 'x', longitude: '1' }), null);
 });

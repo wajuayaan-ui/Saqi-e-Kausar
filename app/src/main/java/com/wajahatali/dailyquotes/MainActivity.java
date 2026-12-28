@@ -14,6 +14,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.util.Base64;
@@ -51,10 +53,12 @@ public final class MainActivity extends Activity {
     private static final int[][] PAPER = {{0xFFDCEEE9, 0xFF062422}, {0xFFF1ECE0, 0xFF0C0B09}, {0xFFF6E7E5, 0xFF1C0708},
             {0xFFE3F1E3, 0xFF05200F}, {0xFFE1ECF7, 0xFF061529}, {0xFFF6ECDD, 0xFF1F130A}};
     /** On/off switches that the page may change. */
-    private static final java.util.List<String> SWITCHES = java.util.Arrays.asList("arabic", "news", "showDate", "showDhikr", "showTasbih", "pattern");
+    private static final java.util.List<String> SWITCHES = java.util.Arrays.asList("arabic", "news", "showDate", "showDhikr", "showTasbih", "showPrayer", "vibrate", "pattern");
     /** Choices with a number: "lang" and "read" are the language (0 English, 1 Urdu) and text size of the biographies. */
     private static final java.util.List<String> CHOICES = java.util.Arrays.asList("theme", "size", "hijri", "design", "lang", "read");
     private static final java.util.List<String> ALARMS = java.util.Arrays.asList("morning", "night", "friday", "events");
+
+    private static final int ASK_PLACE = 2;
 
     /** True while the user is looking at the app. */
     static volatile boolean visible;
@@ -207,6 +211,9 @@ public final class MainActivity extends Activity {
             @Override public void run() { QuoteWidget.refreshAll(getApplicationContext()); }
         }, "widget").start();
         refresh();
+        if (Place.old(this)) Place.locate(getApplicationContext(), new Place.Done() {
+            @Override public void done(boolean ok) { if (ok) refresh(); }
+        });
         long age = System.currentTimeMillis() - Store.get(this).prefs.getLong("checked", 0);
         if (age > CHECK_EVERY || age < 0) checkNow(false);
         long newsAge = System.currentTimeMillis() - Store.get(this).prefs.getLong("newsAt", 0);
@@ -240,7 +247,25 @@ public final class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
+        if (code == ASK_PLACE && results.length > 0) {
+            if (results[0] == PackageManager.PERMISSION_GRANTED) locate();
+            else placed("denied");
+        }
         refresh();
+    }
+
+    private void placed(String how) {
+        js("window.placed && placed('" + how + "')");
+    }
+
+    private void locate() {
+        if (!Place.on(this)) {
+            placed("off");
+            return;
+        }
+        Place.locate(getApplicationContext(), new Place.Done() {
+            @Override public void done(boolean ok) { placed(ok ? "ok" : "failed"); }
+        });
     }
 
     private void refresh() {
@@ -345,8 +370,10 @@ public final class MainActivity extends Activity {
             o.put("moons", moons);
             o.put("day", today.toEpochDay());
             o.put("announcements", News.current(me));
+            o.put("prayer", Place.state(me));
+            o.put("placeMode", Place.mode(me));
             o.put("design", s.design());
-            o.put("dhikr", new JSONArray(s.prefs.getString("dhikr", "[0,0,0]")));
+            o.put("dhikr", new JSONArray(s.prefs.getString("dhikr", "[0,0,0,0]")));
             o.put("fridayCard", Store.friday());
             o.put("fullName", s.fullName());
             o.put("lang", s.prefs.getInt("lang", 1));
@@ -443,13 +470,64 @@ public final class MainActivity extends Activity {
             } catch (NumberFormatException ignored) { }
         }
 
-        /** Keeps the two counters of today: the day, the dhikr of the day, the tasbih. */
+        /** Cities for the prayer times: [number, name, country]. */
         @JavascriptInterface
-        public void count(int day, int dhikr, int tasbih, final boolean done) {
-            Store.get(me).prefs.edit().putString("dhikr", "[" + day + "," + dhikr + "," + tasbih + "]").apply();
+        public String cities(String words) {
+            JSONArray out = new JSONArray();
+            for (Cities.City c : Place.cities(me).find(words, 30)) out.put(new JSONArray().put(c.index).put(c.name).put(Place.country(c.country)));
+            return out.toString();
+        }
+
+        @JavascriptInterface
+        public boolean city(int index) {
+            return Place.pick(me, index);
+        }
+
+        /** The phone's own location, with Android's question the first time. */
+        @JavascriptInterface
+        public void locate() {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
-                    if (web != null) web.performHapticFeedback(done ? android.view.HapticFeedbackConstants.LONG_PRESS : android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                    if (Place.allowed(me)) me.locate();
+                    else requestPermissions(new String[] {Place.PERMISSION}, ASK_PLACE);
+                }
+            });
+        }
+
+        /** The city of the internet connection. */
+        @JavascriptInterface
+        public void online() {
+            final android.content.SharedPreferences p = Store.get(me).prefs;
+            final String mode = Place.mode(me);
+            final long before = System.currentTimeMillis();
+            p.edit().putString("placeMode", Place.NET).commit();
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    News.check(getApplicationContext());
+                    final boolean ok = p.getLong("placeAt", 0) >= before;
+                    if (!ok) p.edit().putString("placeMode", mode).commit(); // Nothing found: the old choice stays.
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() { placed(ok ? "ok" : "offline"); }
+                    });
+                }
+            }, "place").start();
+        }
+
+        /** Keeps the counters of today: the day, the dhikr of the day, the tasbih and how many are completed. "feel": 0 nothing, 1 a tap, 2 a part is complete, 3 everything. */
+        @JavascriptInterface
+        public void count(int day, int dhikr, int tasbih, int rounds, final int feel) {
+            Store s = Store.get(me);
+            s.prefs.edit().putString("dhikr", "[" + day + "," + dhikr + "," + tasbih + "," + rounds + "]").apply();
+            if (feel == 0 || !s.on("vibrate")) return;
+            if (feel > 1) {
+                Vibrator v = getSystemService(Vibrator.class);
+                if (v != null && v.hasVibrator()) v.vibrate(feel == 2 ? VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE)
+                        : VibrationEffect.createWaveform(new long[] {0, 180, 120, 180, 120, 320}, -1));
+                return;
+            }
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (web != null) web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
                 }
             });
         }
@@ -465,6 +543,7 @@ public final class MainActivity extends Activity {
             try {
                 Uri uri = ImageProvider.save(me, Base64.decode(base64, Base64.DEFAULT));
                 Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
+                        .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_picture, Store.get(me).link()))
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(ClipData.newRawUri(null, uri));
                 Intent any = Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -540,7 +619,7 @@ public final class MainActivity extends Activity {
             } else if (what.equals("download")) {
                 return open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.site_url))));
             } else if (what.equals("friends")) {
-                return open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app)), null));
+                return open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app, Store.get(me).link())), null));
             } else if (what.equals("privacy")) {
                 return open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url))));
             } else if (what.equals("whatsapp")) {

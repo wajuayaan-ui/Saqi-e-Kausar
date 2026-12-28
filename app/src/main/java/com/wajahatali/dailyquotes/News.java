@@ -41,7 +41,7 @@ final class News {
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setOverrideDeadline(10 * 60000L).build());
     }
 
-    /** Returns true if the list changed. Without internet the last list stays. */
+    /** Returns true if the list or the city of the prayer times changed. Without internet the last list stays. */
     static synchronized boolean check(Context c) {
         Store s = Store.get(c);
         HttpURLConnection h = null;
@@ -60,6 +60,8 @@ final class News {
             for (int i = 0; i < fresh.length(); i++) top = Math.max(top, fresh.getJSONObject(i).getLong("id"));
             s.prefs.edit().putString("newsList", fresh.toString()).putLong("newsSeen", top).putLong("newsAt", System.currentTimeMillis())
                     .putInt("newsEvery", Core.newsMinutes(o.optInt("every", Core.NEWS_MINUTES))).commit();
+            s.prefs.edit().putString("link", o.optString("link")).apply();
+            boolean moved = Place.fromNet(c, o.optJSONObject("here"));
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             for (int i = 0; i < old.length(); i++) {
                 long id = old.getJSONObject(i).getLong("id");
@@ -71,7 +73,7 @@ final class News {
             if (!first && s.on("news")) for (int i = fresh.length() - 1; i >= 0; i--) {
                 if (fresh.getJSONObject(i).getLong("id") > seen) show(c, fresh.getJSONObject(i));
             }
-            return !fresh.toString().equals(old.toString());
+            return moved || !fresh.toString().equals(old.toString());
         } catch (Exception e) {
             return false;
         } finally {

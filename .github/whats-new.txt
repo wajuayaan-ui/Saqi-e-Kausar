@@ -1,6 +1,8 @@
-Every name now with its honour, and a tidier developer card.
+Prayer times for your city, and a new Tasbih tab.
 
-- 14 Sitary: "Hazrat", "Imam" and the honour signs (ؐ and ؑ) added on every name, in Urdu and English
-- The same signs added in 55 quotes and in More. No other word was changed
-- The developer card is short now: tap the arrow to read the full message. My portfolio is always visible
-- Contact me moved below the developer card
+- Prayer times on the Today screen: Fajr, Zuhr and Maghrib by the Shia (Jafari) method. They work without internet
+- The city is found by internet. You can also use the location of your phone, or search any city: Skardu, Lahore, Karachi, Riyadh and more
+- Tasbih tab: the circle has three parts in three colours, with a vibration after each part
+- "Today's 2 quotes" replaces the Morning and Night buttons
+- Every picture you share now carries the link of the app
+- The Islamic date is highlighted at the top
