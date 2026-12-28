@@ -16,9 +16,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Two of each newer Android: the virtual phones sometimes stop by themselves.
-          - { api: 29, target: google_apis, arch: x86_64, n: 1, gpu: swiftshader_indirect }
-          - { api: 31, target: google_apis, arch: x86_64, n: 1, gpu: swiftshader_indirect }
+          # The virtual phones sometimes stop by themselves. For Android 10 and 12 use diag.sh: the screen reader gets stuck there.
+          - { api: 35, target: default, arch: x86_64, n: 1, gpu: swiftshader_indirect }
+          - { api: 35, target: default, arch: x86_64, n: 2, gpu: swiftshader_indirect }
+          - { api: 34, target: default, arch: x86_64, n: 1, gpu: swiftshader_indirect }
+          - { api: 30, target: google_apis, arch: x86_64, n: 1, gpu: swiftshader_indirect }
+          - { api: 28, target: google_apis, arch: x86_64, n: 1, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -54,7 +57,7 @@ jobs:
           heap-size: 512M
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim
-          script: bash .github/phone-test/diag.sh
+          script: bash .github/phone-test/run.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
