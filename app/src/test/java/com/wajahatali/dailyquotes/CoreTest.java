@@ -183,7 +183,7 @@ public class CoreTest {
                 assertTrue(e.getString("id"), ids.contains(e.getJSONArray("more").getJSONArray(k).getString(0)));
                 own.add(e.getJSONArray("more").getJSONArray(k).getString(1));
             }
-            assertEquals("seven different pictures for " + e.getString("id"), 7, own.size());
+            assertTrue("twelve different pictures for " + e.getString("id") + ": " + own.size(), own.size() >= 12);
             used.addAll(own);
         }
         org.json.JSONArray friday = new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/friday.json")), "UTF-8")).getJSONArray("quotes");
@@ -250,8 +250,8 @@ public class CoreTest {
     }
 
     @Test public void eventsComeOnTheirDay() throws Exception {
-        assertEquals("e7-13-1", on(LocalDate.of(2026, 12, 22), 0));
-        assertEquals("a moon seen one day later", "e7-13-1", on(LocalDate.of(2026, 12, 23), -1));
+        assertEquals("e7-13-1 e7-13-2", on(LocalDate.of(2026, 12, 22), 0));
+        assertEquals("a moon seen one day later", "e7-13-1 e7-13-2", on(LocalDate.of(2026, 12, 23), -1));
         assertEquals("", on(LocalDate.of(2026, 12, 26), 0));
         // Every event comes exactly once in each Islamic year, also those on the last day of a month.
         for (int year = 1448; year < 1460; year++) {
@@ -278,16 +278,18 @@ public class CoreTest {
         org.json.JSONArray groups = more(), quotes = new JSONObject(text()).getJSONArray("quotes");
         Set<String> ids = new HashSet<>(), list = new HashSet<>();
         for (int i = 0; i < quotes.length(); i++) list.add(quotes.getJSONObject(i).getString("id"));
+        Set<String> verse = new HashSet<>();
+        for (int g = 0; g < groups.length(); g++) for (int i = 0; i < groups.getJSONObject(g).getJSONArray("quotes").length(); i++) verse.add(groups.getJSONObject(g).getJSONArray("quotes").getJSONObject(i).getString("id"));
         int verses = 0;
         for (int g = 0; g < groups.length(); g++) {
             JSONObject group = groups.getJSONObject(g);
             org.json.JSONArray q = group.getJSONArray("quotes"), more = group.optJSONArray("ids");
             assertFalse(group.getString("title").isEmpty());
-            for (int i = 0; more != null && i < more.length(); i++) assertTrue(more.getString(i), list.contains(more.getString(i)));
+            for (int i = 0; more != null && i < more.length(); i++) assertTrue(more.getString(i), list.contains(more.getString(i)) || verse.contains(more.getString(i)));
             for (int i = 0; i < q.length(); i++) {
                 JSONObject v = q.getJSONObject(i);
                 String id = v.getString("id"), arabic = "(?s).*[\\u0600-\\u06ff].*";
-                assertTrue(id, ids.add(id) && id.matches("[a-z]\\d+(-\\d+)?|[a-z]-\\d+"));
+                assertTrue(id, ids.add(id) && id.matches("[a-z]\\d+(-\\d+[a-z]?)?|[a-z]-\\d+"));
                 assertTrue(id, v.getString("name").matches(arabic) && v.getString("ur").matches(arabic) && !v.getString("ur").contains("(ع)"));
                 assertTrue(id, v.getString("src").matches("[\\x20-\\x7e]+"));
                 if (id.startsWith("v")) {
@@ -297,15 +299,15 @@ public class CoreTest {
                 if (v.has("en")) assertFalse(id, v.has("ar") || v.getString("en").matches(arabic));
             }
         }
-        assertEquals(71, verses);
-        assertEquals(182, ids.size());
+        assertEquals(156, verses);
+        assertEquals(375, ids.size());
     }
 
     @Test public void eventReminderTimes() throws Exception {
         LocalDate d = LocalDate.of(2026, 12, 26);
-        // 25 Rajab, martyrdom of Imam al-Kazim, is 3 January 2027.
+        // 20 Rajab, birth of Bibi Sakina, is 29 December 2026.
         long t = Core.nextEvent(at(RIYADH, 26, 9, 0), RIYADH, 480, events(), Core.moons(d), 0);
-        assertEquals(LocalDate.of(2027, 1, 3).atTime(8, 0).atZone(RIYADH).toInstant().toEpochMilli(), t);
+        assertEquals(LocalDate.of(2026, 12, 29).atTime(8, 0).atZone(RIYADH).toInstant().toEpochMilli(), t);
         assertEquals(LocalDate.of(2026, 12, 22).toEpochDay(), Core.dueDay(at(RIYADH, 22, 8, 0), RIYADH, 480));
         assertEquals(-1, Core.dueDay(at(RIYADH, 22, 7, 59), RIYADH, 480));
         assertEquals(-1, Core.dueDay(at(RIYADH, 22, 12, 0), RIYADH, 480));

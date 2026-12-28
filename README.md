@@ -2,7 +2,7 @@
 
 **[Download the app](https://github.com/wajuayaan-ui/Saqi-e-Kausar/releases/latest/download/Saqi-e-Kausar.apk)** · [Website](https://wajuayaan-ui.github.io/Saqi-e-Kausar/) · [Privacy policy](https://wajuayaan-ui.github.io/Saqi-e-Kausar/privacy.html)
 
-Free Android app with 675 quotes of the 14 Masoomeen (a.s.) in Urdu, with Arabic and sources. One in the morning and one at night, in every time zone.
+Free Android app with 2,283 quotes of the 14 Masoomeen (a.s.) in Urdu, with Arabic and sources. One in the morning and one at night, in every time zone.
 
 - Each quote in the theme of its Masoom: Madina, Najaf, Karbala, Kadhimiya, Mashhad, Samarra and Jamkaran
 - Full-screen pictures for WhatsApp status

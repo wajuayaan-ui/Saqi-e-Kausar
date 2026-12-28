@@ -1,6 +1,7 @@
-The Today screen stays in place when you change the quote.
+More sayings, Quran verses and pictures.
 
-- Tapping First quote or Second quote no longer jumps to the top of the screen
-- Smaller buttons, with a new button in the middle that shows a random quote
-- The Tasbih is only on the Today screen again. Its vibration can be switched off in Customize Today
-- The app version is shown only on the last card of Settings
+- The Masoomeen tab is now called Quotes, so it is no longer mixed up with 14 Sitary
+- 239 new sayings of the Masoomeen (a.s.), each checked against its book, and better Urdu for 100 more
+- 85 more Quran verses by topic, and 108 lines of world wisdom, in More
+- 6 more Islamic events, and at least 12 different pictures for every event
+- 31 new photos of the holy places

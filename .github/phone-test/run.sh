@@ -6,20 +6,27 @@ ADB=$(command -v adb); adb() { timeout 100 "$ADB" "$@"; } # a command that hangs
 adb root > /dev/null; sleep 4; adb wait-for-device
 adb shell settings put global hide_error_dialogs 1; sleep 45 # let the virtual phone finish starting
 adb shell settings put global window_animation_scale 0; adb shell settings put system accelerometer_rotation 0
-screen() { adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml > dump.txt 2>&1; adb shell cat /sdcard/u.xml 2> /dev/null; }
+# the launcher of a slow virtual phone may show a box over the app: close it
+box() { local b; b=$(tr '>' '\n' < seen.xml | grep -F 'text="Wait"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); [ -n "$b" ] && { set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; return 0; }; return 1; }
+dump() { adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml > dump.txt 2>&1; adb shell cat /sdcard/u.xml 2> /dev/null; }
+look() { [ -e looked ] && return; touch looked; echo 'LOAD:'; adb shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; adb exec-out screencap -p > l.png; python3 -c "import PIL" 2> /dev/null || pip -q install --break-system-packages pillow > /dev/null 2>&1; python3 -c "
+import io,base64
+from PIL import Image
+a=Image.open('l.png').convert('RGB'); a.thumbnail((400,900)); b=io.BytesIO(); a.save(b,'JPEG',quality=60); print('LOOK '+base64.b64encode(b.getvalue()).decode())"; }
+screen() { dump > seen.xml; if box; then dump > seen.xml; fi; cat seen.xml; }
 has() { # has "words" what
   for _ in 1 2 3 4 5 6 7 8; do if screen | grep -qF "$1"; then echo "ok    $2"; return 0; fi; sleep 3; done
-  echo "WRONG $2 ($1 not on the screen)"; screen | grep -oE '(text|content-desc)="[^"]+"' | head -20; cat dump.txt; shot wrong; adb shell dumpsys window | grep mCurrentFocus; BAD=1; return 1; }
+  echo "WRONG $2 ($1 not on the screen)"; screen | grep -oE '(text|content-desc)="[^"]+"' | head -20; cat dump.txt; look; shot wrong; adb shell dumpsys window | grep mCurrentFocus; BAD=1; return 1; }
 hasnot() { if screen | grep -qF "$1"; then echo "WRONG $2"; BAD=1; else echo "ok    $2"; fi; }
-at() { screen | tr '>' '\n' | grep -F "$1" | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '; }
+at() { screen | tr '>' '\n' | grep -iF "$1" | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '; }
 press() { local b; for _ in 1 2 3 4 5; do b=$(at "$1"); [ -n "$b" ] && break; sleep 3; done
-  [ -z "$b" ] && { echo "WRONG cannot tap $1"; BAD=1; return; }; set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
+  [ -z "$b" ] && { echo "WRONG cannot tap $1"; look; BAD=1; return; }; set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
 tap() { press "=\"$1\""; }
 part() { press "$1"; }
 down() { # scrolls until "words" is in the middle of the screen: the list also names what is still below
   local b; for _ in $(seq 25); do b=$(at "=\"$1\""); if [ -n "$b" ]; then set -- "$1" $b; [ $((($3 + $5) / 2)) -gt 500 ] && [ $((($3 + $5) / 2)) -lt 2500 ] && [ $(($5 - $3)) -gt 60 ] && return 0; fi; adb shell input swipe 700 2000 700 1200 400; sleep 2; done; echo "WRONG cannot scroll to $1"; BAD=1; }
 mkdir -p shots; N=0; shot() { N=$((N + 1)); adb exec-out screencap -p > "shots/$(printf %02d $N)-$1.png"; }
-start() { adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
+start() { adb get-state > /dev/null 2>&1 || { echo "STOPPED: the virtual phone itself stopped, not the app"; exit 9; }; adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
 stop() { adb shell am force-stop $P; sleep 1; }
 perm() { adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2> /dev/null; adb shell appops set $P SCHEDULE_EXACT_ALARM allow 2> /dev/null; }
 echo "== the version that is on the phones now"
@@ -34,10 +41,10 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 31 ]; then # t
   part "Prayer times"; part "Use my location"; sleep 3; shot ask; part "While using the app"; ( for _ in $(seq 8); do sleep 2; for v in network fused; do adb shell cmd location providers set-test-provider-location $v --location 31.55,74.34; done; done ) > /dev/null 2>&1; has "Lahore" "the location of the phone"; shot located
 fi
 adb shell input swipe 700 1900 700 1500 900; sleep 1; down "Second quote"; for _ in 1 2 3 4; do sleep 1; Y=$(at '="Second quote"'); [ -n "$Y" ] && break; done; for t in '="Second quote"' "Random quote" '="First quote"'; do part "$t"; for _ in 1 2 3 4; do Z=$(at '="Second quote"'); [ -n "$Z" ] && break; sleep 1; done; [ -n "$Y" ] && [ "$Y" = "$Z" ] && echo "ok    the screen stays in place: $t" || { echo "WRONG the screen moved after $t: $Y to $Z"; BAD=1; }; shot "quotes"; done
-tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Masoomeen; has "quotes" "Masoomeen"; adb shell input keyevent 4; sleep 1; tap "Saved quotes"; hasnot "No saved quotes" "the quote saved in the old version is still there"; shot saved; adb shell input keyevent 4; sleep 1
+tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Quotes; has "quotes" "Quotes"; adb shell input keyevent 4; sleep 1; tap "Saved quotes"; hasnot "No saved quotes" "the quote saved in the old version is still there"; shot saved; adb shell input keyevent 4; sleep 1
 tap "14 Sitary"; part "امام علی علیہ السلام"; has "مختصر معلومات" "a biography in Urdu"; hasnot "Larger text" "no bar over the text"; shot life-ur; press "Language and text size"; has "Larger text" "the small settings open from the icon"; shot life-set; tap English; has "Quick facts" "and in English"; tap "Larger text"; adb shell input keyevent 4; sleep 1; hasnot "Larger text" "Back closes only the small settings"; has "Quick facts" "and the biography is still open"; adb shell input swipe 700 1800 700 700 300; sleep 2; shot life-en; adb shell "grep -E 'lang|read' $X" | grep -q '"read" value="2"' && echo "ok    text size is kept" || { echo "WRONG text size not kept"; BAD=1; }; adb shell input keyevent 4; sleep 1; has "Fourteen stars" "Back to the list"
-tap More; has "205 pictures" "More"; shot more; part "جنہوں نے (گناہ پر گناہ"; has "2 of 10" "a verse"; sleep 2; shot verse; adb shell input keyevent 4; sleep 1
-tap Masoomeen; part "امام علی علیہ السلام"; has "Tap one to read and share" "small pictures"; shot small; part "یہ نہ دیکھو کہ کس نے کہا"; has "2 of" "the full picture"; shot full
+tap More; has "400 pictures" "More"; shot more; part "اور لوگوں کے ساتھ ہمیشہ اچھی بات"; has "2 of 21" "a verse"; sleep 2; shot verse; adb shell input keyevent 4; sleep 1
+tap Quotes; part "امام علی علیہ السلام"; has "Tap one to read and share" "small pictures"; shot small; part "یہ مت دیکھو کہ کہنے والا کون ہے"; has "2 of" "the full picture"; shot full
 tap Save; sleep 1; has '"Saved"' "bookmarked from the full picture"; adb shell "grep -A4 '\"saved\"' $X" | grep -c "<string>" | grep -q 2 && echo "ok    and kept" || { echo "WRONG not kept"; BAD=1; }
 tap WhatsApp; sleep 6; adb shell dumpsys window | grep mCurrentFocus | grep -qiE "chooser|resolver" && echo "ok    the picture goes to other apps" || { echo "WRONG no share window for WhatsApp"; adb shell dumpsys window | grep mCurrentFocus; BAD=1; }
 adb shell input keyevent 4; sleep 2; has "2 of" "back to the picture"; adb shell input keyevent 4; sleep 1; has "Tap one to read" "Back closes the picture"; tap Back
