@@ -1,8 +1,6 @@
-Prayer times for your city, and a new Tasbih tab.
+The Today screen stays in place when you change the quote.
 
-- Prayer times on the Today screen: Fajr, Zuhr and Maghrib by the Shia (Jafari) method. They work without internet
-- The city is found by internet. You can also use the location of your phone, or search any city: Skardu, Lahore, Karachi, Riyadh and more
-- Tasbih tab: the circle has three parts in three colours, with a vibration after each part
-- "Today's 2 quotes" replaces the Morning and Night buttons
-- Every picture you share now carries the link of the app
-- The Islamic date is highlighted at the top
+- Tapping First quote or Second quote no longer jumps to the top of the screen
+- Smaller buttons, with a new button in the middle that shows a random quote
+- The Tasbih is only on the Today screen again. Its vibration can be switched off in Customize Today
+- The app version is shown only on the last card of Settings

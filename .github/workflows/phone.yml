@@ -40,7 +40,7 @@ jobs:
           sed -i "s#<string name=\"server_url\"[^<]*#<string name=\"server_url\" translatable=\"false\">https://raw.githubusercontent.com/$GITHUB_REPOSITORY/phone-test/.github/phone-test#" app/src/main/res/values/strings.xml
           gradle --no-daemon -q assembleGithubRelease
           cp app/build/outputs/apk/github/release/app-github-release.apk test.apk
-          curl -sfL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.13.0/Saqi-e-Kausar.apk"
+          curl -sfL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.14.0/Saqi-e-Kausar.apk"
           ls -l ./*.apk
       - name: Allow the fast virtual phone
         run: |

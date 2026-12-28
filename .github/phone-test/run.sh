@@ -23,7 +23,7 @@ start() { adb shell am start -W -n $A > /dev/null; sleep "${1:-6}"; }
 stop() { adb shell am force-stop $P; sleep 1; }
 perm() { adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2> /dev/null; adb shell appops set $P SCHEDULE_EXACT_ALARM allow 2> /dev/null; }
 echo "== the version that is on the phones now"
-adb install -r old.apk > /dev/null; perm; start 15; has "Morning" "the old version opens"; tap Masoomeen; part "امام علی علیہ السلام"; part "ہر شخص کی قیمت"; tap Save; stop; adb shell "grep -A2 '\"saved\"' $X"
+adb install -r old.apk > /dev/null; perm; start 15; has "First quote" "the old version opens"; tap Masoomeen; part "امام علی علیہ السلام"; part "ہر شخص کی قیمت"; tap Save; stop; adb shell "grep -A2 '\"saved\"' $X"
 echo "== update to the new version"
 adb install -r new.apk; perm; start 8
 shot today; has "First quote" "Today opens after the update"; has "Rajab" "Islamic month"; has "14 Sitary" "menu"
@@ -33,7 +33,7 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 31 ]; then # t
   adb shell appops set com.android.shell android:mock_location allow; adb shell cmd location set-location-enabled true; for v in network fused; do adb shell cmd location providers add-test-provider $v; adb shell cmd location providers set-test-provider-enabled $v true; adb shell cmd location providers set-test-provider-location $v --location 31.55,74.34; done
   part "Prayer times"; part "Use my location"; sleep 3; shot ask; part "While using the app"; ( for _ in $(seq 8); do sleep 2; for v in network fused; do adb shell cmd location providers set-test-provider-location $v --location 31.55,74.34; done; done ) > /dev/null 2>&1; has "Lahore" "the location of the phone"; shot located
 fi
-tap Tasbih; has "SubhanAllah" "Tasbih"; for _ in $(seq 35); do adb shell input tap 720 1300; done; sleep 2; shot tasbih; has "Complete" "the first part of the circle is complete"; adb shell "grep dhikr $X" | grep -qE ",(3[45]),0\]" && echo "ok    and kept" || { echo "WRONG count"; adb shell "grep dhikr $X"; BAD=1; }
+adb shell input swipe 700 1900 700 1500 900; sleep 1; down "Second quote"; for _ in 1 2 3 4; do sleep 1; Y=$(at '="Second quote"'); [ -n "$Y" ] && break; done; for t in '="Second quote"' "Random quote" '="First quote"'; do part "$t"; for _ in 1 2 3 4; do Z=$(at '="Second quote"'); [ -n "$Z" ] && break; sleep 1; done; [ -n "$Y" ] && [ "$Y" = "$Z" ] && echo "ok    the screen stays in place: $t" || { echo "WRONG the screen moved after $t: $Y to $Z"; BAD=1; }; shot "quotes"; done
 tap Events; shot events; has "Shaban 1448" "Events"; tap "14 Sitary"; shot sitary; has "Fourteen stars" "14 Sitary"; tap Masoomeen; has "quotes" "Masoomeen"; adb shell input keyevent 4; sleep 1; tap "Saved quotes"; hasnot "No saved quotes" "the quote saved in the old version is still there"; shot saved; adb shell input keyevent 4; sleep 1
 tap "14 Sitary"; part "امام علی علیہ السلام"; has "مختصر معلومات" "a biography in Urdu"; hasnot "Larger text" "no bar over the text"; shot life-ur; press "Language and text size"; has "Larger text" "the small settings open from the icon"; shot life-set; tap English; has "Quick facts" "and in English"; tap "Larger text"; adb shell input keyevent 4; sleep 1; hasnot "Larger text" "Back closes only the small settings"; has "Quick facts" "and the biography is still open"; adb shell input swipe 700 1800 700 700 300; sleep 2; shot life-en; adb shell "grep -E 'lang|read' $X" | grep -q '"read" value="2"' && echo "ok    text size is kept" || { echo "WRONG text size not kept"; BAD=1; }; adb shell input keyevent 4; sleep 1; has "Fourteen stars" "Back to the list"
 tap More; has "205 pictures" "More"; shot more; part "جنہوں نے (گناہ پر گناہ"; has "2 of 10" "a verse"; sleep 2; shot verse; adb shell input keyevent 4; sleep 1
@@ -65,7 +65,7 @@ pip -q install pillow > /dev/null 2>&1 || pip -q install --break-system-packages
 python3 - <<'P'
 import glob, io, base64
 from PIL import Image
-f = [x for x in sorted(glob.glob('shots/*.png')) if any(k in x for k in ('today', 'prayer', 'tasbih', 'city', 'life', 'more', 'verse', 'contact', 'full', 'friday'))]
+f = [x for x in sorted(glob.glob('shots/*.png')) if any(k in x for k in ('today', 'prayer', 'quotes', 'city', 'life', 'more', 'verse', 'contact', 'full', 'friday'))]
 w = Image.new('RGB', (300 * len(f), 650))
 for i, x in enumerate(f): w.paste(Image.open(x).convert('RGB').resize((296, 640)), (300 * i, 0))
 b = io.BytesIO(); w.save(b, 'JPEG', quality=62); print('PICTURE ' + base64.b64encode(b.getvalue()).decode())
