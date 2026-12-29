@@ -76,6 +76,10 @@ public final class MainActivity extends Activity {
         if (!s.prefs.contains("installed")) s.prefs.edit().putLong("installed", System.currentTimeMillis()).commit();
         Reminders.createChannel(this);
         if (state == null) readIntent(getIntent());
+        // The quotes are read while the screen is being made, so both are ready at the same time.
+        new Thread(new Runnable() {
+            @Override public void run() { Store.get(getApplicationContext()).quotes(); }
+        }, "quotes").start();
         buildScreen();
         if (Build.VERSION.SDK_INT >= 33) {
             registerBack();
@@ -204,13 +208,16 @@ public final class MainActivity extends Activity {
         super.onResume();
         visible = true;
         if (web != null) web.onResume();
-        Reminders.schedule(this);
-        Updater.schedule(this);
-        News.schedule(this);
-        new Thread(new Runnable() {
-            @Override public void run() { QuoteWidget.refreshAll(getApplicationContext()); }
-        }, "widget").start();
         refresh();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                android.content.Context c = getApplicationContext();
+                Reminders.schedule(c);
+                Updater.schedule(c);
+                News.schedule(c);
+                QuoteWidget.refreshAll(c);
+            }
+        }, "widget").start();
         if (Place.old(this)) Place.locate(getApplicationContext(), new Place.Done() {
             @Override public void done(boolean ok) { if (ok) refresh(); }
         });
@@ -338,7 +345,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String quotes() {
-            return Store.get(me).quotes().toString();
+            return Store.get(me).quotesText();
         }
 
         @JavascriptInterface
@@ -347,14 +354,18 @@ public final class MainActivity extends Activity {
             LocalDate today = LocalDate.now(Reminders.zone());
             JSONObject o = new JSONObject();
             o.put("names", new JSONArray(java.util.Arrays.asList(Store.NAMES)));
-            o.put("today", new JSONArray()
-                    .put(s.forSlot(Core.slotKey(today, Core.MORNING)).getString("id"))
-                    .put(s.forSlot(Core.slotKey(today, Core.NIGHT)).getString("id")));
+            JSONObject morning = s.forSlot(Core.slotKey(today, Core.MORNING)), night = s.forSlot(Core.slotKey(today, Core.NIGHT));
+            o.put("today", new JSONArray().put(morning.getString("id")).put(night.getString("id")));
+            // These quotes in full: the first screen does not have to wait for all the others.
+            JSONArray cards = new JSONArray().put(morning).put(night);
+            o.put("cards", cards);
             if (openSlot == Reminders.FRIDAY_SLOT) {
                 o.put("open", new JSONObject().put("slot", 2).put("id", Store.FRIDAY));
                 openSlot = -1;
             } else if (openSlot >= 0) {
-                o.put("open", new JSONObject().put("slot", Core.slotOf(openSlot)).put("id", s.forSlot(openSlot).getString("id")));
+                JSONObject q = s.forSlot(openSlot);
+                cards.put(q);
+                o.put("open", new JSONObject().put("slot", Core.slotOf(openSlot)).put("id", q.getString("id")));
                 openSlot = -1;
             }
             if (openEvent != null) {
@@ -435,12 +446,12 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String events() {
-            return Store.get(me).events().toString();
+            return Store.get(me).asset("events.json");
         }
 
         @JavascriptInterface
         public String friday() {
-            return Store.get(me).fridayPage().toString();
+            return Store.get(me).asset("friday.json");
         }
 
         /** The biographies of the 14 Masoomeen. */

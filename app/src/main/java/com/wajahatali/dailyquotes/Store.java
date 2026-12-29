@@ -10,9 +10,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import org.json.JSONArray;
@@ -35,12 +33,14 @@ final class Store {
             + "\"ar\":\"اَللّٰهُمَّ صَلِّ عَلىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَعَجِّل فَرَجَهُم\","
             + "\"ur\":\"اے اللہ! محمدؐ اور آلِ محمدؐ پر درود بھیج اور ان کی کشائش میں جلدی فرما۔\","
             + "\"src\":\"Salawat for Friday\"}";
-    private static final int KEEP_SLOTS = 14;
+    private static final int KEEP_SLOTS = 120;
 
     private static Store instance;
     private final Context app;
     final SharedPreferences prefs;
     private JSONObject data;
+    /** True when the quotes come from a download and not from inside the app. */
+    private boolean downloaded;
     private JSONObject themes;
     private JSONArray events;
     private JSONObject fridayPage;
@@ -57,7 +57,12 @@ final class Store {
         prefs = app.getSharedPreferences("app", Context.MODE_PRIVATE);
         // Version 1.9.0 kept the announcements under the name of their on/off switch.
         if (prefs.getAll().get("news") instanceof String) prefs.edit().remove("news").commit();
-        data = load();
+    }
+
+    /** The quotes are read when they are first needed, so the screen does not wait for them. */
+    private synchronized JSONObject data() {
+        if (data == null) data = load();
+        return data;
     }
 
     private AtomicFile file() {
@@ -77,7 +82,10 @@ final class Store {
         }
         try {
             JSONObject saved = Core.validate(new String(file().readFully(), StandardCharsets.UTF_8));
-            if (saved.getInt("version") > bundled.getInt("version")) return saved;
+            if (saved.getInt("version") > bundled.getInt("version")) {
+                downloaded = true;
+                return saved;
+            }
         } catch (Exception ignored) {
             // Nothing downloaded yet, or the file is damaged: use the quotes inside the app.
         }
@@ -100,7 +108,7 @@ final class Store {
     }
 
     synchronized int version() {
-        return data.optInt("version");
+        return data().optInt("version");
     }
 
     /** Saves a download only if it is valid and newer. Returns true if quotes changed. */
@@ -117,11 +125,23 @@ final class Store {
             throw e;
         }
         data = fresh;
+        downloaded = true;
         return true;
     }
 
     synchronized JSONArray quotes() {
-        return data.optJSONArray("quotes");
+        return data().optJSONArray("quotes");
+    }
+
+    /** The same quotes as text, for the page. */
+    synchronized String quotesText() {
+        data();
+        if (downloaded) try {
+            return new String(file().readFully(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return data.toString();
+        }
+        return asset("quotes.json");
     }
 
     static JSONObject friday() {
@@ -195,25 +215,41 @@ final class Store {
             map = new JSONObject();
         }
         String name = String.valueOf(key);
-        JSONObject q = byId(map.optString(name));
-        if (q != null) return q;
+        JSONObject q = byId(map.optString(name)), before = byId(map.optString(String.valueOf(key - 1)));
+        // Up to version 1.15 the morning and the night could have the same Masoom: such a quote is chosen again.
+        if (q != null && (before == null || before.optInt("m") != q.optInt("m"))) return q;
 
-        JSONArray a = quotes();
-        List<String> ids = new ArrayList<String>();
-        for (int i = 0; i < a.length(); i++) ids.add(a.optJSONObject(i).optString("id"));
-        Set<String> seen = new HashSet<String>(prefs.getStringSet("seen", new HashSet<String>()));
-        String id = Core.pick(ids, seen, prefs.getString("last", ""));
-        seen.add(id);
         JSONObject kept = new JSONObject();
+        Set<Integer> near = new HashSet<Integer>(), beside = new HashSet<Integer>();
+        Set<String> lately = new HashSet<String>();
+        java.util.Iterator<String> it = map.keys();
+        while (it.hasNext()) {
+            String k = it.next();
+            try {
+                long far = Math.abs(Long.parseLong(k) - key);
+                if (far == 0 || far >= KEEP_SLOTS) continue;
+                kept.put(k, map.get(k));
+                lately.add(map.optString(k));
+                JSONObject other = far <= 7 ? byId(map.optString(k)) : null;
+                if (other == null) continue;
+                near.add(other.optInt("m"));
+                if (far == 1) beside.add(other.optInt("m"));
+            } catch (JSONException | NumberFormatException ignored) { }
+        }
+        // On the day of a birth or martyrdom the first quote is of that Masoom.
+        int of = 0;
+        String mood = Core.mood(times()[Core.slotOf(key)]);
+        for (JSONObject e : Core.eventsOn(events(), moons(), adjust(), Math.floorDiv(key, 2L))) {
+            if (Core.slotOf(key) == Core.MORNING) of = Math.max(of, e.optInt("p"));
+            if ("s".equals(e.optString("k"))) mood = Core.COMFORT;
+        }
+        Set<String> seen = new HashSet<String>(prefs.getStringSet("seen", new HashSet<String>()));
+        String id = Core.pick(quotes(), seen, near, beside, of, mood, lately, new java.util.Random());
+        seen.add(id);
         try {
-            java.util.Iterator<String> it = map.keys();
-            while (it.hasNext()) {
-                String k = it.next();
-                if (Math.abs(Long.parseLong(k) - key) < KEEP_SLOTS) kept.put(k, map.get(k));
-            }
             kept.put(name, id);
-        } catch (Exception ignored) { }
-        prefs.edit().putString("slots", kept.toString()).putStringSet("seen", seen).putString("last", id).commit();
+        } catch (JSONException ignored) { }
+        prefs.edit().putString("slots", kept.toString()).putStringSet("seen", seen).commit();
         return byId(id);
     }
 

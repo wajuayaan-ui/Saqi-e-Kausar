@@ -10,7 +10,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -194,12 +197,62 @@ final class Core {
         return out;
     }
 
-    /** Next quote not shown in this cycle. Clears the cycle once everything was shown. */
-    static String pick(List<String> ids, Set<String> seen, String avoid) {
-        for (String id : ids) if (!seen.contains(id)) return id;
-        seen.clear();
-        for (String id : ids) if (!id.equals(avoid)) return id;
-        return ids.get(0);
+    /** The marks "t" in quotes.json: for a fresh start, and for sad or quiet hours. */
+    static final String FRESH = "d", COMFORT = "n";
+
+    /** Between 4 AM and 5 PM a quote for a fresh start; later one that comforts. */
+    static String mood(int minutes) {
+        return minutes >= 4 * 60 && minutes < 17 * 60 ? FRESH : COMFORT;
+    }
+
+    /**
+     * The next daily quote: one that fits the hour, was not shown yet, and is of another Masoom than the last days.
+     * First a Masoom by chance, then one of his quotes, so each of the 14 comes about equally often.
+     *
+     * @param seen   quotes that were shown. When all that fit of one Masoom were shown, his start again.
+     * @param near   Masoomeen of the last days: not one of them, if there is a choice
+     * @param beside Masoomeen of the quote before and after: never one of them
+     * @param of     the Masoom of today's birth or martyrdom, or 0
+     * @param lately quotes of the last weeks: they do not come again yet
+     */
+    static String pick(JSONArray quotes, Set<String> seen, Set<Integer> near, Set<Integer> beside, int of, String mood, Set<String> lately, Random random) {
+        Map<Integer, List<String>> fit = new TreeMap<Integer, List<String>>(), all = new TreeMap<Integer, List<String>>();
+        for (int i = 0; i < quotes.length(); i++) {
+            JSONObject q = quotes.optJSONObject(i);
+            add(all, q);
+            if (mood.equals(q.optString("t"))) add(fit, q);
+        }
+        if (of > 0 && !beside.contains(of) && all.containsKey(of)) return one(fit.containsKey(of) ? fit : all, of, seen, lately, random);
+        Map<Integer, List<String>> from = fit;
+        List<Integer> who = without(fit, near);
+        if (who.isEmpty()) who = without(fit, beside);
+        if (who.isEmpty()) who = without(from = all, beside);
+        if (who.isEmpty()) who = new ArrayList<Integer>(all.keySet());
+        return one(from, who.get(random.nextInt(who.size())), seen, lately, random);
+    }
+
+    private static void add(Map<Integer, List<String>> by, JSONObject q) {
+        int m = q.optInt("m");
+        if (!by.containsKey(m)) by.put(m, new ArrayList<String>());
+        by.get(m).add(q.optString("id"));
+    }
+
+    private static List<Integer> without(Map<Integer, List<String>> by, Set<Integer> not) {
+        List<Integer> out = new ArrayList<Integer>(by.keySet());
+        out.removeAll(not);
+        return out;
+    }
+
+    private static String one(Map<Integer, List<String>> by, int m, Set<String> seen, Set<String> lately, Random random) {
+        List<String> left = new ArrayList<String>(by.get(m));
+        left.removeAll(seen);
+        if (left.isEmpty()) {
+            left.addAll(by.get(m));
+            left.removeAll(lately);
+            seen.removeAll(left);
+            if (left.isEmpty()) left.addAll(by.get(m));
+        }
+        return left.get(random.nextInt(left.size()));
     }
 
     /** Refuses anything damaged or incomplete, so a bad download can never replace good quotes. */

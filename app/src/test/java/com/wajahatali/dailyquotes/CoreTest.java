@@ -119,21 +119,70 @@ public class CoreTest {
         assertEquals(day + 1, Core.currentSlot(at(RIYADH, 26, 21, 0), RIYADH, T));
     }
 
-    @Test public void everyQuoteIsShownBeforeAnyRepeats() {
-        List<String> ids = new ArrayList<>();
-        for (int i = 0; i < 70; i++) ids.add("q" + i);
+    /** Three years of daily quotes with the real file, as Store.forSlot asks for them. */
+    @Test public void dailyQuotesChangeTheMasoomAndFitTheHour() throws Exception {
+        org.json.JSONArray quotes = new JSONObject(text()).getJSONArray("quotes");
+        java.util.Map<String, JSONObject> by = new java.util.HashMap<>();
+        for (int i = 0; i < quotes.length(); i++) by.put(quotes.getJSONObject(i).getString("id"), quotes.getJSONObject(i));
+        java.util.Random random = new java.util.Random(7);
         Set<String> seen = new HashSet<>();
-        Set<String> shown = new HashSet<>();
-        String last = "";
-        for (int i = 0; i < 70; i++) {
-            last = Core.pick(ids, seen, last);
-            seen.add(last);
-            assertTrue(shown.add(last));
+        List<String> shown = new ArrayList<>();
+        int[] times = new int[15];
+        for (int key = 0; key < 3 * 365 * 2; key++) {
+            Set<Integer> near = new HashSet<>(), beside = new HashSet<>();
+            for (int k = Math.max(0, key - 7); k < key; k++) near.add(by.get(shown.get(k)).getInt("m"));
+            if (key > 0) beside.add(by.get(shown.get(key - 1)).getInt("m"));
+            boolean event = key % 26 == 0;
+            int of = event ? 1 + random.nextInt(14) : 0;
+            String mood = key % 2 == 0 ? "d" : "n", id = Core.pick(quotes, seen, near, beside, of, mood, new HashSet<>(shown.subList(Math.max(0, key - 119), key)), random);
+            JSONObject q = by.get(id);
+            seen.add(id);
+            shown.add(id);
+            times[q.getInt("m")]++;
+            assertFalse("never the same Masoom twice in a row", beside.contains(q.getInt("m")));
+            if (event && !beside.contains(of)) assertEquals(of, q.getInt("m"));
+            else {
+                assertFalse("not a Masoom of the last days", near.contains(q.getInt("m")));
+                assertEquals("fits the hour", mood, q.optString("t"));
+            }
         }
-        assertNotEquals(last, Core.pick(ids, seen, last));
-        ids.add("new");
-        seen.addAll(ids.subList(0, 70));
-        assertEquals("new", Core.pick(ids, seen, last));
+        for (int from = 0; from + 120 <= shown.size(); from++) assertEquals("nothing twice in 60 days", 120, new HashSet<>(shown.subList(from, from + 120)).size());
+        assertEquals("nothing twice in the first 100 days", 200, new HashSet<>(shown.subList(0, 200)).size());
+        for (int m = 1; m <= 14; m++) assertTrue("Masoom " + m + " comes often enough: " + times[m], times[m] > 100);
+        assertEquals("d", Core.mood(7 * 60));
+        assertEquals("d", Core.mood(16 * 60 + 59));
+        assertEquals("n", Core.mood(21 * 60));
+        assertEquals("n", Core.mood(3 * 60));
+    }
+
+    @Test public void pickingAlwaysFindsAQuote() throws Exception {
+        org.json.JSONArray one = new org.json.JSONArray("[{\"id\":\"1-1\",\"m\":1},{\"id\":\"3-1\",\"m\":3}]");
+        Set<String> seen = new HashSet<>(java.util.Arrays.asList("1-1", "3-1"));
+        Set<Integer> all = new HashSet<>(java.util.Arrays.asList(1, 3));
+        java.util.Random r = new java.util.Random(1);
+        assertEquals("1-1", Core.pick(one, seen, all, new HashSet<>(java.util.Arrays.asList(3)), 0, "d", seen, r));
+        assertEquals("1-1", Core.pick(one, seen, all, all, 0, "n", seen, r));
+    }
+
+    @Test public void linesForEventsAreMarked() throws Exception {
+        org.json.JSONArray lines = new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/events.json")), "UTF-8")).getJSONArray("lines"), events = events();
+        Set<String> ids = new HashSet<>(), used = new HashSet<>();
+        for (int i = 0; i < lines.length(); i++) {
+            JSONObject q = lines.getJSONObject(i);
+            assertTrue(ids.add(q.getString("id")) && q.getString("id").matches("d-\\d+"));
+            assertTrue(q.getInt("m") >= 1 && q.getInt("m") <= 14 && q.getString("name").startsWith("بارگاہِ") && q.getString("src").endsWith("(not a hadith)"));
+            assertTrue(q.getString("en").matches("[\\x20-\\x7e]+") && !q.getString("ur").isEmpty());
+        }
+        for (int i = 0; i < events.length(); i++) {
+            int n = 0;
+            for (int k = 0; k < events.getJSONObject(i).getJSONArray("more").length(); k++) {
+                String id = events.getJSONObject(i).getJSONArray("more").getJSONArray(k).getString(0);
+                if (id.startsWith("d-") && used.add(id) | true) n++;
+            }
+            assertTrue(events.getJSONObject(i).getString("id"), n >= 3);
+        }
+        assertEquals(108, ids.size());
+        assertEquals("every line is used", ids, used);
     }
 
     @Test public void quotesFileIsGood() throws Exception {
@@ -175,6 +224,7 @@ public class CoreTest {
                 ids.add(v.getString("id"));
                 used.add(v.getString("pic"));
             }
+        for (int n = 1; n <= 112; n++) ids.add("d-" + n);
         for (int i = 0; i < events.length(); i++) {
             JSONObject e = events.getJSONObject(i);
             Set<String> own = new HashSet<>();
@@ -292,15 +342,15 @@ public class CoreTest {
                 assertTrue(id, ids.add(id) && id.matches("[a-z]\\d+(-\\d+[a-z]?)?|[a-z]-\\d+"));
                 assertTrue(id, v.getString("name").matches(arabic) && v.getString("ur").matches(arabic) && !v.getString("ur").contains("(ع)"));
                 assertTrue(id, v.getString("src").matches("[\\x20-\\x7e]+"));
-                if (id.startsWith("v")) {
+                if (id.startsWith("v") || v.getString("src").startsWith("Quran")) {
                     verses++;
                     assertTrue(id, v.getString("ar").length() > 10 && v.getString("src").matches("Quran, Surah .+ \\d+:\\d+(-\\d+)?( \\(part\\))?"));
                 }
                 if (v.has("en")) assertFalse(id, v.has("ar") || v.getString("en").matches(arabic));
             }
         }
-        assertEquals(156, verses);
-        assertEquals(375, ids.size());
+        assertEquals(167, verses);
+        assertEquals(475, ids.size());
     }
 
     @Test public void eventReminderTimes() throws Exception {

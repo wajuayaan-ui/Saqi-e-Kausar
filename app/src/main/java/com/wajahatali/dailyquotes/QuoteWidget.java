@@ -92,7 +92,7 @@ public final class QuoteWidget extends AppWidgetProvider {
         String photo = store.photo(q);
         JSONObject theme = store.themes().optJSONObject("pics").optJSONObject(photo);
         Bitmap scene;
-        InputStream in = c.getAssets().open("themes/" + photo + "-s.webp");
+        InputStream in = c.getAssets().open("themes/" + photo + ".webp");
         try {
             scene = BitmapFactory.decodeStream(in);
         } finally {

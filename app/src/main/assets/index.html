@@ -117,7 +117,8 @@ nav button.on{background:var(--fill);color:var(--on)}
 .tile:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.42) 58%,rgba(0,0,0,.05) 88%)}
 .tile>*{position:relative}
 .tile .who{font-size:11.5px;line-height:2.1;margin:0 0 3px;color:#F9DD9C}
-.tile .q{white-space:pre-line;font-size:14px;line-height:2.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;-webkit-user-select:none;user-select:none}
+.tile .jm{font-size:14px;line-height:2;margin:0;color:#F6D58E;opacity:.82}
+.tile .q{white-space:pre-line;margin:0 -7px;padding:0 7px;font-size:14px;line-height:2.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;-webkit-user-select:none;user-select:none}
 .s0 .tile .q{font-size:13px}.s2 .tile .q{font-size:16.5px;-webkit-line-clamp:4}
 /* Pictures outside the screen are not laid out or painted. */
 .tile,.person{content-visibility:auto}.person{contain-intrinsic-size:auto 160px}
@@ -312,7 +313,8 @@ var extra = null, deep = 0;
 var form = false, sending = false, draft = {text: '', name: ''};
 var SLOTS = ['morning', 'night', 'friday', 'events'];
 /* Events: the one that is open, the filter, and the screen to return to from Settings. */
-var EVENTS = [], FRIDAY = null, event = null, kind = 0, was = 'today', custom = false, jump = false;
+var ready = false, shown = '';
+var EVENTS = [], LINES = [], FRIDAY = null, event = null, kind = 0, was = 'today', custom = false, jump = false;
 /* The screen for the city of the prayer times: open or not, and the search. */
 var placing = false, cityWords = '', looking = false;
 /* The biographies: the open one, and the one a list of quotes was opened from. More: verses by subject. Saved: where to go back to. */
@@ -403,28 +405,42 @@ function icon(n) { return svg('ic', '0 0 24 24', [{d: ICONS[n]}]); }
 function emblem() { var i = el('img', 'em'); i.src = 'logo.webp'; i.alt = ''; return i; }
 function ur(tag, cls, text) { var e = el(tag, 'ur ' + cls, text); e.lang = 'ur'; return e; }
 
-function load() {
-  S = JSON.parse(App.state());
-  if (S.contentVersion !== have) {
-    Q = JSON.parse(App.quotes()); have = S.contentVersion; byId = {};
-    Q.forEach(function (q) { byId[q.id] = q; q.key = null; });
-  }
+/* What the first screen needs. Everything else comes with rest(). */
+function load(text) {
+  S = JSON.parse(text);
+  if (S.contentVersion !== have) { ready = false; byId = {}; }
+  S.cards.forEach(function (q) { if (!byId[q.id]) byId[q.id] = q; });
   byId.friday = S.fridayCard;
-  if (!EVENTS.length) { EVENTS = JSON.parse(App.events()); }
+  if (!EVENTS.length) { var all = JSON.parse(App.events()); EVENTS = all.events; LINES = all.lines; }
   EVENTS.forEach(function (e) { byId[e.id] = e; });
-  if (!FRIDAY) FRIDAY = JSON.parse(App.friday());
-  if (!MORE) MORE = JSON.parse(App.more());
-  /* A subject may also show quotes from the list, by their number. */
-  MORE.groups.forEach(function (g) { g.quotes.forEach(function (q) { byId[q.id] = q; }); });
-  MORE.groups.forEach(function (g) { g.all = g.quotes.concat((g.ids || []).map(function (i) { return byId[i]; }).filter(Boolean)); });
-  S.saved = S.saved.filter(function (id) { return byId[id]; });
+  if (ready) onlyKnown();
   if (first) { slot = nowMinutes() < S.times[1] || S.times[1] < S.times[0] ? 0 : 1; first = false; setInsets(S.top, S.bottom); }
   if (S.open || S.openEvent) closeFull();
   if (S.open) { opened = S.open; slot = S.open.slot; jump = true; tab = 'today'; person = 0; extra = null; form = false; query = ''; event = null; custom = placing = false; life = lifeOf = 0; }
   if (S.openEvent && byId[S.openEvent]) { was = 'today'; tab = 'events'; person = 0; extra = null; form = false; custom = placing = false; life = lifeOf = 0; event = byId[S.openEvent]; }
 }
+function onlyKnown() { S.saved = S.saved.filter(function (id) { return byId[id]; }); }
+/* All quotes, the Friday page and More: read once, right after the first screen is visible, or as soon as they are needed. */
+function rest() {
+  if (ready) return;
+  Q = JSON.parse(App.quotes()).quotes; have = S.contentVersion;
+  Q.forEach(function (q) { byId[q.id] = q; });
+  LINES.forEach(function (q) { byId[q.id] = q; });
+  if (!FRIDAY) FRIDAY = JSON.parse(App.friday());
+  if (!MORE) MORE = JSON.parse(App.more());
+  /* A subject may also show quotes from the list, by their number. */
+  MORE.groups.forEach(function (g) { g.quotes.forEach(function (q) { byId[q.id] = q; q.jumma = g.jumma; }); });
+  MORE.groups.forEach(function (g) { g.all = g.quotes.concat((g.ids || []).map(function (i) { return byId[i]; }).filter(Boolean)); });
+  ready = true; onlyKnown(); warm();
+}
+/* Called when the app opens, comes back, or something changed. If nothing changed, the screen stays as it is. */
 function refresh() {
-  try { load(); draw(true); warm(); } catch (e) { console.error(String(e)); broken(); }
+  try {
+    var text = App.state(), now = text + isFriday();
+    if (now === shown && $('view').firstChild) return;
+    load(text); draw(true); shown = now;
+    if (!ready) requestAnimationFrame(function () { setTimeout(function () { try { rest(); } catch (e) { console.error(String(e)); } }, 80); });
+  } catch (e) { console.error(String(e)); broken(); }
 }
 /* Never an empty screen: if something is wrong with this version, the way to the newest one is here. */
 function broken() {
@@ -527,12 +543,12 @@ function card(q, hero) {
     el('div', 'top', [el('span', 'place', S.themes.pics[photo(q)].place), ur('h2', 'who', nameOf(q))]),
     ar, ar && el('div', 'orn', svg('', '43 41.5 22 22', [{d: STAR}])),
     ur('p', 'q', q.ur), el('p', 'src', q.src), proof(q), el('div', 'gap', ''), actions(q)]);
-  c.style.backgroundImage = 'url(themes/' + photo(q) + '-s.webp)';
+  c.style.backgroundImage = 'url(themes/' + photo(q) + (hero === true ? '.webp)' : '-s.webp)');
   return c;
 }
 /* A small portrait picture. The full one opens with a tap. */
 function tile(list, i) {
-  var q = list[i], t = el('button', 'tile', [ur('p', 'who', q.w ? q.name : nameOf(q)), ur('p', 'q', q.w || q.ur)], function () { openFull(list, i); });
+  var q = list[i], t = el('button', 'tile', [q.jumma && ur('p', 'jm', 'جمعہ مبارک'), ur('p', 'who', q.w ? q.name : nameOf(q)), ur('p', 'q', q.w || q.ur)], function () { openFull(list, i); });
   t.style.backgroundImage = 'url(themes/' + photo(q) + '-s.webp)';
   return t;
 }
@@ -617,7 +633,7 @@ function paint(q, scene, signed) {
   v.width = W; v.height = H;
   c.drawImage(scene, 0, 0, W, H);
   /* Above the Urdu: Arabic, Persian or English. */
-  var ar = q.en || ((S.arabic || needsArabic(q)) && q.ar ? q.ar : ''), TOP = q.en ? 'Inter' : q.fa ? 'NastaliqLight, Nastaliq' : 'Amiri, NastaliqLight', BIG = q.en ? 37 : 45, ROW = q.en ? 1.5 : q.fa ? 2.15 : 1.75, verse = (ar + q.ur).indexOf('\n') > 0, a, u, aw, uw, total, NAME = q.occ ? 172 : 84, SRC = 96, n, g2, nw, gw, small = q.w ? .56 : .74, GAP = needsArabic(q) && !isFixed(q) ? 34 : 12;
+  var ar = q.en || ((S.arabic || needsArabic(q)) && q.ar ? q.ar : ''), TOP = q.en ? 'Inter' : q.fa ? 'NastaliqLight, Nastaliq' : 'Amiri, NastaliqLight', BIG = q.en ? 37 : 45, ROW = q.en ? 1.5 : q.fa ? 2.15 : 1.75, verse = (ar + q.ur).indexOf('\n') > 0, a, u, aw, uw, total, TOPIC = q.occ || (q.jumma ? 'جمعہ مبارک' : ''), LARGE = q.occ ? 46 : 68, NAME = q.occ ? 172 : q.jumma ? 214 : 84, SRC = 96, n, g2, nw, gw, small = q.w ? .56 : .74, GAP = needsArabic(q) && !isFixed(q) ? 34 : 12;
   function fit() {
     for (k = 1; k > .4; k -= .02) {
       aw = BIG * k; uw = 55 * k;
@@ -657,10 +673,10 @@ function paint(q, scene, signed) {
     c.font = gw + 'px NastaliqLight, Nastaliq, Inter'; c.fillStyle = '#fff';
     for (i = 0; i < g2.length; i++) { y += gw * 2; c.fillText(g2[i], B.x, y - gw * .72); }
   } else {
-    /* A saying for an event: the event first, then who said it. */
-    if (q.occ) {
-      for (nw = 46; nw > 26; nw -= 2) { c.font = nw + 'px NastaliqLight, Nastaliq, Inter'; if (c.measureText(q.occ).width <= B.w) break; }
-      c.fillStyle = '#F6D58E'; c.fillText(q.occ, B.x, t + 56);
+    /* A saying for an event: the event first, then who said it. For Friday: Jumma Mubarak, a little transparent. */
+    if (TOPIC) {
+      for (nw = LARGE; nw > 26; nw -= 2) { c.font = nw + 'px NastaliqLight, Nastaliq, Inter'; if (c.measureText(TOPIC).width <= B.w) break; }
+      c.fillStyle = q.occ ? '#F6D58E' : 'rgba(246,213,142,.8)'; c.fillText(TOPIC, B.x, t + (q.occ ? 56 : 82));
     }
     c.font = '33px NastaliqLight, Nastaliq, Inter'; c.fillStyle = '#F3D9A2'; c.fillText(nameOf(q), B.x, t + NAME - 38);
   }
@@ -858,13 +874,21 @@ function sent(code) {
   if (form) { $('fs').disabled = false; $('fs').textContent = 'Send'; }
   toast(code === 0 ? 'No internet. Your text is still here, try again later.' : code === 429 ? 'Too many messages. Please try again in an hour.' : 'Could not send it. Please try again.', true);
 }
-/* Any quote, but of another Masoom than the last one. */
+/* Any quote, but not of a Masoom of the last eight ones. */
+var heard = [];
 function another(last) {
-  var a = Q.filter(function (q) { return q.m !== last.m; });
+  rest();
+  var h = new Date().getHours(), mood = h >= 4 && h < 17 ? 'd' : 'n', met = (heard[heard.length - 1] === last.m ? heard : heard.concat(last.m)).slice(-8), a = [];
+  /* Mostly a quote that fits the hour: a fresh start by day, comfort at night. */
+  if (Math.random() < .75) a = Q.filter(function (q) { return q.t === mood && met.indexOf(q.m) < 0; });
+  if (!a.length) a = Q.filter(function (q) { return (!q.t || q.t === mood) && met.indexOf(q.m) < 0; });
+  var ms = a.map(function (q) { return q.m; }).filter(function (m, i, all) { return all.indexOf(m) === i; }), m = ms[Math.floor(Math.random() * ms.length)];
+  a = a.filter(function (q) { return q.m === m; });
+  heard = met.concat(m);
   return a[Math.floor(Math.random() * a.length)];
 }
 var BIO = [
-  'Assalamu Alaikum! I’m **Wajahat Ali**, a Data Scientist from Skardu (the land of the Ahlulbayt (a.s.)). I built this app with a simple hope: to keep the timeless guidance of the 14 Masoomeen (a.s.) close to our hearts every day. Through daily aqwal notifications and timely reminders for important Shia Islamic events, my goal is to make staying connected to the Ahlulbayt (a.s.) effortless in our busy lives.',
+  'Assalamu Alaikum! I’m **Wajahat Ali**, a Data Scientist from Roundu, Skardu (the land of the Ahlulbayt (a.s.)). I built this app with a simple hope: to keep the timeless guidance of the 14 Masoomeen (a.s.) close to our hearts every day. Through daily aqwal notifications and timely reminders for important Shia Islamic events, my goal is to make staying connected to the Ahlulbayt (a.s.) effortless in our busy lives.',
   'Please keep me and my family in your prayers (Iltemas-e-Dua), and remember to recite Surah-e-Fatiha for my beloved late father, **Shujat Ali**. May Allah grant him the highest rank in Jannah in the proximity of the Ahlulbayt (a.s.).'];
 /* **bold** and *book title* inside a text. */
 function rich(tag, cls, text) {
@@ -876,8 +900,8 @@ function rich(tag, cls, text) {
 var told = false;
 function bio() {
   var full = el('div', 'full', [rich('p', '', BIO[0]), el('div', 'dua', [el('h3', '', 'Iltemas-e-Dua'), rich('p', '', BIO[1])])]), turn = icon('next');
-  function show() { full.hidden = !told; hd.setAttribute('aria-expanded', String(told)); hd.setAttribute('aria-label', 'From the developer, Wajahat Ali, Data Scientist, Skardu. ' + (told ? 'Show less' : 'Read more')); }
-  var hd = el('button', 'hd', [icon('user'), el('div', '', [el('small', '', 'From the developer'), el('h2', '', 'Wajahat Ali'), el('p', '', 'Data Scientist · Skardu')]), turn], function () { told = !told; show(); });
+  function show() { full.hidden = !told; hd.setAttribute('aria-expanded', String(told)); hd.setAttribute('aria-label', 'From the developer, Wajahat Ali, Data Scientist, Roundu, Skardu. ' + (told ? 'Show less' : 'Read more')); }
+  var hd = el('button', 'hd', [icon('user'), el('div', '', [el('small', '', 'From the developer'), el('h2', '', 'Wajahat Ali'), el('p', '', 'Data Scientist · Roundu, Skardu')]), turn], function () { told = !told; show(); });
   turn.setAttribute('class', 'ic turn'); show();
   return el('div', 'glass card bio', [
     hd, full,
@@ -1040,10 +1064,12 @@ function pairOf(key, ic, title, info) {
 }
 function isFriday() { var d = new Date(), h = d.getHours(); return d.getDay() === 4 && h >= 15 || d.getDay() === 5 && h < 18; }
 function fridayPage(salawat) {
+  rest();
   var out = [card(salawat, true)];
   ['Why Friday matters', 'The Masoomeen (a.s.) about Friday', 'Short duas for Friday'].forEach(function (name, g) {
     out.push(el('p', 'cap', name), tiles(FRIDAY.quotes.filter(function (q) { return q.group === g; })));
   });
+  out.push(el('button', 'glass more', [icon('image'), MORE.groups[0].quotes.length + ' Jumma Mubarak pictures'], function () { tab = was = 'more'; topic = 1; opened = null; draw(); }));
   out.push(el('p', 'cap', 'Good deeds for Friday'), el('div', 'glass group', FRIDAY.todo.map(function (t) { return el('div', 'todo', [icon('check'), el('div', '', [el('b', '', t[0]), el('small', '', t[1])])]); })));
   return out;
 }
@@ -1055,7 +1081,7 @@ function biography() {
   function box(kids, extra) { var b = el('section', cls + (extra ? ' ' + extra : ''), kids); b.lang = u ? 'ur' : 'en'; return b; }
   function head(h) { return el('h2', '', [svg('', '43 41.5 22 22', [{d: STAR}]), el('span', '', h)]); }
   var top = el('div', 'glass day lifehead', [ur('span', '', S.names[life - 1].replace(' ﷺ', 'ؐ')), el('small', '', S.themes.pics[S.themes.by[life - 1][0]].place)]);
-  top.style.backgroundImage = 'url(themes/' + S.themes.by[life - 1][0] + '-s.webp)';
+  top.style.backgroundImage = 'url(themes/' + S.themes.by[life - 1][0] + '.webp)';
   var list = el('ol', '', t.refs.map(function (x) { return rich('li', '', x); })), open = el('button', 'open', [el('span', '', u ? 'حوالہ جات (شیعہ کتب)' : 'References (Shia books)'), icon('next')], function () { refs = !refs; list.hidden = !refs; open.setAttribute('aria-expanded', String(refs)); });
   list.hidden = !refs; open.setAttribute('aria-expanded', String(refs));
   return [
@@ -1141,7 +1167,7 @@ var VIEWS = {
       var date = x ? hijri(x.day, true) + ', ' + gregorian(x.day, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
       var list = [event].concat(event.more.filter(function (a) { return byId[a[0]]; }).map(function (a) { return Object.assign({}, byId[a[0]], {pic: a[1], occ: event.name}); }));
       var head = el('button', 'glass day evhead', [el('b', '', KINDS[event.k] + (x && x.day === today() ? ' · Today' : '')), ur('span', '', event.name), el('small', '', event.en + (date ? ' · ' + date : '')), ur('p', 'greet', event.w)], function () { openFull(list, 0); });
-      head.style.backgroundImage = 'url(themes/' + event.pic + '-s.webp)';
+      head.style.backgroundImage = 'url(themes/' + event.pic + '.webp)';
       return [head, el('p', 'cap', list.length + ' pictures for this day. Tap one to read and share.'), tiles(list)];
     }
     var all = coming().filter(function (c) { return !kind || c.e.k === ' wse'.charAt(kind) || kind === 3 && c.e.k === 'd'; }), out = [], group = null, month = '';
@@ -1219,7 +1245,7 @@ var VIEWS = {
   },
   saved: function () {
     if (!S.saved.length) return [el('p', 'empty', 'No saved quotes yet. Tap Save under any quote to keep it here.')];
-    return [cards(everything().filter(function (q) { return isSaved(q.id); }))];
+    return [cards(everything().concat(LINES).filter(function (q) { return isSaved(q.id); }))];
   },
   form: function () {
     var text = el('textarea', ''), who = el('input', ''), send = el('button', 'send', sending ? 'Sending…' : 'Send', post);
@@ -1315,6 +1341,7 @@ function draw(keep) {
   $('mark').hidden = $('word').hidden = $('sub').hidden = !home;
   if (home) { $('sub').textContent = ''; $('sub').append(hijri() ? el('b', '', hijri(undefined, true)) : '', el('span', '', new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}))); }
   $('back').hidden = !deeper && tab !== 'settings' && tab !== 'saved'; $('cog').hidden = $('keep').hidden = !$('back').hidden; $('opt').hidden = !life; if (!life) closeMini(); $('cog').className = 'cog' + (S.update ? ' new' : '');
+  if (!home) rest();
   VIEWS[form ? 'form' : custom ? 'custom' : placing ? 'place' : tab]().forEach(function (e) { if (e) v.appendChild(e); });
   $('view').textContent = ''; $('view').appendChild(v);
   $('nav').textContent = '';
