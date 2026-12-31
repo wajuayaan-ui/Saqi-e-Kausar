@@ -55,7 +55,7 @@ public final class MainActivity extends Activity {
     /** On/off switches that the page may change. */
     private static final java.util.List<String> SWITCHES = java.util.Arrays.asList("arabic", "news", "showDate", "showDhikr", "showTasbih", "showPrayer", "vibrate", "pattern");
     /** Choices with a number: "lang" and "read" are the language (0 English, 1 Urdu) and text size of the biographies. */
-    private static final java.util.List<String> CHOICES = java.util.Arrays.asList("theme", "size", "hijri", "design", "lang", "read");
+    private static final java.util.List<String> CHOICES = java.util.Arrays.asList("theme", "size", "hijri", "design", "lang", "read", "guide");
     private static final java.util.List<String> ALARMS = java.util.Arrays.asList("morning", "night", "friday", "events");
 
     private static final int ASK_PLACE = 2;
@@ -389,6 +389,7 @@ public final class MainActivity extends Activity {
             o.put("fullName", s.fullName());
             o.put("lang", s.prefs.getInt("lang", 1));
             o.put("read", s.prefs.getInt("read", 1));
+            o.put("guide", s.prefs.getInt("guide", 0));
             o.put("hijri", s.prefs.getInt("hijri", 2));
             o.put("widget", canAddWidget());
             o.put("h24", DateFormat.is24HourFormat(me));
@@ -423,7 +424,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void choose(String key, int value) {
-            int most = key.equals("hijri") || key.equals("read") ? 4 : key.equals("design") ? PAPER.length - 1 : key.equals("lang") ? 1 : 2;
+            int most = key.equals("hijri") || key.equals("read") ? 4 : key.equals("design") ? PAPER.length - 1 : key.equals("lang") || key.equals("guide") ? 1 : 2;
             if (value < 0 || value > most || !CHOICES.contains(key)) return;
             Store.get(me).prefs.edit().putInt(key, value).commit();
             if (key.equals("hijri")) Reminders.schedule(me);
@@ -602,13 +603,22 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void feedback(final String text, final String name) {
             new Thread(new Runnable() {
-                @Override public void run() {
-                    final int code = Server.feedback(getApplicationContext(), text, name);
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() { js("window.sent && sent(" + code + ")"); }
-                    });
-                }
+                @Override public void run() { answer(Server.feedback(getApplicationContext(), text, name)); }
             }, "feedback").start();
+        }
+
+        /** A quote suggested at the end of the Quotes tab. of = number of the Masoom, or 0. */
+        @JavascriptInterface
+        public void suggest(final String text, final int of, final String source, final String name) {
+            new Thread(new Runnable() {
+                @Override public void run() { answer(Server.suggest(getApplicationContext(), text, of, source, name)); }
+            }, "suggest").start();
+        }
+
+        private void answer(final int code) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { js("window.sent && sent(" + code + ")"); }
+            });
         }
 
         /** Opens a screen of the phone or another app. Returns false if nothing could open it. */

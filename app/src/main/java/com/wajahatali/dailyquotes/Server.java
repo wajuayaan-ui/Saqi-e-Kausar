@@ -10,7 +10,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.UUID;
 
-/** Our own server: feedback written in the app, and an anonymous count of phones. It never sees a name, the settings or saved quotes. */
+/** Our own server: feedback and suggested quotes written in the app, and an anonymous count of phones. It never sees a name, the settings or saved quotes. */
 final class Server {
     private static final long COUNT_EVERY = 20L * 60 * 60 * 1000;
 
@@ -39,6 +39,15 @@ final class Server {
         try {
             return post(c, "/api/feedback", new JSONObject().put("text", text).put("name", name).put("version", version(c))
                     .put("phone", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** The same answers as feedback(). */
+    static int suggest(Context c, String text, int of, String source, String name) {
+        try {
+            return post(c, "/api/suggest", new JSONObject().put("text", text).put("of", of).put("source", source).put("name", name).put("version", version(c)));
         } catch (Exception e) {
             return 0;
         }

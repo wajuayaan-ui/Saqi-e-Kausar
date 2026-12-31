@@ -95,9 +95,9 @@ telegram("setWebhook", url=url + "/telegram", allowed_updates=["message"], max_c
          secret_token=hashlib.sha256((S["TELEGRAM_BOT_TOKEN"] + ":webhook").encode()).hexdigest())
 if new:
     telegram("sendMessage", chat_id=S["TELEGRAM_CHAT_ID"], text="The Saqi-e-Kausar server is live. Feedback now comes here at once.\n\n"
-             f"Your private dashboard, with Feedback, Installs and Announcements:\n{url}/dashboard\n\nOpen it with the password you put in DASHBOARD_PASSWORD.")
+             f"Your private dashboard, with Announcements, Feedback, Suggestions and Installs:\n{url}/dashboard\n\nOpen it with the password you put in DASHBOARD_PASSWORD.")
 # The live server must refuse strangers and nonsense.
-checks = [("/api/install", {"id": "x"}, 400), ("/api/feedback", {"text": ""}, 400), ("/telegram", {"update_id": 1}, 403)]
+checks = [("/api/install", {"id": "x"}, 400), ("/api/feedback", {"text": ""}, 400), ("/api/suggest", {"text": ""}, 400), ("/telegram", {"update_id": 1}, 403)]
 if new:
     checks.append(("/api/feedback", {"text": "This is a test. If you can read it, feedback from the app works. You can delete it in the dashboard.",
                                      "contact": "", "version": "test", "phone": "GitHub"}, 200))

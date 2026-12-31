@@ -45,13 +45,21 @@ test('telegram both ways', async () => {
   n = sent.length; await say(5, { text: '#u7 hi', reply_to_message: { from: { is_bot: true }, text: '#u7' } }); assert.equal(sent.at(-1)[1].chat_id, '99', 'only the developer can answer people');
   broken = 500; const k = ++up; assert.equal((await say(6, { text: 'later' }, k)).status, 503); broken = 0; assert.equal((await say(6, { text: 'later' }, k)).status, 200); assert.match(sent.at(-2)[1].text, /later/);
 });
+test('suggested quotes have their own section and reach the developer', async () => {
+  assert.equal((await post('/api/suggest', { text: 'علم نور ہے <i>x</i>', of: 3, source: 'Nahj al-Balagha', name: 'Zahra', version: '1.17.0' }, {}, { country: 'PK' }, '4.4.4.4')).status, 200);
+  const [m, d] = sent.at(-1); assert.equal(m, 'sendMessage'); assert.equal(d.chat_id, '99'); assert.match(d.text, /^Suggested quote\nPakistan · app 1\.17\.0\nSaid by: Imam Ali \(a\.s\.\)\nSource: Nahj al-Balagha\nName: Zahra\n\nعلم/);
+  for (const bad of [{ text: 'short' }, {}, 'x', { text: 'a'.repeat(20000) }]) assert.equal((await post('/api/suggest', bad, {}, {}, '4.4.4.4')).status, 400);
+  broken = 500; assert.equal((await post('/api/suggest', { text: 'kept without telegram', of: 99, source: {}, name: 5 }, {}, {}, '5.5.5.5')).status, 200); broken = 0;
+  for (let i = 0; i < 9; i++) await post('/api/suggest', { text: 'again and again' }, {}, {}, '5.5.5.5');
+  assert.equal((await post('/api/suggest', { text: 'again and again' }, {}, {}, '5.5.5.5')).status, 429);
+});
 test('installs are counted once each', async () => {
   for (let i = 0; i < 3; i++) await post('/api/install', { id: id(1), version: '1.7.0' });
   await post('/api/install', { id: id(2), version: '1.7.0' }, {}, { country: 'PK' }); await post('/api/install', { id: id(3), version: '1.7.1' }, {}, { country: 'PK' }); await post('/api/install', { id: id(4), version: '1.7.0' }, {}, { country: 'XX' });
   assert.equal((await post('/api/install', { id: 'x' })).status, 400);
 });
 test('the dashboard is private and has two separate sections', async () => {
-  for (const p of ['/feedback', '/installs']) { const r = await see(p); assert.equal(r.status, 303); assert.equal(r.headers.get('Location'), '/dashboard'); }
+  for (const p of ['/feedback', '/suggestions', '/installs']) { const r = await see(p); assert.equal(r.status, 303); assert.equal(r.headers.get('Location'), '/dashboard'); }
   const form = { 'Content-Type': 'application/x-www-form-urlencoded', Origin: H };
   assert.equal((await post('/login', 'password=no', form)).status, 401);
   assert.equal((await post('/login', 'password=correct+horse+battery', { ...form, Origin: 'https://evil.test' })).status, 403);
@@ -60,10 +68,14 @@ test('the dashboard is private and has two separate sections', async () => {
   const f = await (await see('/feedback')).text(), i = await (await see('/installs')).text();
   assert.match(f, /&#60;b&#62;typo/); assert.match(f, /kept while down/); assert.doesNotMatch(f, /All installs/); assert.doesNotMatch(i, /typo/);
   assert.match(i, /<b>4<\/b><span class="m">All installs/); assert.match(i, /Pakistan<\/td><td>2</); assert.match(i, /Saudi Arabia<\/td><td>1</); assert.match(i, /Unknown/);
+  const q = await (await see('/suggestions')).text(), qs = q.split('<article').length; assert.match(q, /&#60;i&#62;x/); assert.match(q, /Imam Ali \(a\.s\.\)/); assert.match(q, /kept without telegram/); assert.doesNotMatch(q, /typo/); assert.doesNotMatch(f, /Nahj al-Balagha/);
+  assert.equal((await mf.dispatchFetch(H + '/suggestions/delete', { method: 'POST', body: 'id=1', headers: { ...form, Cookie: cookie, Origin: 'https://evil.test' }, redirect: 'manual' })).status, 403);
+  assert.equal((await mf.dispatchFetch(H + '/suggestions/delete', { method: 'POST', body: 'id=1', headers: { ...form, Cookie: cookie }, redirect: 'manual' })).status, 303);
+  assert.equal((await (await see('/suggestions')).text()).split('<article').length, qs - 1);
   const first = /name="id" value="(\d+)"/.exec(f)[1], count = f.split('<article').length;
   assert.equal((await mf.dispatchFetch(H + '/feedback/delete', { method: 'POST', body: 'id=' + first, headers: { ...form, Cookie: cookie }, redirect: 'manual' })).status, 303);
   assert.equal((await (await see('/feedback')).text()).split('<article').length, count - 1);
-  if (process.env.SHOW) { const fs = await import('node:fs'); fs.writeFileSync('/tmp/f.html', f); fs.writeFileSync('/tmp/i.html', i); }
+  if (process.env.SHOW) { const fs = await import('node:fs'); fs.writeFileSync('/tmp/f.html', f); fs.writeFileSync('/tmp/i.html', i); fs.writeFileSync('/tmp/q.html', q); fs.writeFileSync('/tmp/l.html', await (await mf.dispatchFetch(H + '/dashboard')).text()); }
   for (let k = 0; k < 9; k++) await post('/login', 'password=no', form, {}, '3.3.3.3');
   assert.equal((await post('/login', 'password=correct+horse+battery', form, {}, '3.3.3.3')).status, 429);
 });

@@ -1,7 +1,6 @@
-Jumma Mubarak, better daily quotes and a faster app.
+Add a quote, a clearer 14 Sitary, and a new Friday button.
 
-- New in More: 61 Jumma Mubarak pictures from the Quran, Dua Kumayl, Tawassul, Hadith al-Kisa, Ahd, Nudba and more
-- Daily quotes: another Masoom (a.s.) every time, a fresh start in the morning and comfort at night
-- 108 lines of love for the Ahlulbayt (a.s.) and new poetry, spread over all 71 Islamic events
-- 39 more verses of Mir Anis, Mirza Dabeer, Allama Iqbal and others in Poetry
-- Opens lighter, and coming back to the app no longer loads the screen again
+- New at the end of Quotes: suggest a saying of the Masoomeen (a.s.) and share in Sadaqah Jariyah
+- 14 Sitary: the full name with Hazrat in the middle, and a clear button for language and text size
+- Quotes: the 14 Masoomeen (a.s.) now go from right to left, as in Urdu
+- Friday: one Jumma Mubarak button from Thursday 3 PM until Friday 6 PM, then it goes away by itself

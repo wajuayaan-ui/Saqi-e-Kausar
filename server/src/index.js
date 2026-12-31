@@ -1,10 +1,11 @@
-// The server of Saqi-e-Kausar on Cloudflare. Three separate jobs:
+// The server of Saqi-e-Kausar on Cloudflare. Four separate jobs:
 //   Feedback: from the app and from the Telegram bot, sent to the developer at once.
+//   Suggestions: quotes that users would like to see in the app, also sent to the developer at once.
 //   Installs: an anonymous count with country and app version.
 //   Announcements: written on the dashboard, read by the app.
 // Names, messages and secrets are never written to a log.
 import { DurableObject } from 'cloudflare:workers';
-import { login, feedbackPage, installsPage, newsPage, newsCheck, KINDS, DAYS } from './pages.js';
+import { login, feedbackPage, suggestionsPage, MASOOMEEN, installsPage, newsPage, newsCheck, KINDS, DAYS } from './pages.js';
 
 const DAY = 86400000;
 const HELLO = 'Assalamu alaikum! Thank you for using Saqi-e-Kausar.\n\n' +
@@ -21,15 +22,18 @@ export class Box extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, via TEXT NOT NULL,
         who TEXT, contact TEXT, country TEXT, version TEXT, phone TEXT, text TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS installs(id TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, country TEXT, version TEXT);
+      CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT, of INTEGER NOT NULL,
+        source TEXT, country TEXT, version TEXT, text TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS updates(id INTEGER PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS news(id INTEGER PRIMARY KEY AUTOINCREMENT, once TEXT UNIQUE, at INTEGER NOT NULL, end INTEGER NOT NULL,
         kind TEXT NOT NULL, country TEXT, title TEXT NOT NULL, text TEXT NOT NULL);`);
     ctx.blockConcurrencyWhile(async () => { if (await ctx.storage.getAlarm() === null) await ctx.storage.setAlarm(Date.now() + DAY); });
   }
 
-  /** Every day: feedback older than a year is deleted, as the privacy policy says. */
+  /** Every day: feedback and suggestions older than a year are deleted, as the privacy policy says. */
   async alarm() {
     this.sql.exec('DELETE FROM feedback WHERE at < ?', Date.now() - 364 * DAY);
+    this.sql.exec('DELETE FROM suggestions WHERE at < ?', Date.now() - 364 * DAY);
     await this.ctx.storage.setAlarm(Date.now() + DAY);
   }
 
@@ -53,6 +57,17 @@ export class Box extends DurableObject {
       Date.now(), f.via, f.who ?? null, f.contact ?? null, f.country ?? null, f.version ?? null, f.phone ?? null, f.text);
   }
   removeFeedback(id) { this.sql.exec('DELETE FROM feedback WHERE id = ?', id); }
+
+  addSuggestion(q) {
+    this.sql.exec('INSERT INTO suggestions(at, who, of, source, country, version, text) VALUES(?,?,?,?,?,?,?)', Date.now(), q.who, q.of, q.source, q.country, q.version, q.text);
+  }
+  removeSuggestion(id) { this.sql.exec('DELETE FROM suggestions WHERE id = ?', id); }
+  readSuggestions(page) {
+    return {
+      total: this.sql.exec('SELECT count(*) n FROM suggestions').one().n,
+      rows: this.sql.exec('SELECT * FROM suggestions ORDER BY id DESC LIMIT 50 OFFSET ?', page * 50).toArray()
+    };
+  }
 
   /** `once` comes from the form, so pressing Send twice sends one announcement. */
   addNews(n) {
@@ -207,6 +222,17 @@ async function appFeedback(request, env) {
   return json({ ok: true });
 }
 
+async function suggest(request, env) {
+  const o = await body(request, 12000), b = box(env), text = cut(o?.text, 2000);
+  if (text.length < 8) return json({ ok: false }, 400);
+  if (!await b.allow('s' + address(request), 10, 3600000)) return json({ ok: false }, 429);
+  const q = { text, of: Number.isInteger(o.of) && MASOOMEEN[o.of] ? o.of : 0, source: cut(o.source, 200) || null, who: cut(o.name, 100) || null, country: place(request), version: cut(o.version, 12) || null };
+  await b.addSuggestion(q);
+  const about = [q.country && new Intl.DisplayNames('en', { type: 'region' }).of(q.country), q.version && 'app ' + q.version].filter(Boolean).join(' · ');
+  await tell(env, env.TELEGRAM_CHAT_ID, `Suggested quote\n${about}\nSaid by: ${MASOOMEEN[q.of]}\nSource: ${q.source ?? 'not given'}\nName: ${q.who ?? 'not given'}\n\n${text}`).catch(() => {});
+  return json({ ok: true });
+}
+
 /* The active announcements are kept in memory for a minute, so many phones cost little. */
 let kept = { at: 0, rows: [] };
 /** How often the app asks, in minutes. The free plan allows 100,000 requests a day: about 2,000 phones at 30 minutes. Raise it when there are more. */
@@ -262,6 +288,10 @@ async function dashboard(request, env, url) {
     await b.removeFeedback(Number((await request.formData()).get('id')) || 0);
     return go('/feedback');
   }
+  if (path === '/suggestions/delete' && post) {
+    await b.removeSuggestion(Number((await request.formData()).get('id')) || 0);
+    return go('/suggestions');
+  }
   if (path === '/announcements/delete' && post) {
     await b.removeNews(Number((await request.formData()).get('id')) || 0);
     kept.at = 0;
@@ -278,10 +308,9 @@ async function dashboard(request, env, url) {
   }
   if (path === '/announcements') return page(newsPage(await b.readNews(), { once: crypto.randomUUID() }, ''));
   if (path === '/dashboard') return go('/feedback');
-  if (path === '/feedback') {
-    const n = Math.min(1000, Math.max(0, parseInt(url.searchParams.get('page'), 10) || 0));
-    return page(feedbackPage(await b.readFeedback(n), n));
-  }
+  const n = Math.min(1000, Math.max(0, parseInt(url.searchParams.get('page'), 10) || 0));
+  if (path === '/feedback') return page(feedbackPage(await b.readFeedback(n), n));
+  if (path === '/suggestions') return page(suggestionsPage(await b.readSuggestions(n), n));
   if (path === '/installs') return page(installsPage(await b.readInstalls()));
   return new Response('', { status: 404 });
 }
@@ -294,8 +323,9 @@ export default {
       if (url.pathname === '/telegram' && post) return await telegram(request, env);
       if (url.pathname === '/api/install' && post) return await hello(request, env);
       if (url.pathname === '/api/feedback' && post) return await appFeedback(request, env);
+      if (url.pathname === '/api/suggest' && post) return await suggest(request, env);
       if (url.pathname === '/api/news' && request.method === 'GET') return await news(request, env);
-      if (['/announcements', '/announcements/delete', '/dashboard', '/login', '/logout', '/feedback', '/feedback/delete', '/installs'].includes(url.pathname)) return await dashboard(request, env, url);
+      if (['/announcements', '/announcements/delete', '/dashboard', '/login', '/logout', '/feedback', '/feedback/delete', '/suggestions', '/suggestions/delete', '/installs'].includes(url.pathname)) return await dashboard(request, env, url);
       return new Response('', { status: 404 });
     } catch (e) {
       console.error('failed', url.pathname, e?.name);
